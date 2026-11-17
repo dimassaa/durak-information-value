@@ -10,6 +10,8 @@
 [![python](https://img.shields.io/badge/python-3.14-5b6472)](pyproject.toml)
 [![license](https://img.shields.io/badge/license-MIT-8b94a3)](LICENSE)
 
+If anyone would like to add the option to play against these models in a browser, or perhaps include a model that for instance only knows the suits of the opponent's cards, please feel free to open a PR.
+
 ## Table of Contents
 
 - [What this measures](#what-this-measures)
