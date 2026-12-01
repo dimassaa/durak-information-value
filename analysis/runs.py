@@ -17,14 +17,27 @@ memory horizon cannot be attributed.
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
+
+from durak.versions import ENGINE_VERSION
 
 #: `RESULT label=x depth=2 delta=+0.0713 ...` and `RESULT depth=1 delta=+0.0911 games=16000`.
 RESULT = re.compile(r"^\s*RESULT\b(?P<rest>.*)$")
 DELTA = re.compile(r"(?m)^\s*DELTA\s+(?P<delta>[+-][\d.]+)\s+95% CI \[(?P<lo>[+-][\d.]+), (?P<hi>[+-][\d.]+)\]")
 WALL = re.compile(r"(?m)^\s*wall clock (?P<wall>\d+)s")
 AGAINST = re.compile(r"(?m)^\s*(?P<label>[\w ]+?)\s+(?P<rate>0\.\d+)\s+\(.*-(?P<w>\d+)\)")
+#: `strength vs RANDOM  0.9708  95% CI [0.9673, 0.9739] (wins/decided, capped)`.
+#:
+#: The weight and surface transcripts print this instead of `informed vs`/`uniform vs`. Accepting only
+#: the latter left every weight row's `win_rates` empty, so the sweep reported twelve measurements and
+#: no opponent breakdown -- the shape of a complete aggregate that answers nothing. The interval is
+#: parsed rather than recomputed: the selection tie-break reads the interval itself.
+STRENGTH = re.compile(
+    r"(?m)^\s*strength vs (?P<name>\w+)\s+(?P<rate>\d\.\d+)\s+"
+    r"95% CI \[(?P<lo>\d\.\d+), (?P<hi>\d\.\d+)\]"
+)
 KV = re.compile(r"(?P<key>\w+)=(?P<value>[^\s]+)")
 
 
@@ -67,11 +80,17 @@ def _curve_point(text: str) -> dict | None:
     if wall:
         point["wall_seconds"] = int(wall.group("wall"))
     against = {}
+    intervals = {}
     for match in AGAINST.finditer(text):
         label = match.group("label").strip()
         if label.startswith("informed vs") or label.startswith("uniform vs"):
             against[label] = float(match.group("rate"))
+    for match in STRENGTH.finditer(text):
+        name = match.group("name")
+        against[name] = float(match.group("rate"))
+        intervals[name] = [float(match.group("lo")), float(match.group("hi"))]
     point["win_rates"] = against
+    point["intervals"] = intervals
     point["pool_stable"] = "pool stable:" in text
     return point
 
@@ -160,6 +179,7 @@ def _variants_by_strength(directory: Path, metric: str, note: str) -> dict:
             "label": label, "weights": weights, "panel_mean": panel,
             "delta": point["delta"], "ci": point.get("ci"),
             "win_rates": point.get("win_rates", {}),
+            "intervals": point.get("intervals", {}),
         })
     ranked = sorted((v for v in variants if v["panel_mean"] is not None),
                     key=lambda v: v["panel_mean"], reverse=True)
@@ -175,16 +195,19 @@ def _variants_by_strength(directory: Path, metric: str, note: str) -> dict:
 
 
 def weight_surface(results_dir: Path) -> dict:
-    """R4: the surface around the selected vector, at HALF the ray sweep's games per opponent.
+    """R4: the surface around the selected vector, at 3,000 games per opponent.
 
     The scale difference is carried into the document rather than left for a reader to assume away: the
     ray sweep measured 10,000 games per opponent and this 3,000, so a panel rate here carries roughly
     twice the interval width. A vector that beats the frozen one by less than the combined interval has
-    not been shown to beat it.
+    not been shown to beat it. The recorded delta is measured at 1,500 games against the ray sweep's
+    4,000, so it is even less precise than the panel rate and is never the selection criterion.
     """
     return _variants_by_strength(Path(results_dir) / "surface", "weight_surface",
-                                 note="measured at half the ray sweep's games per opponent, so panel "
-                                      "rates here are not directly comparable with `weight_sweep`")
+                                 note="measured at 3,000 games per opponent and a 1,500-game delta, "
+                                      "against the ray sweep's 10,000/4,000; panel rates here carry "
+                                      "wider intervals and are not directly comparable with "
+                                      "`weight_sweep`")
 
 
 def memory_horizon(results_dir: Path) -> dict:
@@ -273,15 +296,48 @@ FAMILIES = {
 }
 
 
-def build_run_aggregates(results_dir, out_dir) -> list:
-    """Write one JSON document per experiment family. Returns the written paths."""
+def _selection(out_dir: Path) -> dict | None:
+    """The committed `selection.json` beside the aggregates, or None when it is absent.
+
+    The document is carried whole rather than parsed field by field: it records which vector the code
+    actually plays and why, and this module must not become a second place that interprets that
+    decision. An absent file is null, not an error -- the aggregates are buildable before Task 8 has
+    frozen a vector.
+    """
+    path = Path(out_dir) / "selection.json"
+    if not path.exists():
+        return None
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+#: Families whose documents describe a weight selection, and therefore carry `selection`.
+_WEIGHT_FAMILIES = ("weight_sweep", "weight_surface")
+
+
+def build_run_aggregates(results_dir, out_dir, families=None) -> list:
+    """Write one JSON document per experiment family. Returns the written paths.
+
+    `families` names the documents to rebuild. Tasks 11-13 rebuild one family each, and the filter is
+    not a convenience: `results/` still holds v2 transcripts for the families not yet re-run, so a
+    full rebuild would stamp those with the current engine version and mix two experiments into one
+    number. With `families=None` every family is rebuilt, which is what Task 14 wants after all the
+    transcripts are v3.
+    """
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    import json
 
+    names = list(FAMILIES) if families is None else list(families)
+    unknown = [name for name in names if name not in FAMILIES]
+    if unknown:
+        raise ValueError(f"unknown run families {unknown}; choose from {sorted(FAMILIES)}")
+
+    selection = _selection(out_dir)
     written = []
-    for name, query in FAMILIES.items():
-        payload = query(results_dir)
+    for name in names:
+        payload = FAMILIES[name](results_dir)
+        payload["engine_version"] = ENGINE_VERSION
+        if name in _WEIGHT_FAMILIES:
+            payload["selection"] = selection
         path = out_dir / f"{name}.json"
         path.write_text(json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n",
                         encoding="utf-8")

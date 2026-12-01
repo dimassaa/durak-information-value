@@ -33,6 +33,7 @@ from analysis.stats import wilson_interval
 from durak.rules import DEFAULT_SETTINGS
 from durak.runner import _BlockJob, _run_block
 from durak.strategies import GREEDY, INFO_PARTICLES, INFO_TRUTH, SEARCH_INFORMED, SEARCH_UNIFORM
+from durak.versions import ENGINE_VERSION
 
 DECK = int(os.environ.get("SELFPLAY_DECK", "36"))
 BLOCK = int(os.environ.get("SELFPLAY_BLOCK", "250"))
@@ -100,6 +101,8 @@ def main():
 
     print(f"=== R10 self-play: depth {depth}, deck {DECK}, {GAMES} games per direction, "
           f"workers {WORKERS} ===", flush=True)
+    print(f"  engine={ENGINE_VERSION} depth={depth} "
+          f"weights={','.join(str(v) for v in sp.WEIGHTS)}", flush=True)
     started = time.perf_counter()
 
     stable(SEARCH_UNIFORM, SEARCH_UNIFORM)
@@ -116,6 +119,8 @@ def main():
         print(f"  vs GREEDY depth={depth} arm={label:<16} {r2:.4f}  ({w2}/{d2})   "
               f"[{time.perf_counter() - started:6.0f}s]", flush=True)
 
+    print(f"RESULT engine={ENGINE_VERSION} depth={depth} games_per_direction={GAMES} "
+          f"weights={','.join(str(v) for v in sp.WEIGHTS)}", flush=True)
     print(f"=== self-play depth {depth} done in {time.perf_counter() - started:.0f}s ===", flush=True)
 
 

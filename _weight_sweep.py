@@ -63,6 +63,7 @@ from durak.strategies import (
     SEARCH_UNIFORM,
 )
 from durak.strategies.search_policy import _truth_particles
+from durak.versions import ENGINE_VERSION
 
 DECK = 36
 NONE = 0
@@ -245,6 +246,7 @@ def main():
     started = time.perf_counter()
 
     print(f"=== weight sweep: {label} ===", flush=True)
+    print(f"  engine={ENGINE_VERSION} depth={depth} weights={weights}", flush=True)
     print(f"  weights (cards,trumps,high,role,deck) = {weights}", flush=True)
     print(f"  SEARCH_DEPTH={depth}  PARTICLE_COUNT={PARTICLE_COUNT}  workers={WORKERS}", flush=True)
     print(f"  panel strength at {GAMES} games/opponent, delta at {DELTA_GAMES}", flush=True)
@@ -276,7 +278,7 @@ def main():
             (wins_u / decided_u if decided_u else float("nan"))
     print(f"  RECORDED delta (not the criterion) {delta:+.4f}  at {DELTA_GAMES} games", flush=True)
     print(f"  RESULT label={label} weights={','.join(str(v) for v in weights)} "
-          f"depth={depth} delta={delta:+.4f} "
+          f"depth={depth} engine={ENGINE_VERSION} delta={delta:+.4f} "
           f"panel_mean={np.mean([strengths[n] for n in strengths]):.4f} "
           f"wall={time.perf_counter() - started:.0f}s", flush=True)
 

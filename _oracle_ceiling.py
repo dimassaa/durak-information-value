@@ -73,6 +73,7 @@ from durak.strategies import (
     SEARCH_INFORMED,
     SEARCH_UNIFORM,
 )
+from durak.versions import ENGINE_VERSION
 
 DECK = 36
 NONE = 0
@@ -211,7 +212,7 @@ def depth_reach_probe(game_count=400):
 
 
 def main():
-    from durak.strategies.oracle import ORACLE_DEPTH
+    from durak.strategies.oracle import ORACLE_DEPTH, ORACLE_WEIGHTS
     from durak.strategies.search_policy import SEARCH_DEPTH
 
     started = time.perf_counter()
@@ -219,6 +220,8 @@ def main():
 
     print(f"=== oracle ceiling: deck {DECK}, {GAMES} games per direction, {WORKERS} workers ===",
           flush=True)
+    print(f"  engine={ENGINE_VERSION} depth={ORACLE_DEPTH} "
+          f"oracle_weights={','.join(str(v) for v in ORACLE_WEIGHTS)}", flush=True)
     print(f"  SEARCH_DEPTH={SEARCH_DEPTH}  ORACLE_DEPTH={ORACLE_DEPTH}  cache={CACHE_DIR}",
           flush=True)
     print("  depth reach: matches the shared search at its own depth on "
@@ -273,8 +276,9 @@ def main():
         wins, decided, capped = head_to_head(index, arm, GREEDY, GAMES, WORKERS)
         _report(f"{name} vs GREEDY", wins, decided, capped, time.perf_counter() - started)
 
-    print(f"\nRESULT games_per_direction={GAMES} workers={WORKERS} "
-          f"search_depth={SEARCH_DEPTH} oracle_depth={ORACLE_DEPTH}", flush=True)
+    print(f"\nRESULT engine={ENGINE_VERSION} depth={ORACLE_DEPTH} games_per_direction={GAMES} "
+          f"workers={WORKERS} search_depth={SEARCH_DEPTH} oracle_depth={ORACLE_DEPTH} "
+          f"oracle_weights={','.join(str(v) for v in ORACLE_WEIGHTS)}", flush=True)
     print("RESULT panel " + " ".join(f"{n}={r:.4f}" for n, r in panel.items()), flush=True)
     print("RESULT arms " + " ".join(f"oracle_vs_{n}={r:.4f}" for n, r in arms.items()), flush=True)
     print(f"wall clock {time.perf_counter() - started:.0f}s", flush=True)

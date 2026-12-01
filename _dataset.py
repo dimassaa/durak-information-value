@@ -51,7 +51,19 @@ def main():
     from durak.strategies.search_policy import PARTICLE_COUNT, SEARCH_DEPTH, WEIGHTS
 
     out = Path("datasets") / NAME
-    settings = replace(Settings(), games_per_pairing=GAMES_PER_PAIRING)
+    # Built from the run's values, not from the defaults. The old code kept `Settings()` unchanged, so
+    # every manifest recorded the class defaults -- `deck_size: 36`, `seed: 0` -- and the published
+    # deck-52 manifest named the wrong deck and seed. The run values were in the manifest's own fields,
+    # which is why nothing noticed: the manifest was internally inconsistent, not missing data.
+    assert len(DECK_SIZES) == 1, "this correction runs one deck per dataset; do not mix decks"
+    settings = replace(
+        Settings(),
+        games_per_pairing=GAMES_PER_PAIRING,
+        deck_size=DECK_SIZES[0],
+        seed=1,  # matches RunManifest(seed=1)
+    )
+    assert settings.deck_size == DECK_SIZES[0]
+    assert settings.seed == 1
 
     manifest = RunManifest(
         run_id=0, seed=1, strategies=STRATEGIES,

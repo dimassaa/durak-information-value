@@ -31,6 +31,7 @@ from durak.rules import DEFAULT_SETTINGS
 from durak.runner import _BlockJob, _run_block
 from durak.strategies import (AUTO_DEFEND, GREEDY, INFO_PARTICLES, INFO_TRUTH, InfoMode,
                               SEARCH_INFORMED, SEARCH_UNIFORM)
+from durak.versions import ENGINE_VERSION
 
 GAMES = int(sys.argv[2]) if len(sys.argv) > 2 else 4000
 DEPTH = int(sys.argv[1]) if len(sys.argv) > 1 else 1
@@ -137,7 +138,13 @@ def pool_is_stable(a, b, ip_a, ip_b, games=2 * BLOCK):
 
 def main():
     set_depth(DEPTH)
+    # The vector this process actually plays, read from the harness rather than restated, so a
+    # transcript cannot claim the frozen instrument while the test ran another one.
+    from durak.strategies.search_policy import WEIGHTS
+    vector = ",".join(str(v) for v in WEIGHTS)
+
     print(f"=== depth {DEPTH}, {GAMES} games per direction ===", flush=True)
+    print(f"  engine={ENGINE_VERSION} depth={DEPTH} weights={vector}", flush=True)
     started = time.perf_counter()
 
     print(f"  workers={WORKERS} block={BLOCK}", flush=True)
@@ -158,7 +165,8 @@ def main():
         print(f"  uniform  vs {name:<12} {k / m:.4f}  ({k}-{m - k})", flush=True)
 
     print(f"  wall clock {time.perf_counter() - started:.0f}s", flush=True)
-    print(f"RESULT depth={DEPTH} delta={delta:+.4f} games={n}", flush=True)
+    print(f"RESULT engine={ENGINE_VERSION} depth={DEPTH} weights={vector} delta={delta:+.4f} "
+          f"games={n}", flush=True)
 
 
 if __name__ == "__main__":
