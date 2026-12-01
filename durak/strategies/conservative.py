@@ -81,12 +81,20 @@ def _estimated_opponent_resources(state: GameState, player: int, k: int, rng: np
     # helper is a Python wrapper around this one.
     unseen = np.empty(state.initial_deck, dtype=np.int16)
     u_len = _unseen_into(state, player, unseen)
-    marginals, _ = marginals_and_entropy(particles, unseen)
+    # Pass only the filled prefix. `marginals_and_entropy` derives its length from every element
+    # it is handed, and `np.empty` leaves the rest of this buffer uninitialised: those stale ids
+    # would defeat `deck_size` and could index the marginal out of range. The slice is a view, so
+    # it costs no copy on the hot path.
+    marginals, _ = marginals_and_entropy(particles, unseen[:u_len], state.initial_deck)
 
     trumps = 0.0
     high = 0.0
     for i in range(u_len):
-        p = float(marginals[i])
+        # The marginal is card-indexed: read the entry for this card id, not for its slot in the
+        # unseen list. `unseen` is ascending but is missing every card either player can see, so
+        # `unseen[i] != i` in general and pairing `marginals[i]` with `unseen[i]` reads another
+        # card's probability.
+        p = float(marginals[int(unseen[i])])
         if p <= 0.0:
             continue
         card = int(unseen[i])

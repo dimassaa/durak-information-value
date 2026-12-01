@@ -19,14 +19,16 @@ from durak import rules
 from durak.actions import BEAT, STOP, TAKE, THROW, action_card, action_kind, pack_action
 from durak.cards import beats, rank_of, suit_of
 from durak.evaluation import HIGH_RANK
+from durak.opponent import _unseen_into, marginals_and_entropy
 from durak.strategies import CONSERVATIVE
 from durak.strategies.conservative import (
     CHEAP_TAKE_CARDS,
     HIGH_CARD_RANK_FLOOR,
     TRUMP_RESERVE_FLOOR,
+    _estimated_opponent_resources,
     policy_conservative,
 )
-from durak.strategies.search_policy import PARTICLE_COUNT
+from durak.strategies.search_policy import PARTICLE_COUNT, _prior_particles
 from durak.rng import RngStream
 from tests.support import Pool, card_at, legal_state, random_position
 
@@ -216,3 +218,90 @@ def test_it_plays_a_whole_game_without_raising():
     outcomes, _, _ = play_block(36, CONSERVATIVE, RANDOM, 0, 0, 4, 0, 0, 12, T, False, False)
     assert len(outcomes) == 12
     assert int((outcomes["winner"] < 0).sum()) == 0, "CONSERVATIVE must not stall the game"
+
+
+def test_conservative_reads_the_marginal_of_the_unseen_card():
+    """The estimate must index the marginal by card id, not by position in the unseen list.
+
+    ``marginals_and_entropy`` returns a card-indexed array; the pre-fix helper read
+    ``marginals[i]`` while pairing it with ``unseen[i]``. This fixture makes the two reads
+    unalike: the observer holds card ids 0..5, so those marginals are exactly zero, while the
+    unseen set is the opponent's whole hand (``deck_len == 0`` and six unseen cards for a
+    six-card hand), so every unseen marginal is exactly one. The position-indexed read therefore
+    sums six zeros, while the card-indexed read sums the unseen trumps and high cards.
+    """
+    pool = Pool()
+    my_hand = [pool.reserve(card) for card in range(6)]             # ids 0..5: observer's own
+    discarded = [pool.reserve(card) for card in range(6, 30)]       # ids 6..29: seen in the discard
+    opponent_hand = [pool.reserve(card) for card in range(30, 36)]  # ids 30..35: the unseen set
+    state = legal_state(my_hand, opponent_hand, trump=0, attacker=0, discard=discarded)
+
+    assert state.deck_len == 0, "the opponent's hand must be the entire unseen set"
+    unseen_ids = set(range(30, 36))
+    trump = int(state.trump)
+    # Every unseen card is in every particle, so each card-indexed marginal is exactly 1.0.
+    expected_trumps = sum(1.0 for card in unseen_ids if suit_of(card) == trump)
+    expected_high = sum(1.0 for card in unseen_ids
+                        if suit_of(card) != trump and rank_of(card) >= HIGH_CARD_RANK_FLOOR)
+    assert (expected_trumps, expected_high) == (1.0, 5.0)
+
+    rng = np.uint64(7)
+    trumps, high = _estimated_opponent_resources(state, 0, PARTICLE_COUNT, rng)
+    assert (float(trumps), float(high)) == pytest.approx((expected_trumps, expected_high))
+
+    # The pre-fix read used the marginal at the position, i.e. ``marginals[i]`` for the first
+    # ``u_len`` card ids. Those ids are the observer's own cards here and hold no mass at all.
+    particles = _prior_particles(state, 1, PARTICLE_COUNT, rng)
+    unseen = np.empty(state.initial_deck, dtype=np.int16)
+    u_len = _unseen_into(state, 0, unseen)
+    marginals, _ = marginals_and_entropy(particles, unseen[:u_len], state.initial_deck)
+    position_trumps = sum(float(marginals[i]) for i in range(u_len)
+                          if suit_of(int(unseen[i])) == trump)
+    position_high = sum(float(marginals[i]) for i in range(u_len)
+                        if suit_of(int(unseen[i])) != trump
+                        and rank_of(int(unseen[i])) >= HIGH_CARD_RANK_FLOOR)
+    assert (position_trumps, position_high) == (0.0, 0.0)
+    assert (float(trumps), float(high)) != (position_trumps, position_high)
+
+
+def test_conservative_marginal_array_is_deck_sized():
+    """The marginal must be a deck-sized array, so a card-id read is always in range.
+
+    The unseen set here tops out at card 33, below ``initial_deck - 1``, so ``deck_size`` is what
+    extends the marginal to the deck's length; deriving the length from the unseen ids stops at
+    34. This is a guard on the array domain, not an IndexError regression: the pre-fix code does
+    not raise, because it sizes the array from the unseen ids and reads ``marginals[i]`` with
+    ``i < u_len``, and every such index lies inside that array. The fixture still separates the
+    two reads -- the observer's own and discarded cards sit between the unseen runs -- so the
+    estimate assertion below also pins the card-indexed read.
+    """
+    pool = Pool()
+    my_hand = [pool.reserve(card) for card in (23, 24, 25, 26, 27, 34)]
+    opponent_hand = [pool.reserve(card) for card in range(6)]  # ids 0..5
+    discarded = [pool.reserve(card) for card in (6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
+                                                18, 19, 20, 21, 22, 35)]
+    # The six cards not named above become the deck: ids 28..33, which are unseen and top out
+    # below the deck's last id.
+    state = legal_state(my_hand, opponent_hand, trump=0, attacker=0, discard=discarded)
+
+    unseen = np.empty(state.initial_deck, dtype=np.int16)
+    u_len = _unseen_into(state, 0, unseen)
+    assert u_len == 12
+    assert int(unseen[:u_len].max()) < state.initial_deck - 1
+
+    rng = np.uint64(11)
+    particles = _prior_particles(state, 1, PARTICLE_COUNT, rng)
+    short_marginals, _ = marginals_and_entropy(particles, unseen[:u_len])
+    deck_marginals, _ = marginals_and_entropy(particles, unseen[:u_len], state.initial_deck)
+    assert short_marginals.shape == (34,), "the default derives the length from the unseen ids"
+    assert deck_marginals.shape == (state.initial_deck,), "the marginal must span the whole deck"
+
+    trump = int(state.trump)
+    expected_trumps = sum(float(deck_marginals[int(unseen[i])]) for i in range(u_len)
+                          if suit_of(int(unseen[i])) == trump)
+    expected_high = sum(float(deck_marginals[int(unseen[i])]) for i in range(u_len)
+                        if suit_of(int(unseen[i])) != trump
+                        and rank_of(int(unseen[i])) >= HIGH_CARD_RANK_FLOOR)
+
+    trumps, high = _estimated_opponent_resources(state, 0, PARTICLE_COUNT, rng)
+    assert (float(trumps), float(high)) == pytest.approx((expected_trumps, expected_high))
