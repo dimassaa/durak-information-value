@@ -207,6 +207,14 @@ def test_the_oracle_is_the_shared_search_at_the_configured_depth():
     the leaf, the tie-break and the belief representation. Pinning it by value means a later edit that
     gave the oracle its own weights or its own hand reader fails here rather than quietly turning the
     oracle into a second, differently-tuned search.
+
+    The hypothesis stream is `np.uint64(1)` because that is what `policy_oracle` passes to
+    `_deck_hypotheses`; the arm ignores `rng_state` by design, so the expected call must reproduce its
+    stream rather than the test index. The old call used `np.uint64(index)` and passed anyway: the
+    hypothesis array used to be padded to the whole unseen set, and the leaf consumed it from the end,
+    so both searches drew card id 0 first whatever the shuffle. With the compact array the draw order
+    is real, and the two calls must share the stream to compare one decision rule. That is the compact
+    contract, not a weaker assertion -- same state, same particles, same hypothesis, same depth.
     """
     oracle = get_policy(ORACLE)
     compared = 0
@@ -216,7 +224,7 @@ def test_the_oracle_is_the_shared_search_at_the_configured_depth():
         player = _acting(state)
         particles = _truth_particles(state, 1 - player)
         expected = int(expectimax(state, player, particles,
-                   _deck_hypotheses(state, particles, player, np.uint64(index)),
+                   _deck_hypotheses(state, particles, player, np.uint64(1)),
                    SEARCH_WEIGHTS, ORACLE_DEPTH))
 
         chosen = int(oracle(state, player, ORACLE, int(InfoMode.TRUTH), np.uint64(index)))

@@ -106,6 +106,11 @@ def _deck_hypotheses(state, particles: np.ndarray, observer: int, rng_state: np.
 
     Stored with the NEXT card LAST, because `leaf._refill_one` consumes the pile from the end with a
     cursor. See that function for why the cursor replaced the shift.
+
+    The array is exactly the PILE: width ``n_unseen - particles.shape[1]``, the unseen cards the
+    particle's hand does not claim. `leaf._prepare` uses the array's length as the pile's length, so an
+    array padded out to the whole unseen set reads the padding as cards. A zero is card id 0 -- a real
+    card -- so that defect drew the rank-0 suit-0 card on every refill instead of failing loudly.
     """
     k = particles.shape[0]
     width = particles.shape[1]
@@ -123,7 +128,7 @@ def _deck_hypotheses(state, particles: np.ndarray, observer: int, rng_state: np.
         order[i] = order[pick]
         order[pick] = tmp
 
-    out = np.zeros((k, n_unseen), dtype=np.int16)
+    out = np.zeros((k, n_unseen - width), dtype=np.int16)
     for i in range(k):
         written = 0
         for j in range(n_unseen):
