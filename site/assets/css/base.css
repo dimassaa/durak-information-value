@@ -69,6 +69,11 @@
   --color-action-label: #fcfcfd;
   --color-hairline: #1d1d1d;
 
+  /* Derived interaction shades, not palette additions. */
+  --color-action-hover: #292929;
+  --color-action-pressed: #111111;
+  --color-action-quiet-hover: #161616;
+
   --font-display: "EB Garamond", "Iowan Old Style", "Palatino Linotype", Georgia,
     serif;
   --font-body: "Host Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -186,7 +191,7 @@ ol[role="list"] {
 }
 
 ::selection {
-  background: var(--color-accent);
+  background: var(--color-primary);
   color: var(--color-inverse-text);
 }
 
@@ -316,11 +321,11 @@ p {
 }
 
 .action:hover {
-  background: #292929;
+  background: var(--color-action-hover);
 }
 
 .action:active {
-  background: #111111;
+  background: var(--color-action-pressed);
 }
 
 .action--quiet {
@@ -334,17 +339,29 @@ p {
 }
 
 .action--quiet:active {
-  background: #161616;
+  background: var(--color-action-quiet-hover);
 }
 
-/* Visible focus: mint on the black ground, ink on the ivory inverse. */
+/* Visible focus: ivory on the landing's black ground, ink on the ivory inverse.
+ * Mint is a product state and is applied only inside .product. */
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-primary);
   outline-offset: 3px;
 }
 
 .on-inverse :focus-visible {
   outline-color: var(--color-inverse-text);
+}
+
+/* The product surface is the only place the accent is allowed to mark state:
+ * the player's turn, legal cards, and the win. Scope it, never global. */
+.product ::selection {
+  background: var(--color-accent);
+  color: var(--color-inverse-text);
+}
+
+.product :focus-visible {
+  outline-color: var(--color-accent);
 }
 
 .skip-link {
@@ -433,6 +450,12 @@ p {
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+}
+
+/* The Kenney cards are 64x64. Render them at integer multiples with this
+ * utility; fractional scaling blurs the pixel art. */
+.pixelated {
+  image-rendering: pixelated;
 }
 
 @media (prefers-reduced-motion: reduce) {
