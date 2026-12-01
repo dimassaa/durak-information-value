@@ -1,0 +1,83 @@
+{
+  "engine_version": 3,
+  "identity": "one harness and one deal set at every depth; the pool gate is recorded per point",
+  "instrument": "the sweep-selected weight vector, frozen as the project default",
+  "metric": "depth_curve",
+  "missing_depths": [],
+  "note": "the depth is a RESEARCH PARAMETER, not a performance knob, and must be stated next to any number taken from this curve.",
+  "points": [
+    {
+      "ci": [
+        0.0917,
+        0.1135
+      ],
+      "delta": 0.1026,
+      "depth": 1,
+      "engine": 3,
+      "games": 16000,
+      "intervals": {},
+      "pool_stable": true,
+      "wall_seconds": 216,
+      "weights": "3.0,2.0,0.5,0.3,0.5",
+      "win_rates": {
+        "informed vs AUTO_DEFEND": 0.7312,
+        "informed vs GREEDY": 0.5377
+      }
+    },
+    {
+      "ci": [
+        0.0626,
+        0.0934
+      ],
+      "delta": 0.078,
+      "depth": 2,
+      "engine": 3,
+      "games": 8000,
+      "intervals": {},
+      "pool_stable": true,
+      "wall_seconds": 252,
+      "weights": "3.0,2.0,0.5,0.3,0.5",
+      "win_rates": {
+        "informed vs AUTO_DEFEND": 0.789,
+        "informed vs GREEDY": 0.6274
+      }
+    },
+    {
+      "ci": [
+        0.0577,
+        0.1013
+      ],
+      "delta": 0.0795,
+      "depth": 3,
+      "engine": 3,
+      "games": 4000,
+      "intervals": {},
+      "pool_stable": true,
+      "wall_seconds": 309,
+      "weights": "3.0,2.0,0.5,0.3,0.5",
+      "win_rates": {
+        "informed vs AUTO_DEFEND": 0.822,
+        "informed vs GREEDY": 0.676
+      }
+    },
+    {
+      "ci": [
+        0.0421,
+        0.1039
+      ],
+      "delta": 0.073,
+      "depth": 4,
+      "engine": 3,
+      "games": 2000,
+      "intervals": {},
+      "pool_stable": true,
+      "wall_seconds": 369,
+      "weights": "3.0,2.0,0.5,0.3,0.5",
+      "win_rates": {
+        "informed vs AUTO_DEFEND": 0.7915,
+        "informed vs GREEDY": 0.6695
+      }
+    }
+  ],
+  "shape": null
+}
