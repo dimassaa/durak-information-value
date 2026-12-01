@@ -451,10 +451,11 @@ values.
 `run_curve.sh` sets `DURAK_SEARCH_DEPTH=$d` per depth (before the process starts), clears the
 source caches, and writes `results/curves/curve_pooled_d{1,2,3,4}.txt` with 8,000/4,000/2,000/
 1,000 games. `run_oracle.sh` runs the depth-2 file with
-`ORACLE_DEPTH=2 DURAK_SEARCH_DEPTH=2 ORACLE_GAMES=20000` and a private cache, then the depth-4
-file with `ORACLE_DEPTH=4 DURAK_SEARCH_DEPTH=2 ORACLE_GAMES=20000` and its own cache, writing
-`results/blocks/r2_oracle_depth2.txt` and `r2_oracle.txt`. Do not let the depth-4 run inherit a
-search depth or a game count from another run.
+`DURAK_ORACLE_DEPTH=2 DURAK_SEARCH_DEPTH=2 ORACLE_GAMES=20000` and a private cache, then the
+depth-4 file with `DURAK_ORACLE_DEPTH=4 DURAK_SEARCH_DEPTH=2 ORACLE_GAMES=20000` and its own
+cache, writing `results/blocks/r2_oracle_depth2.txt` and `r2_oracle.txt`. The engine reads
+`DURAK_ORACLE_DEPTH`, not `ORACLE_DEPTH`; setting the wrong name silently plays the default
+depth 4. Do not let the depth-4 run inherit a search depth or a game count from another run.
 `run_memory_seeds.sh` runs `_depth_curve.py 2 4000 1` with `DURAK_MEMORY_PLY=m` and
 `NUMBA_CACHE_DIR=.numba_cache/mem_$m` for each `m`, then five seeds with their own caches.
 `run_selfplay.sh` sets `DURAK_SEARCH_DEPTH=$d` and `NUMBA_CACHE_DIR=.numba_cache/self_$d` per
