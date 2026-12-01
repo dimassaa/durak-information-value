@@ -1,0 +1,48 @@
+{
+  "all_positive": true,
+  "engine_version": 3,
+  "metric": "seed_robustness",
+  "points": [
+    {
+      "ci": [
+        0.0626,
+        0.0934
+      ],
+      "delta": 0.078,
+      "seed_file": "seed1"
+    },
+    {
+      "ci": [
+        0.0523,
+        0.0832
+      ],
+      "delta": 0.0677,
+      "seed_file": "seed2"
+    },
+    {
+      "ci": [
+        0.0673,
+        0.0982
+      ],
+      "delta": 0.0828,
+      "seed_file": "seed3"
+    },
+    {
+      "ci": [
+        0.0473,
+        0.0782
+      ],
+      "delta": 0.0628,
+      "seed_file": "seed4"
+    },
+    {
+      "ci": [
+        0.0733,
+        0.1042
+      ],
+      "delta": 0.0888,
+      "seed_file": "seed5"
+    }
+  ],
+  "seeds": 5
+}
