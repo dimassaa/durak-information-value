@@ -58,7 +58,9 @@
 }
 
 .action--header {
-  padding-inline: 1.25rem;
+  min-height: 48px;
+  padding: 0.8rem 1.5rem;
+  font-size: 0.9375rem;
 }
 
 .menu-toggle {
@@ -128,8 +130,17 @@
 .hero__actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-sm);
   margin-top: var(--space-xl);
+}
+
+/* The hero's primary action is the largest control on the landing; the
+ * secondary action keeps the base 44px size. */
+.action--hero {
+  min-height: 56px;
+  padding: 0.95rem 2rem;
+  font-size: 1.0625rem;
 }
 
 .hero__trust {
@@ -402,10 +413,6 @@
 
   .header-controls {
     gap: var(--space-xs);
-  }
-
-  .action--header {
-    padding-inline: var(--space-md);
   }
 }
 

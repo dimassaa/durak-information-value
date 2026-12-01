@@ -37,11 +37,14 @@ Served with `python3 -m http.server 8000 -d site` and driven with
 | Check | 1440×900 | 390×844 |
 |---|---|---|
 | horizontal overflow (`scrollWidth - clientWidth`) | 0 | 0 |
-| full-page height | 1066 px | 1503 px |
+| full-page height | 1078 px | 1515 px |
 | container width / page margin | 1200 px / 24 px | 342 px / 24 px |
 | hero padding (top / bottom) | 96 / 64 px | 64 / 48 px |
 | display size | 96 px | 72 px |
 | hero body size | 16 px | 16 px |
+| header Play pill | 48 px tall, 15 px label, 77 px wide | same |
+| hero primary action | 56 px tall, 17 px label, 191 px wide | 342 × 56 px (full width) |
+| secondary action | 44 px tall, 14 px label, 156 px wide | 342 × 44 px (unchanged size) |
 | nav vs menu | nav visible, menu hidden | nav hidden, menu visible |
 
 - Fonts: `document.fonts.status === "loaded"`; EB Garamond 500 and Host Grotesk
@@ -83,8 +86,14 @@ Served with `python3 -m http.server 8000 -d site` and driven with
   the two numbers repeated in the lede (+6.03 and 53,024) now carry the same
   attribute so a later aggregate replacement cannot miss them. They are the
   current published values, not corrected aggregates.
-- At 1440×900 the method note ends at 872 px and the number row starts at 912 px,
-  so the first viewport ends cleanly with no sliver. The full hero is 1066 px;
+- Buttons: the header Play pill is 48 px tall with a 15 px label; the hero
+  primary is 56 px tall with a 17 px label and is the largest control on the
+  page; the secondary stays at the base 44 px / 14 px label. At 390 the hero
+  primary is full width (342 × 56 px) and the header Play pill (77 × 48 px) keeps
+  an 8 px gap from the 44 px menu button, with the wordmark ending at 137 px and
+  the Play pill starting at 237 px: no collision.
+- At 1440×900 the method note ends at 884 px and the number row starts at 924 px,
+  so the first viewport ends cleanly above the numbers. The full hero is 1078 px;
   `docs/DESIGN.md` allows the opening to extend below an ordinary viewport.
 - Play actions point at the future `play/` route. The play page does not exist
   yet, so those two links are not resolvable in this checkpoint.
