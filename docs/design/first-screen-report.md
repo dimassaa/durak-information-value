@@ -37,7 +37,7 @@ Served with `python3 -m http.server 8000 -d site` and driven with
 | Check | 1440×900 | 390×844 |
 |---|---|---|
 | horizontal overflow (`scrollWidth - clientWidth`) | 0 | 0 |
-| full-page height | 1050 px | 1487 px |
+| full-page height | 1066 px | 1503 px |
 | container width / page margin | 1200 px / 24 px | 342 px / 24 px |
 | hero padding (top / bottom) | 96 / 64 px | 64 / 48 px |
 | display size | 96 px | 72 px |
@@ -48,7 +48,16 @@ Served with `python3 -m http.server 8000 -d site` and driven with
   are served from `site/assets/fonts/`.
 - Headline lines at 1440: 589, 562, and 439 px, all inside the 660 px copy column.
   At 390 the four narrow lines fit the 342 px column (widest: "knowing your",
-  336 px), so no line is a lone orphan.
+  336 px), so no line is a lone orphan. The narrow-line break was checked at
+  390, 401, 402, 420, 430, and 520 px; every width renders four lines with no
+  wrap and no horizontal overflow.
+- Skip link: Tab at both 1440 and 390 focuses the pill at `top: 24px` with height
+  46 px; `elementFromPoint` returns `skip-link` and its computed `z-index` is 50,
+  so the wordmark no longer paints through it.
+- Key-number copy: the +6.03 label is "Win-rate points, whole-field average".
+  The note reads "The gap is the whole-field average from the published study;
+  read the method in the README for its interval, depth, and ceiling." The
+  lower-bound claim is gone.
 - Menu: opening sets `aria-expanded="true"`, shows the nav, and moves focus to
   "Study"; Escape returns it to `false` and puts focus back on the button. At
   1440 the menu button is `display: none` and the nav is `display: flex`.
@@ -56,10 +65,13 @@ Served with `python3 -m http.server 8000 -d site` and driven with
   `http://localhost:8000/`; there are no external requests, and no external
   `src`. External links use the project GitHub prefix with
   `target="_blank" rel="noopener"`.
-- axe-core (`wcag2a`, `wcag2aa`) reports 0 violations, 0 incomplete, 20 passes.
+- axe-core (`wcag2a`, `wcag2aa`) at 1440 reports 0 violations, 0 incomplete,
+  18 passes.
 - Token contrast checks (computed from the rendered token values):
   primary/page 19.82:1, secondary/page 16.66:1, muted/page 14.44:1,
   action label/fill 16.62:1, accent/surface 12.42:1, inverse text/ground 17.60:1.
+  APCA is **not yet measured** in this checkpoint; the final landing contrast
+  test owns it. No APCA compliance is claimed here.
 - `node --test site/tests/assets.test.js`: 12 tests, 12 pass, including the
   pinned Section 8 tokens in the edited `base.css`.
 
@@ -67,14 +79,15 @@ Served with `python3 -m http.server 8000 -d site` and driven with
 
 - The product area is a labelled placeholder, not a screenshot, as required by
   this checkpoint. Mint appears only inside it (the "Play page" mark and dot).
-- The key numbers are marked `data-provisional="true"` and carry the required
-  replacement comment; they are the current published values, not corrected
-  aggregates.
-- At 1440×900 the first viewport ends after the method note, just before the key
-  numbers row; the full hero is 1050 px. `docs/DESIGN.md` allows the opening to
-  extend below an ordinary viewport.
+- The key numbers are marked `data-provisional="true"` on the proof block, and
+  the two numbers repeated in the lede (+6.03 and 53,024) now carry the same
+  attribute so a later aggregate replacement cannot miss them. They are the
+  current published values, not corrected aggregates.
+- At 1440×900 the method note ends at 872 px and the number row starts at 912 px,
+  so the first viewport ends cleanly with no sliver. The full hero is 1066 px;
+  `docs/DESIGN.md` allows the opening to extend below an ordinary viewport.
 - Play actions point at the future `play/` route. The play page does not exist
   yet, so those two links are not resolvable in this checkpoint.
-- The 390 four-line headline break needs `letter-spacing: -0.072em` to keep
-  "knowing your" inside 342 px. This is applied only at ≤400 px; the 3-line
-  break returns above 520 px.
+- The narrow four-line headline break uses `letter-spacing: -0.06em` from 401–430
+  px and `-0.072em` at ≤400 px to keep "knowing your" inside the column; the
+  3-line break returns above 520 px.

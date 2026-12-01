@@ -165,7 +165,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-lg);
-  margin-top: var(--space-lg);
+  margin-top: var(--space-xl);
 }
 
 .proof__item {
@@ -409,8 +409,16 @@
   }
 }
 
-/* At 390 the four-line break needs the tighter tracking to stay inside the
- * 342px content column; 0.072em is the measured fit, not a stylistic extra. */
+/* At 401–430 the four-line break needs a little more tracking than the
+ * 520 breakpoint's -0.05em, so "knowing your" stays on one line. */
+@media (max-width: 430px) {
+  .hero__title {
+    letter-spacing: -0.06em;
+  }
+}
+
+/* At 390 the same line needs the tighter tracking to stay inside the 342px
+ * content column; 0.072em is the measured fit, not a stylistic extra. */
 @media (max-width: 400px) {
   .hero__title {
     letter-spacing: -0.072em;

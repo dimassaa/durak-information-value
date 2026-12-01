@@ -100,8 +100,10 @@
               <span class="hero__line hero__line--narrow">hand worth?</span>
             </h1>
 
+            <!-- Provisional numbers: replace these with the corrected aggregates alongside the proof row. -->
             <p class="hero__lede">
-              Across 53,024 paired games, the same search policy won +6.03 more
+              Across <span data-provisional="true">53,024</span> paired games, the
+              same search policy won <span data-provisional="true">+6.03</span> more
               win-rate points when it read the opponent's hand instead of sampling
               it. This site puts you across the table from the repository's own
               policies, so you can feel what that information is worth.
@@ -126,18 +128,18 @@
             <div class="proof" data-provisional="true">
               <!-- Provisional: the final landing replaces these values when the corrected aggregates land. -->
               <p class="proof__note">
-                The +6.03 gap is the whole-field average from the published study
-                and a lower bound on perfect knowledge.
+                The gap is the whole-field average from the published study;
                 <a
                   href="https://github.com/dimassaa/durak-information-value#what-this-measures"
                   target="_blank"
                   rel="noopener"
-                  >Read the method</a
-                >.
+                  >read the method in the README</a
+                >
+                for its interval, depth, and ceiling.
               </p>
               <dl class="proof__numbers">
                 <div class="proof__item">
-                  <dt class="proof__label">Win-rate points, informed vs uniform</dt>
+                  <dt class="proof__label">Win-rate points, whole-field average</dt>
                   <dd class="proof__value">+6.03</dd>
                 </div>
                 <div class="proof__item">
