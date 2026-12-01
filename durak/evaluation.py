@@ -64,29 +64,27 @@ HIGH_RANK = 5
 #: (card count, trumps, high cards, role, deck exhausted).
 EVAL_WEIGHTS = (1.0, 2.0, 0.5, 0.3, 1.5)
 
-#: The vector this project measures with, frozen by the R3 sweep. Chosen on ABSOLUTE STRENGTH against a
-#: fixed panel and never on the delta -- tuning weights until the headline grows fits the answer to the
-#: question. Of the eleven vectors measured, the three best were the card-count rays, and this one led the
-#: panel by a wide margin (panel mean 0.688 against 0.259 for the incumbent, at 10,000 games per
-#: opponent). Its recorded delta at depth 2 was +0.0612; that is a RESULT, not the reason it was chosen.
+#: The vector this project measures with, re-frozen on the corrected engine by the pre-registered rule.
 #:
-#: Why the distinction matters here: the depth curve was first measured with `EVAL_WEIGHTS`, which this
-#: sweep ranks sixth of eleven. A curve from a rejected instrument describes that instrument, so the
-#: curve was re-measured rather than published as the project's headline.
-#: **A STRONGER VECTOR EXISTS AND IS NOT ADOPTED, which is a stated limitation rather than a clean result.**
-#: R4's surface found `(3.0, 2.0, 0.5, 0.3, 0.5)`, which at ONE scale -- 10,000 games per opponent, the
-#: same seed, the same panel -- beats this vector by 0.0122 on panel mean (0.7002 against 0.6880), about
-#: two to three sigma. Its recorded delta is SMALLER, +0.0460 against +0.0612, so selecting on strength
-#: rather than on the headline prefers this weaker vector. That trade is the project's own pre-registered
-#: rule, and it is stated rather than hidden.
+#: The panel is fixed -- RANDOM, GREEDY, AUTO_DEFEND, CONSERVATIVE, CHEATER_DOC -- at 10,000 games per
+#: opponent. Three finalists were measured at depth 2: `grid_deck_0.5` (3.0, 2.0, 0.5, 0.3, 0.5),
+#: `ray_cards_3.5` (3.5, 2.0, 0.5, 0.3, 1.5), and the vector frozen before this correction,
+#: `cards_3x` (3.0, 2.0, 0.5, 0.3, 1.5). The strongest finalist, `grid_deck_0.5`, reached panel mean
+#: 0.7368 against 0.7271 for `cards_3x`.
 #:
-#: It was NOT adopted, because adopting it means every published number -- the depth curve, both oracle
-#: ceilings, the memory horizon, the seed sweep, the primary dataset -- describes a different instrument
-#: from the one the code defaults to. Re-measuring all of it was declined in favour of publishing on the
-#: data in hand. So the honest statement is: the reported effect is measured with a vector that a later,
-#: larger surface run showed to be beatable by roughly two sigma, and anyone forking this project can
-#: re-freeze onto it and reproduce the comparison.
-SELECTED_WEIGHTS = (3.0, 2.0, 0.5, 0.3, 1.5)
+#: The rule keeps the frozen vector only if the candidate's and the frozen vector's 95% Wilson
+#: intervals overlap on all five opponents; otherwise it adopts the candidate. Four intervals overlap.
+#: CHEATER_DOC does not: the candidate measures 0.4204 ([0.4108, 0.4301]) against the frozen vector's
+#: 0.3915 ([0.3820, 0.4011]). One disjoint interval adopts the candidate, so that is the decision.
+#:
+#: The delta was recorded at 4,000 games per vector -- +0.0752 for the candidate, +0.0742 for the
+#: previous vector -- and it was never the criterion. Selecting on the headline would fit the weights
+#: to the answer the project exists to measure.
+#:
+#: This supersedes the earlier freeze, which was chosen on the pre-correction engine. Any number still
+#: produced with the older vector describes the older instrument and has to be re-measured, not
+#: reinterpreted.
+SELECTED_WEIGHTS = (3.0, 2.0, 0.5, 0.3, 0.5)
 
 
 def _sweep_grid() -> tuple:
