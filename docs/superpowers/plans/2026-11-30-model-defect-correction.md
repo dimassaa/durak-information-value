@@ -831,6 +831,11 @@ README quotes a deck-52 rate. Fix this in the report builder:
 - make `reports/figures.py::weight_surface` mark the frozen vector from
   `analysis/data/selection.json` (or `durak.evaluation.SELECTED_WEIGHTS`), not the raw
   `weight_surface.json["selected"]` top;
+- rewrite `reports/figures.py::advantage_against_each`'s title and the README's per-opponent
+  claim: the corrected data has **SEARCH_INFORMED worse than SEARCH_UNIFORM against
+  CHEATER_DOC by 0.0379**, so "pays against every opponent" is false. The corrected gaps are
+  SEARCH_UNIFORM +0.0748, GREEDY +0.0138, AUTO_DEFEND +0.0069, CONSERVATIVE +0.0029,
+  RANDOM +0.0002, CHEATER_DOC −0.0379. State the sign and do not average it away;
 - add a committed aggregate for the effective hypothesis resolution in
   `analysis/queries.py` (it currently lives only inside `reports/figures.py` and is computed
   from `datasets/primary`, so it belongs in `build_all`, not in the transcript aggregator);
