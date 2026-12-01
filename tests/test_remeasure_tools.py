@@ -224,6 +224,21 @@ def test_check_rejects_a_v2_transcript(tmp_path):
     assert any("curve_pooled_d2" in p and "engine" in p for p in problems)
 
 
+def test_check_rejects_a_depth_that_does_not_match_the_artifact(tmp_path):
+    """A depth-2 file that played depth 2's neighbour is a correct transcript of the wrong experiment."""
+    _complete_tree(tmp_path)
+    _write(tmp_path / "curves" / "curve_pooled_d3.txt", _curve(2))
+    _write(tmp_path / "blocks" / "r2_oracle.txt",
+           "RESULT engine=3 depth=2 search_depth=2 oracle_depth=2 games_per_direction=10\n")
+
+    problems = check.check_transcripts(tmp_path)
+
+    assert any("curve_pooled_d3" in p and "depth" in p for p in problems)
+    assert any("r2_oracle.txt" in p and "depth" in p for p in problems)
+    # The depth-2 oracle artifact is still correct on its own.
+    assert not any("r2_oracle_depth2" in p for p in problems)
+
+
 def test_check_rejects_dataset_manifests_from_the_old_engine(tmp_path):
     for name, deck in (("primary", 36), ("deck52", 52)):
         _write(tmp_path / "datasets" / name / "manifest.json", json.dumps({

@@ -23,14 +23,17 @@ rm -f results/blocks/r2_oracle*.txt
 cache=".numba_cache/remeasure_oracle_depth2"
 rm -rf "$cache"
 echo "--- oracle depth 2, search depth 2, 20000 games per direction"
-ORACLE_DEPTH=2 DURAK_SEARCH_DEPTH=2 ORACLE_GAMES=20000 NUMBA_CACHE_DIR="$cache" \
+# The depth is `DURAK_ORACLE_DEPTH`, not `ORACLE_DEPTH`: `oracle.py` reads exactly that name, and a
+# prefix-matching variable is silently ignored, which would leave this artifact playing the depth-4
+# default while its filename says depth 2.
+DURAK_ORACLE_DEPTH=2 DURAK_SEARCH_DEPTH=2 ORACLE_GAMES=20000 NUMBA_CACHE_DIR="$cache" \
   timeout 21600 .venv/bin/python _oracle_ceiling.py \
   > results/blocks/r2_oracle_depth2.txt 2>&1
 
 cache=".numba_cache/remeasure_oracle_depth4"
 rm -rf "$cache"
 echo "--- oracle depth 4, search depth 2, 20000 games per direction"
-ORACLE_DEPTH=4 DURAK_SEARCH_DEPTH=2 ORACLE_GAMES=20000 NUMBA_CACHE_DIR="$cache" \
+DURAK_ORACLE_DEPTH=4 DURAK_SEARCH_DEPTH=2 ORACLE_GAMES=20000 NUMBA_CACHE_DIR="$cache" \
   timeout 21600 .venv/bin/python _oracle_ceiling.py \
   > results/blocks/r2_oracle.txt 2>&1
 

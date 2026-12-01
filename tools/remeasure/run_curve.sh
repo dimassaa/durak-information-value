@@ -28,7 +28,9 @@ for spec in "1 8000" "2 4000" "3 2000" "4 1000"; do
   cache=".numba_cache/remeasure_curve_$d"
   rm -rf "$cache"
   echo "--- depth $d, $g games per direction"
-  DURAK_SEARCH_DEPTH="$d" NUMBA_CACHE_DIR="$cache" \
+  # The memory horizon is part of the instrument, so the curve pins it rather than inheriting whatever
+  # a calling shell exported. An inherited finite horizon would silently change every point.
+  DURAK_SEARCH_DEPTH="$d" DURAK_MEMORY_PLY=1000000 NUMBA_CACHE_DIR="$cache" \
     timeout 5400 .venv/bin/python _depth_curve.py "$d" "$g" \
     > "results/curves/curve_pooled_d${d}.txt" 2>&1
 done

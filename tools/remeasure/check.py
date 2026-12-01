@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -35,6 +36,21 @@ SURFACE_LABELS = (
 )
 MEMORY_LABELS = ("M0", "M2", "M4", "M8", "M16", "M1000000")
 SEED_LABELS = ("seed1", "seed2", "seed3", "seed4", "seed5")
+
+#: `\bdepth=` as a whole token: `search_depth=` and `oracle_depth=` must not satisfy the depth check.
+DEPTH = re.compile(r"(?<!\w)depth=(?P<depth>\d+)")
+
+#: The depth each artifact's filename promises. A file named depth 2 that played depth 4 is a perfect
+#: transcript of the wrong experiment -- the oracle's `ORACLE_DEPTH` vs `DURAK_ORACLE_DEPTH` naming bug
+#: produced exactly that, and a presence-only check would have passed it.
+EXPECTED_DEPTHS = {
+    "curve_pooled_d1": 1,
+    "curve_pooled_d2": 2,
+    "curve_pooled_d3": 3,
+    "curve_pooled_d4": 4,
+    "r2_oracle_depth2": 2,
+    "r2_oracle": 4,
+}
 
 
 @dataclass(frozen=True)
@@ -99,12 +115,21 @@ def check_transcripts(root, engine: int = ENGINE_VERSION) -> list[str]:
                 problems.append(f"{family.name}: {path} has no RESULT line")
                 continue
             stamped = [line for line in results
-                       if f"engine={engine}" in line and "depth=" in line]
+                       if f"engine={engine}" in line and DEPTH.search(line)]
             if not stamped:
                 problems.append(
                     f"{family.name}: {path} has no RESULT line stamped engine={engine} and depth="
                 )
                 continue
+            expected = EXPECTED_DEPTHS.get(path.stem)
+            if expected is not None:
+                played = sorted({int(match.group("depth"))
+                                 for line in stamped for match in DEPTH.finditer(line)})
+                if expected not in played:
+                    problems.append(
+                        f"{family.name}: {path} reports depth={played} but the artifact is depth "
+                        f"{expected}"
+                    )
             if family.require_weights and not any("weights=" in line for line in results):
                 problems.append(f"{family.name}: {path} RESULT line has no weights=")
     return problems

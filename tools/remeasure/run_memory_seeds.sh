@@ -37,7 +37,9 @@ for seed in 1 2 3 4 5; do
   cache=".numba_cache/remeasure_seed_$seed"
   rm -rf "$cache"
   echo "--- seed $seed"
-  DURAK_SEARCH_DEPTH="$DEPTH" NUMBA_CACHE_DIR="$cache" \
+  # Unbounded memory explicitly, so a finite horizon exported by the memory loop above -- or by the
+  # caller -- cannot leak into the seed comparison.
+  DURAK_SEARCH_DEPTH="$DEPTH" DURAK_MEMORY_PLY=1000000 NUMBA_CACHE_DIR="$cache" \
     timeout 7200 .venv/bin/python _depth_curve.py "$DEPTH" "$GAMES" "$seed" \
     > "results/seeds/seed${seed}.txt" 2>&1
 done
