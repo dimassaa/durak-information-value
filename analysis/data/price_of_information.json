@@ -1,0 +1,37 @@
+{
+  "comparison": "head_to_head",
+  "deck_size": 36,
+  "delta": {
+    "adjusted_p": 8.4644e-44,
+    "ci": [
+      0.0518256,
+      0.0687613
+    ],
+    "ci_kind": "paired_bootstrap_percentile",
+    "discordant_b": 28110,
+    "discordant_c": 24914,
+    "mcnemar": 8.4644e-44,
+    "point": 0.0602746
+  },
+  "informed": {
+    "ci": [
+      0.525887,
+      0.534383
+    ],
+    "n": 53024,
+    "win_rate": 0.530137,
+    "wins": 28110
+  },
+  "metric": "price_of_information",
+  "undecided_games": 0,
+  "undecided_note": "Undecided games are excluded from every rate rather than counted as losses. A game that hit the round cap has no outcome, and scoring it would invent one.",
+  "uniform": {
+    "ci": [
+      0.465617,
+      0.474113
+    ],
+    "n": 53024,
+    "win_rate": 0.469863,
+    "wins": 24914
+  }
+}

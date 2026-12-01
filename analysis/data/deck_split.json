@@ -1,0 +1,58 @@
+{
+  "metric": "deck_split",
+  "missing_decks": [
+    52
+  ],
+  "note": "Rates are marginal within a deck, so they depend on that deck's field. Where only one deck was played, the sensitivity check has not been run and is listed as missing rather than reported as a zero.",
+  "rows": [
+    {
+      "deck_size": 36,
+      "games": 1140016,
+      "participations": 2280032,
+      "strategies": [
+        {
+          "games": 318144,
+          "strategy_id": 1,
+          "win_rate": 0.435067,
+          "wins": 138414
+        },
+        {
+          "games": 371168,
+          "strategy_id": 2,
+          "win_rate": 0.168018,
+          "wins": 62363
+        },
+        {
+          "games": 318144,
+          "strategy_id": 3,
+          "win_rate": 0.650881,
+          "wins": 207074
+        },
+        {
+          "games": 318144,
+          "strategy_id": 4,
+          "win_rate": 0.182961,
+          "wins": 58208
+        },
+        {
+          "games": 318144,
+          "strategy_id": 5,
+          "win_rate": 0.649501,
+          "wins": 206635
+        },
+        {
+          "games": 318144,
+          "strategy_id": 6,
+          "win_rate": 0.67074,
+          "wins": 213392
+        },
+        {
+          "games": 318144,
+          "strategy_id": 7,
+          "win_rate": 0.798161,
+          "wins": 253930
+        }
+      ]
+    }
+  ]
+}

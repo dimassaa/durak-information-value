@@ -1,0 +1,82 @@
+{
+  "by_panel_strength": [
+    {
+      "ci": null,
+      "delta": 0.03,
+      "label": "grid_deck_0.5",
+      "panel_mean": 0.7032,
+      "weights": "3.0,2.0,0.5,0.3,0.5",
+      "win_rates": {}
+    },
+    {
+      "ci": null,
+      "delta": 0.0433,
+      "label": "ray_cards_3.5",
+      "panel_mean": 0.6851,
+      "weights": "3.5,2.0,0.5,0.3,1.5",
+      "win_rates": {}
+    },
+    {
+      "ci": null,
+      "delta": 0.0313,
+      "label": "random_b",
+      "panel_mean": 0.6821,
+      "weights": "3.4,1.4,0.7,0.4,0.9",
+      "win_rates": {}
+    },
+    {
+      "ci": null,
+      "delta": 0.0673,
+      "label": "ray_cards_4.0",
+      "panel_mean": 0.6787,
+      "weights": "4.0,2.0,0.5,0.3,1.5",
+      "win_rates": {}
+    },
+    {
+      "ci": null,
+      "delta": 0.0567,
+      "label": "grid_trumps_1.0",
+      "panel_mean": 0.6627,
+      "weights": "3.0,1.0,0.5,0.3,1.5",
+      "win_rates": {}
+    },
+    {
+      "ci": null,
+      "delta": 0.0507,
+      "label": "ray_cards_2.5",
+      "panel_mean": 0.6439,
+      "weights": "2.5,2.0,0.5,0.3,1.5",
+      "win_rates": {}
+    },
+    {
+      "ci": null,
+      "delta": 0.0727,
+      "label": "grid_trumps_3.0",
+      "panel_mean": 0.6199,
+      "weights": "3.0,3.0,0.5,0.3,1.5",
+      "win_rates": {}
+    },
+    {
+      "ci": null,
+      "delta": 0.0327,
+      "label": "ray_cards_2.0",
+      "panel_mean": 0.5157,
+      "weights": "2.0,2.0,0.5,0.3,1.5",
+      "win_rates": {}
+    },
+    {
+      "ci": null,
+      "delta": -0.038,
+      "label": "random_a",
+      "panel_mean": 0.3285,
+      "weights": "2.2,2.7,0.9,0.2,2.3",
+      "win_rates": {}
+    }
+  ],
+  "metric": "weight_surface",
+  "note": "measured at half the ray sweep's games per opponent, so panel rates here are not directly comparable with `weight_sweep`",
+  "selected": "grid_deck_0.5",
+  "selected_weights": "3.0,2.0,0.5,0.3,0.5",
+  "selection_criterion": "absolute strength against a fixed panel, never the delta",
+  "variants_measured": 9
+}

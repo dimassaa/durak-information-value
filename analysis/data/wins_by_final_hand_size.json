@@ -1,0 +1,144 @@
+{
+  "games": 1140016,
+  "loser_hand": [
+    {
+      "final_hand": 1,
+      "games": 74660
+    },
+    {
+      "final_hand": 2,
+      "games": 20118
+    },
+    {
+      "final_hand": 3,
+      "games": 180471
+    },
+    {
+      "final_hand": 4,
+      "games": 23781
+    },
+    {
+      "final_hand": 5,
+      "games": 174698
+    },
+    {
+      "final_hand": 6,
+      "games": 22964
+    },
+    {
+      "final_hand": 7,
+      "games": 169259
+    },
+    {
+      "final_hand": 8,
+      "games": 21043
+    },
+    {
+      "final_hand": 9,
+      "games": 127587
+    },
+    {
+      "final_hand": 10,
+      "games": 15988
+    },
+    {
+      "final_hand": 11,
+      "games": 109382
+    },
+    {
+      "final_hand": 12,
+      "games": 11016
+    },
+    {
+      "final_hand": 13,
+      "games": 72395
+    },
+    {
+      "final_hand": 14,
+      "games": 7410
+    },
+    {
+      "final_hand": 15,
+      "games": 43563
+    },
+    {
+      "final_hand": 16,
+      "games": 4874
+    },
+    {
+      "final_hand": 17,
+      "games": 24718
+    },
+    {
+      "final_hand": 18,
+      "games": 3002
+    },
+    {
+      "final_hand": 19,
+      "games": 13807
+    },
+    {
+      "final_hand": 20,
+      "games": 1773
+    },
+    {
+      "final_hand": 21,
+      "games": 7488
+    },
+    {
+      "final_hand": 22,
+      "games": 1029
+    },
+    {
+      "final_hand": 23,
+      "games": 3962
+    },
+    {
+      "final_hand": 24,
+      "games": 621
+    },
+    {
+      "final_hand": 25,
+      "games": 2088
+    },
+    {
+      "final_hand": 26,
+      "games": 232
+    },
+    {
+      "final_hand": 27,
+      "games": 1125
+    },
+    {
+      "final_hand": 28,
+      "games": 83
+    },
+    {
+      "final_hand": 29,
+      "games": 474
+    },
+    {
+      "final_hand": 30,
+      "games": 47
+    },
+    {
+      "final_hand": 31,
+      "games": 151
+    },
+    {
+      "final_hand": 32,
+      "games": 47
+    },
+    {
+      "final_hand": 33,
+      "games": 82
+    },
+    {
+      "final_hand": 35,
+      "games": 78
+    }
+  ],
+  "metric": "wins_by_final_hand_size",
+  "note": "The LOSER's final hand, because the winner's is empty by definition. A game that ends with the opponent on one card was nearly over; one that ends with them on twelve was not.",
+  "winner_final_hand_is_always_zero": true
+}

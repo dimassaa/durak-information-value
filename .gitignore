@@ -20,7 +20,7 @@ __numba_cache__/
 .superpowers/
 
 # Generated research dataset: large, and reproducible from the manifest.
-data/
+/data/
 *.parquet
 *.db
 

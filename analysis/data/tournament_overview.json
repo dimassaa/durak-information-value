@@ -1,0 +1,83 @@
+{
+  "metric": "tournament_overview",
+  "note": "Marginal rates: they depend on who else played, so they are not comparable across datasets with different strategy palettes.",
+  "rows": [
+    {
+      "ci": [
+        0.433345,
+        0.436791
+      ],
+      "n": 318144,
+      "strategy_id": 1,
+      "undecided_games": 0,
+      "win_rate": 0.435067,
+      "wins": 138414
+    },
+    {
+      "ci": [
+        0.166819,
+        0.169225
+      ],
+      "n": 371168,
+      "strategy_id": 2,
+      "undecided_games": 0,
+      "win_rate": 0.168018,
+      "wins": 62363
+    },
+    {
+      "ci": [
+        0.649223,
+        0.652536
+      ],
+      "n": 318144,
+      "strategy_id": 3,
+      "undecided_games": 0,
+      "win_rate": 0.650881,
+      "wins": 207074
+    },
+    {
+      "ci": [
+        0.181621,
+        0.184309
+      ],
+      "n": 318144,
+      "strategy_id": 4,
+      "undecided_games": 0,
+      "win_rate": 0.182961,
+      "wins": 58208
+    },
+    {
+      "ci": [
+        0.647842,
+        0.651158
+      ],
+      "n": 318144,
+      "strategy_id": 5,
+      "undecided_games": 0,
+      "win_rate": 0.649501,
+      "wins": 206635
+    },
+    {
+      "ci": [
+        0.669105,
+        0.672371
+      ],
+      "n": 318144,
+      "strategy_id": 6,
+      "undecided_games": 0,
+      "win_rate": 0.67074,
+      "wins": 213392
+    },
+    {
+      "ci": [
+        0.796762,
+        0.799552
+      ],
+      "n": 318144,
+      "strategy_id": 7,
+      "undecided_games": 0,
+      "win_rate": 0.798161,
+      "wins": 253930
+    }
+  ]
+}

@@ -1,0 +1,374 @@
+{
+  "metric": "pairwise_matchups",
+  "note": "One row per unordered pair, both seat orders folded in, so neither rate moves when the strategy palette changes. This is the metric to quote across studies; the marginal rates in tournament_overview are not. The self_play rows are a seat check, not matchups: a strategy against itself has no strength to measure.",
+  "rows": [
+    {
+      "ci_a": [
+        0.903949,
+        0.908907
+      ],
+      "ci_b": [
+        0.0910934,
+        0.0960506
+      ],
+      "games": 53024,
+      "strategy_a": 1,
+      "strategy_b": 2,
+      "win_rate_a": 0.906457,
+      "win_rate_b": 0.0935425,
+      "wins_a": 48064,
+      "wins_b": 4960
+    },
+    {
+      "ci_a": [
+        0.222039,
+        0.229154
+      ],
+      "ci_b": [
+        0.770846,
+        0.777961
+      ],
+      "games": 53024,
+      "strategy_a": 1,
+      "strategy_b": 3,
+      "win_rate_a": 0.225577,
+      "win_rate_b": 0.774423,
+      "wins_a": 11961,
+      "wins_b": 41063
+    },
+    {
+      "ci_a": [
+        0.809307,
+        0.815949
+      ],
+      "ci_b": [
+        0.184051,
+        0.190693
+      ],
+      "games": 53024,
+      "strategy_a": 1,
+      "strategy_b": 4,
+      "win_rate_a": 0.812651,
+      "win_rate_b": 0.187349,
+      "wins_a": 43090,
+      "wins_b": 9934
+    },
+    {
+      "ci_a": [
+        0.284163,
+        0.291871
+      ],
+      "ci_b": [
+        0.708129,
+        0.715837
+      ],
+      "games": 53024,
+      "strategy_a": 1,
+      "strategy_b": 5,
+      "win_rate_a": 0.288002,
+      "win_rate_b": 0.711998,
+      "wins_a": 15271,
+      "wins_b": 37753
+    },
+    {
+      "ci_a": [
+        0.270209,
+        0.277802
+      ],
+      "ci_b": [
+        0.722198,
+        0.729791
+      ],
+      "games": 53024,
+      "strategy_a": 1,
+      "strategy_b": 6,
+      "win_rate_a": 0.273989,
+      "win_rate_b": 0.726011,
+      "wins_a": 14528,
+      "wins_b": 38496
+    },
+    {
+      "ci_a": [
+        0.10116,
+        0.106351
+      ],
+      "ci_b": [
+        0.893649,
+        0.89884
+      ],
+      "games": 53024,
+      "strategy_a": 1,
+      "strategy_b": 7,
+      "win_rate_a": 0.103727,
+      "win_rate_b": 0.896273,
+      "wins_a": 5500,
+      "wins_b": 47524
+    },
+    {
+      "ci_a": [
+        0.0214545,
+        0.0239903
+      ],
+      "ci_b": [
+        0.97601,
+        0.978545
+      ],
+      "games": 53024,
+      "strategy_a": 2,
+      "strategy_b": 3,
+      "win_rate_a": 0.0226878,
+      "win_rate_b": 0.977312,
+      "wins_a": 1203,
+      "wins_b": 51821
+    },
+    {
+      "ci_a": [
+        0.484808,
+        0.493317
+      ],
+      "ci_b": [
+        0.506683,
+        0.515192
+      ],
+      "games": 53024,
+      "strategy_a": 2,
+      "strategy_b": 4,
+      "win_rate_a": 0.489062,
+      "win_rate_b": 0.510938,
+      "wins_a": 25932,
+      "wins_b": 27092
+    },
+    {
+      "ci_a": [
+        0.0277031,
+        0.0305652
+      ],
+      "ci_b": [
+        0.969435,
+        0.972297
+      ],
+      "games": 53024,
+      "strategy_a": 2,
+      "strategy_b": 5,
+      "win_rate_a": 0.0291,
+      "win_rate_b": 0.9709,
+      "wins_a": 1543,
+      "wins_b": 51481
+    },
+    {
+      "ci_a": [
+        0.0264517,
+        0.0292519
+      ],
+      "ci_b": [
+        0.970748,
+        0.973548
+      ],
+      "games": 53024,
+      "strategy_a": 2,
+      "strategy_b": 6,
+      "win_rate_a": 0.0278176,
+      "win_rate_b": 0.972182,
+      "wins_a": 1475,
+      "wins_b": 51549
+    },
+    {
+      "ci_a": [
+        0.0129557,
+        0.0149512
+      ],
+      "ci_b": [
+        0.985049,
+        0.987044
+      ],
+      "games": 53024,
+      "strategy_a": 2,
+      "strategy_b": 7,
+      "win_rate_a": 0.0139182,
+      "win_rate_b": 0.986082,
+      "wins_a": 738,
+      "wins_b": 52286
+    },
+    {
+      "ci_a": [
+        0.897654,
+        0.902756
+      ],
+      "ci_b": [
+        0.0972442,
+        0.102346
+      ],
+      "games": 53024,
+      "strategy_a": 3,
+      "strategy_b": 4,
+      "win_rate_a": 0.900234,
+      "win_rate_b": 0.0997661,
+      "wins_a": 47734,
+      "wins_b": 5290
+    },
+    {
+      "ci_a": [
+        0.473911,
+        0.482414
+      ],
+      "ci_b": [
+        0.517586,
+        0.526089
+      ],
+      "games": 53024,
+      "strategy_a": 3,
+      "strategy_b": 5,
+      "win_rate_a": 0.478161,
+      "win_rate_b": 0.521839,
+      "wins_a": 25354,
+      "wins_b": 27670
+    },
+    {
+      "ci_a": [
+        0.463544,
+        0.472037
+      ],
+      "ci_b": [
+        0.527963,
+        0.536456
+      ],
+      "games": 53024,
+      "strategy_a": 3,
+      "strategy_b": 6,
+      "win_rate_a": 0.467788,
+      "win_rate_b": 0.532212,
+      "wins_a": 24804,
+      "wins_b": 28220
+    },
+    {
+      "ci_a": [
+        0.303457,
+        0.311311
+      ],
+      "ci_b": [
+        0.688689,
+        0.696543
+      ],
+      "games": 53024,
+      "strategy_a": 3,
+      "strategy_b": 7,
+      "win_rate_a": 0.30737,
+      "win_rate_b": 0.69263,
+      "wins_a": 16298,
+      "wins_b": 36726
+    },
+    {
+      "ci_a": [
+        0.125892,
+        0.131593
+      ],
+      "ci_b": [
+        0.868407,
+        0.874108
+      ],
+      "games": 53024,
+      "strategy_a": 4,
+      "strategy_b": 5,
+      "win_rate_a": 0.128715,
+      "win_rate_b": 0.871285,
+      "wins_a": 6825,
+      "wins_b": 46199
+    },
+    {
+      "ci_a": [
+        0.117656,
+        0.123196
+      ],
+      "ci_b": [
+        0.876804,
+        0.882344
+      ],
+      "games": 53024,
+      "strategy_a": 4,
+      "strategy_b": 6,
+      "win_rate_a": 0.120398,
+      "win_rate_b": 0.879602,
+      "wins_a": 6384,
+      "wins_b": 46640
+    },
+    {
+      "ci_a": [
+        0.0487665,
+        0.0524981
+      ],
+      "ci_b": [
+        0.947502,
+        0.951234
+      ],
+      "games": 53024,
+      "strategy_a": 4,
+      "strategy_b": 7,
+      "win_rate_a": 0.0505997,
+      "win_rate_b": 0.9494,
+      "wins_a": 2683,
+      "wins_b": 50341
+    },
+    {
+      "ci_a": [
+        0.465617,
+        0.474113
+      ],
+      "ci_b": [
+        0.525887,
+        0.534383
+      ],
+      "games": 53024,
+      "strategy_a": 5,
+      "strategy_b": 6,
+      "win_rate_a": 0.469863,
+      "win_rate_b": 0.530137,
+      "wins_a": 24914,
+      "wins_b": 28110
+    },
+    {
+      "ci_a": [
+        0.347072,
+        0.355198
+      ],
+      "ci_b": [
+        0.644802,
+        0.652928
+      ],
+      "games": 53024,
+      "strategy_a": 5,
+      "strategy_b": 7,
+      "win_rate_a": 0.351124,
+      "win_rate_b": 0.648876,
+      "wins_a": 18618,
+      "wins_b": 34406
+    },
+    {
+      "ci_a": [
+        0.380166,
+        0.388446
+      ],
+      "ci_b": [
+        0.611554,
+        0.619834
+      ],
+      "games": 53024,
+      "strategy_a": 6,
+      "strategy_b": 7,
+      "win_rate_a": 0.384298,
+      "win_rate_b": 0.615702,
+      "wins_a": 20377,
+      "wins_b": 32647
+    }
+  ],
+  "self_play": [
+    {
+      "ci": [
+        0.166819,
+        0.169225
+      ],
+      "games": 371168,
+      "strategy_id": 2,
+      "win_rate": 0.168018
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "metric": "oracle_ceiling",
+  "note": "a ceiling is only a ceiling if both arms sit at the depth being bounded and share the weight vector; otherwise it confounds 'does knowledge pay' with 'does depth pay', and in this engine those point in opposite directions.",
+  "readings": [
+    {
+      "ceiling_ci": [
+        0.5189,
+        0.5368
+      ],
+      "ceiling_delta": 0.0557,
+      "ceiling_win_rate": 0.5278,
+      "depth": 2,
+      "depth_reached": true,
+      "games_differ": true,
+      "oracle_vs_greedy": 0.5417,
+      "oracle_vs_informed_delta": -0.0005,
+      "status": "OK"
+    },
+    {
+      "ceiling_ci": [
+        0.5062,
+        0.5241
+      ],
+      "ceiling_delta": 0.0303,
+      "ceiling_win_rate": 0.5152,
+      "depth": 4,
+      "depth_reached": true,
+      "games_differ": true,
+      "oracle_vs_greedy": 0.5268,
+      "oracle_vs_informed_delta": -0.0007,
+      "status": "OK"
+    }
+  ]
+}

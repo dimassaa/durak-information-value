@@ -1,0 +1,106 @@
+{
+  "buckets": 9,
+  "caution": "the curve is reportable; no mechanism is. Whether trumps matter through hand homogeneity or through the trump hierarchy is untested and must not appear.",
+  "curve": [
+    {
+      "ci": [
+        0.00230905,
+        0.117795
+      ],
+      "delta": 0.0600522,
+      "games": 23926,
+      "head_to_head_games": 1149,
+      "initial_trumps": 0,
+      "seat0_win_rate": 0.505015
+    },
+    {
+      "ci": [
+        0.0199223,
+        0.0681968
+      ],
+      "delta": 0.0440596,
+      "games": 141862,
+      "head_to_head_games": 6582,
+      "initial_trumps": 1,
+      "seat0_win_rate": 0.502756
+    },
+    {
+      "ci": [
+        0.0473861,
+        0.079472
+      ],
+      "delta": 0.0634291,
+      "games": 322811,
+      "head_to_head_games": 14867,
+      "initial_trumps": 2,
+      "seat0_win_rate": 0.50029
+    },
+    {
+      "ci": [
+        0.048023,
+        0.0781802
+      ],
+      "delta": 0.0631016,
+      "games": 358921,
+      "head_to_head_games": 16830,
+      "initial_trumps": 3,
+      "seat0_win_rate": 0.50021
+    },
+    {
+      "ci": [
+        0.0373,
+        0.0767191
+      ],
+      "delta": 0.0570095,
+      "games": 212419,
+      "head_to_head_games": 9858,
+      "initial_trumps": 4,
+      "seat0_win_rate": 0.499282
+    },
+    {
+      "ci": [
+        0.0446704,
+        0.11402
+      ],
+      "delta": 0.0793451,
+      "games": 67898,
+      "head_to_head_games": 3176,
+      "initial_trumps": 5,
+      "seat0_win_rate": 0.498512
+    },
+    {
+      "ci": [
+        -0.0548964,
+        0.114821
+      ],
+      "delta": 0.0299625,
+      "games": 11288,
+      "head_to_head_games": 534,
+      "initial_trumps": 6,
+      "seat0_win_rate": 0.500266
+    },
+    {
+      "ci": [
+        -0.30481,
+        0.447667
+      ],
+      "delta": 0.0714286,
+      "games": 881,
+      "head_to_head_games": 28,
+      "initial_trumps": 7,
+      "seat0_win_rate": 0.492622
+    },
+    {
+      "ci": null,
+      "delta": null,
+      "games": 10,
+      "head_to_head_games": 0,
+      "initial_trumps": 8,
+      "seat0_win_rate": 0.5
+    }
+  ],
+  "deck_size": 36,
+  "metric": "trump_stratification",
+  "stratifier": "initial trumps in the deal, both seats, fixed before any move",
+  "stratifier_is_treatment_independent": true
+}

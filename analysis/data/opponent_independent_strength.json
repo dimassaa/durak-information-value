@@ -1,0 +1,67 @@
+{
+  "metric": "opponent_independent_strength",
+  "note": "Against RANDOM only, so the rate does not move when the strategy palette changes. RANDOM's own row is omitted: its rate against RANDOM is the symmetry baseline, not a measurement.",
+  "opponent": 2,
+  "rows": [
+    {
+      "ci": [
+        0.904197,
+        0.911165
+      ],
+      "n": 26512,
+      "strategy_id": 1,
+      "win_rate": 0.90774,
+      "wins": 24066
+    },
+    {
+      "ci": [
+        0.975547,
+        0.979127
+      ],
+      "n": 26512,
+      "strategy_id": 3,
+      "win_rate": 0.977406,
+      "wins": 25913
+    },
+    {
+      "ci": [
+        0.50458,
+        0.516614
+      ],
+      "n": 26512,
+      "strategy_id": 4,
+      "win_rate": 0.510599,
+      "wins": 13537
+    },
+    {
+      "ci": [
+        0.968476,
+        0.972546
+      ],
+      "n": 26512,
+      "strategy_id": 5,
+      "win_rate": 0.970579,
+      "wins": 25732
+    },
+    {
+      "ci": [
+        0.96949,
+        0.973494
+      ],
+      "n": 26512,
+      "strategy_id": 6,
+      "win_rate": 0.97156,
+      "wins": 25758
+    },
+    {
+      "ci": [
+        0.984837,
+        0.987638
+      ],
+      "n": 26512,
+      "strategy_id": 7,
+      "win_rate": 0.986308,
+      "wins": 26149
+    }
+  ]
+}

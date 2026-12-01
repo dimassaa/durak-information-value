@@ -1,0 +1,15 @@
+{
+  "at_least_one_without_trump_rate": 0.343036,
+  "both_have_trumps": 748949,
+  "deck_sizes": [
+    36
+  ],
+  "first_attacker_wins": 573118,
+  "games": 1140016,
+  "metric": "rules_and_dealing",
+  "regimes": [
+    "RULE_DERIVED"
+  ],
+  "seat0_wins": 570431,
+  "seat1_wins": 569585
+}

@@ -1,0 +1,76 @@
+{
+  "metric": "throw_in_efficiency",
+  "note": "Per game, not a raw count: a count tracks the number of games a strategy was scheduled for, which is a property of the tournament and not of the strategy.",
+  "rows": [
+    {
+      "cards_beaten": 3510212,
+      "cards_beaten_per_game": 11.0334,
+      "cards_collected": 2635273,
+      "cards_collected_per_game": 8.28327,
+      "games": 318144,
+      "strategy_id": 1,
+      "throw_ins": 0,
+      "throw_ins_per_game": 0.0
+    },
+    {
+      "cards_beaten": 3362917,
+      "cards_beaten_per_game": 9.06036,
+      "cards_collected": 5785797,
+      "cards_collected_per_game": 15.5881,
+      "games": 371168,
+      "strategy_id": 2,
+      "throw_ins": 1115391,
+      "throw_ins_per_game": 3.00508
+    },
+    {
+      "cards_beaten": 2763373,
+      "cards_beaten_per_game": 8.68592,
+      "cards_collected": 1606226,
+      "cards_collected_per_game": 5.04874,
+      "games": 318144,
+      "strategy_id": 3,
+      "throw_ins": 1425638,
+      "throw_ins_per_game": 4.48111
+    },
+    {
+      "cards_beaten": 3075288,
+      "cards_beaten_per_game": 9.66634,
+      "cards_collected": 4327624,
+      "cards_collected_per_game": 13.6027,
+      "games": 318144,
+      "strategy_id": 4,
+      "throw_ins": 571309,
+      "throw_ins_per_game": 1.79576
+    },
+    {
+      "cards_beaten": 2291892,
+      "cards_beaten_per_game": 7.20395,
+      "cards_collected": 1541907,
+      "cards_collected_per_game": 4.84657,
+      "games": 318144,
+      "strategy_id": 5,
+      "throw_ins": 2588632,
+      "throw_ins_per_game": 8.13667
+    },
+    {
+      "cards_beaten": 2212370,
+      "cards_beaten_per_game": 6.95399,
+      "cards_collected": 1362641,
+      "cards_collected_per_game": 4.2831,
+      "games": 318144,
+      "strategy_id": 6,
+      "throw_ins": 2652336,
+      "throw_ins_per_game": 8.3369
+    },
+    {
+      "cards_beaten": 3052158,
+      "cards_beaten_per_game": 9.59364,
+      "cards_collected": 2027278,
+      "cards_collected_per_game": 6.3722,
+      "games": 318144,
+      "strategy_id": 7,
+      "throw_ins": 996260,
+      "throw_ins_per_game": 3.13148
+    }
+  ]
+}

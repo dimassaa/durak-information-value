@@ -1,0 +1,57 @@
+{
+  "by_phase": [
+    {
+      "games": 1081122,
+      "mean_deck_remaining": 20.947,
+      "mean_defenses": 0.823965,
+      "mean_hands_total": 13.2391,
+      "mean_throw_ins": 0.336482,
+      "phase": 0,
+      "rounds": 2516843,
+      "share_of_rounds": 0.114451,
+      "take_rate": 0.512508
+    },
+    {
+      "games": 1139991,
+      "mean_deck_remaining": 11.9026,
+      "mean_defenses": 1.09653,
+      "mean_hands_total": 14.1934,
+      "mean_throw_ins": 0.524803,
+      "phase": 1,
+      "rounds": 8362121,
+      "share_of_rounds": 0.380261,
+      "take_rate": 0.428204
+    },
+    {
+      "games": 1139410,
+      "mean_deck_remaining": 0.852967,
+      "mean_defenses": 0.81223,
+      "mean_hands_total": 12.0978,
+      "mean_throw_ins": 0.370267,
+      "phase": 2,
+      "rounds": 11111519,
+      "share_of_rounds": 0.505288,
+      "take_rate": 0.467507
+    }
+  ],
+  "deck_size": 36,
+  "games_ending_in_phase": [
+    {
+      "games": 50,
+      "phase": 0
+    },
+    {
+      "games": 1162,
+      "phase": 1
+    },
+    {
+      "games": 2278820,
+      "phase": 2
+    }
+  ],
+  "metric": "phase_profile",
+  "per_phase_delta": null,
+  "per_phase_delta_admissible": false,
+  "phase_definition": "cut on the draw pile: early, mid, late",
+  "why_not": "every phase variable is produced by the arms' own actions, so conditioning the delta on it selects on the treatment -- the error that made this project retract a curve. The one stratifier fixed before the first card is played is the opening deal's trump count, which is reported in `trump_stratification`."
+}

@@ -1,0 +1,84 @@
+{
+  "confound": "a bounded horizon degrades the UNINFORMED arm while leaving the informed arm untouched, because the informed arm reads the hand directly. The deltas at finite M therefore measure the degradation of the control and are NOT the price of information; only the unbounded reading is.",
+  "metric": "memory_horizon",
+  "points": [
+    {
+      "ci": [
+        0.2977,
+        0.3393
+      ],
+      "delta": 0.3185,
+      "infinite": false,
+      "memory_ply": 0,
+      "win_rates": {
+        "informed vs AUTO_DEFEND": 0.5365,
+        "informed vs GREEDY": 0.413
+      }
+    },
+    {
+      "ci": [
+        0.2756,
+        0.3174
+      ],
+      "delta": 0.2965,
+      "infinite": false,
+      "memory_ply": 2,
+      "win_rates": {
+        "informed vs AUTO_DEFEND": 0.5327,
+        "informed vs GREEDY": 0.4158
+      }
+    },
+    {
+      "ci": [
+        0.264,
+        0.306
+      ],
+      "delta": 0.285,
+      "infinite": false,
+      "memory_ply": 4,
+      "win_rates": {
+        "informed vs AUTO_DEFEND": 0.5308,
+        "informed vs GREEDY": 0.4045
+      }
+    },
+    {
+      "ci": [
+        0.258,
+        0.3
+      ],
+      "delta": 0.279,
+      "infinite": false,
+      "memory_ply": 8,
+      "win_rates": {
+        "informed vs AUTO_DEFEND": 0.5323,
+        "informed vs GREEDY": 0.41
+      }
+    },
+    {
+      "ci": [
+        0.2042,
+        0.2468
+      ],
+      "delta": 0.2255,
+      "infinite": false,
+      "memory_ply": 16,
+      "win_rates": {
+        "informed vs AUTO_DEFEND": 0.5278,
+        "informed vs GREEDY": 0.4095
+      }
+    },
+    {
+      "ci": [
+        0.0241,
+        0.0679
+      ],
+      "delta": 0.046,
+      "infinite": true,
+      "memory_ply": 1000000,
+      "win_rates": {
+        "informed vs AUTO_DEFEND": 0.649,
+        "informed vs GREEDY": 0.5337
+      }
+    }
+  ]
+}
