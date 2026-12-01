@@ -290,6 +290,13 @@ p {
   color: var(--color-inverse-text);
 }
 
+/* On an ivory ground the global ivory highlight disappears; invert it. */
+.on-inverse::selection,
+.on-inverse ::selection {
+  background: var(--color-inverse-text);
+  color: var(--color-primary);
+}
+
 .on-inverse p,
 .on-inverse .lede,
 .on-inverse .eyebrow,
@@ -355,6 +362,7 @@ p {
 
 /* The product surface is the only place the accent is allowed to mark state:
  * the player's turn, legal cards, and the win. Scope it, never global. */
+.product::selection,
 .product ::selection {
   background: var(--color-accent);
   color: var(--color-inverse-text);

@@ -1,0 +1,418 @@
+/* First-screen landing styles.
+ *
+ * This file is deliberately limited to the header and hero. Later tasks add the
+ * remaining landing sections and the real product frame. Colours, type, radii,
+ * spacing, and shadows all come from base.css; this file adds layout only.
+ */
+
+/* Header */
+.site-header {
+  position: relative;
+  z-index: 20;
+}
+
+.site-header__inner {
+  min-height: 56px;
+}
+
+.wordmark {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 3px;
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.wordmark__name {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1.3rem + 0.6vw, 1.75rem);
+  font-weight: var(--weight-display);
+  line-height: 0.9;
+  letter-spacing: -0.025em;
+}
+
+.wordmark__sub {
+  color: var(--color-muted);
+  font-family: var(--font-body);
+  font-size: 0.5625rem;
+  font-weight: var(--weight-medium);
+  line-height: 1.1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 1.5vw, 2rem);
+}
+
+.site-header .site-nav {
+  gap: clamp(1rem, 1.6vw, 1.75rem);
+}
+
+.site-nav a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
+
+.action--header {
+  padding-inline: 1.25rem;
+}
+
+.menu-toggle {
+  display: none;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-primary);
+  box-shadow: var(--shadow-rim);
+  transition: background-color 180ms ease;
+}
+
+.menu-toggle:hover,
+.menu-toggle[aria-expanded="true"] {
+  background: var(--color-surface);
+}
+
+.menu-toggle__icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+/* Hero */
+.hero {
+  padding-block: var(--section-block) clamp(3rem, 2rem + 2.25vw, 4rem);
+}
+
+.hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.16fr) minmax(0, 0.84fr);
+  align-items: center;
+  gap: clamp(2.5rem, 4vw, 4.5rem);
+}
+
+.hero__copy {
+  max-width: 660px;
+}
+
+.hero__title {
+  margin-block: var(--space-lg) var(--space-xl);
+  font-size: var(--text-display);
+  line-height: 0.94;
+  letter-spacing: -0.04em;
+}
+
+.hero__line {
+  display: block;
+}
+
+.hero__line--narrow {
+  display: none;
+}
+
+.hero__lede {
+  max-width: 56ch;
+  color: var(--color-secondary);
+  font-size: var(--text-body);
+  line-height: 1.62;
+  letter-spacing: -0.005em;
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-top: var(--space-xl);
+}
+
+.hero__trust {
+  max-width: 52ch;
+  margin-top: var(--space-lg);
+  color: var(--color-muted);
+  font-size: var(--text-small);
+  line-height: 1.5;
+}
+
+/* Key numbers. The row is provisional until the corrected aggregates land. */
+.proof {
+  margin-top: clamp(2rem, 1.4rem + 2vw, 3rem);
+}
+
+.proof__note {
+  max-width: 58ch;
+  color: var(--color-muted);
+  font-size: var(--text-small);
+  line-height: 1.5;
+}
+
+.proof__note a {
+  color: var(--color-secondary);
+  text-underline-offset: 0.2em;
+}
+
+.proof__note a:hover {
+  color: var(--color-primary);
+}
+
+.proof__numbers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-lg);
+  margin-top: var(--space-lg);
+}
+
+.proof__item {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.proof__value {
+  order: -1;
+  color: var(--color-primary);
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 1.6rem + 1vw, 2.75rem);
+  font-weight: var(--weight-display);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+.proof__label {
+  max-width: 18ch;
+  margin-top: var(--space-xs);
+  color: var(--color-muted);
+  font-size: 0.6875rem;
+  font-weight: var(--weight-medium);
+  line-height: 1.35;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Browser-framed product placeholder. The play page replaces the inner card. */
+.hero__media {
+  width: 100%;
+  max-width: 680px;
+  justify-self: end;
+}
+
+.product-frame {
+  display: flex;
+  aspect-ratio: 4 / 3.2;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--radius-surface);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-raised), var(--shadow-rim);
+}
+
+.product-frame__chrome {
+  display: flex;
+  height: 40px;
+  flex: none;
+  align-items: center;
+  gap: var(--space-md);
+  padding-inline: var(--space-md);
+  border-bottom: var(--hairline);
+  color: var(--color-muted);
+}
+
+.product-frame__dots {
+  display: inline-flex;
+  flex: none;
+  gap: 6px;
+}
+
+.product-frame__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-pill);
+  background: var(--color-muted);
+  opacity: 0.45;
+}
+
+.product-frame__address {
+  overflow: hidden;
+  font-size: 0.6875rem;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.product-frame__body {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding: clamp(1.5rem, 4vw, 3.5rem);
+  background-color: var(--color-page);
+  background-image: radial-gradient(
+    circle at center,
+    var(--color-hairline) 1px,
+    transparent 1px
+  );
+  background-size: 24px 24px;
+}
+
+.product-frame__placeholder {
+  max-width: 21rem;
+  padding: clamp(1.5rem, 3vw, 2rem);
+  border-radius: var(--radius-surface);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-raised), var(--shadow-rim);
+  text-align: center;
+}
+
+.product-frame__status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--color-accent);
+  font-size: 0.6875rem;
+  font-weight: var(--weight-medium);
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.product-frame__mark {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+}
+
+.product-frame__title {
+  margin-top: var(--space-sm);
+  color: var(--color-primary);
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);
+  font-weight: var(--weight-display);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.product-frame__note {
+  max-width: 30ch;
+  margin: var(--space-xs) auto 0;
+  color: var(--color-muted);
+  font-size: var(--text-small);
+  line-height: 1.45;
+}
+
+@media (max-width: 1159px) {
+  .hero__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .hero__copy {
+    max-width: 720px;
+  }
+
+  .hero__media {
+    justify-self: start;
+  }
+}
+
+@media (max-width: 900px) {
+  .site-nav {
+    position: absolute;
+    top: calc(100% + var(--space-xs));
+    right: var(--page-margin);
+    left: var(--page-margin);
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: var(--space-xs);
+    border-radius: var(--radius-surface);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-raised), var(--shadow-rim);
+  }
+
+  .site-nav[data-open="true"] {
+    display: flex;
+  }
+
+  .site-nav a {
+    min-height: 44px;
+    padding-inline: var(--space-sm);
+    border-radius: var(--radius-surface);
+  }
+
+  .site-nav a:hover {
+    background: var(--color-page);
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero__actions .action {
+    flex: 1 1 100%;
+  }
+
+  .proof__numbers {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-sm);
+  }
+
+  .proof__item {
+    display: grid;
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+    align-items: baseline;
+    column-gap: var(--space-md);
+  }
+
+  .proof__value {
+    order: 0;
+    font-size: 2rem;
+  }
+
+  .proof__label {
+    max-width: none;
+    margin-top: 0;
+  }
+}
+
+/* Below this width the wide three-line break cannot hold. The four-line break
+ * keeps "knowing your" together, so no line is a single orphaned word. */
+@media (max-width: 520px) {
+  .hero__line--wide {
+    display: none;
+  }
+
+  .hero__line--narrow {
+    display: block;
+  }
+
+  .hero__title {
+    letter-spacing: -0.05em;
+  }
+
+  .header-controls {
+    gap: var(--space-xs);
+  }
+
+  .action--header {
+    padding-inline: var(--space-md);
+  }
+}
+
+/* At 390 the four-line break needs the tighter tracking to stay inside the
+ * 342px content column; 0.072em is the measured fit, not a stylistic extra. */
+@media (max-width: 400px) {
+  .hero__title {
+    letter-spacing: -0.072em;
+  }
+}

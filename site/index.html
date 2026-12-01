@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Durak Information Value — What Knowing the Opponent's Hand Is Worth</title>
+    <meta
+      name="description"
+      content="A study of how much perfect knowledge of the opponent's hand is worth in two-player Durak, with the repository's policies playable in the browser."
+    />
+    <link
+      rel="preload"
+      href="assets/fonts/eb-garamond-500.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="assets/fonts/host-grotesk-400.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="assets/css/base.css" />
+    <link rel="stylesheet" href="assets/css/site.css" />
+    <script src="assets/js/landing.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header" data-site-header>
+      <div class="container site-header__inner">
+        <a class="wordmark" href="./" aria-label="Durak Information Value, home">
+          <span class="wordmark__name">Durak</span>
+          <span class="wordmark__sub">Information Value</span>
+        </a>
+
+        <div class="header-controls">
+          <nav class="site-nav" id="site-nav" aria-label="Primary" data-open="false">
+            <a
+              href="https://github.com/dimassaa/durak-information-value#what-this-measures"
+              target="_blank"
+              rel="noopener"
+              >Study</a
+            >
+            <a
+              href="https://github.com/dimassaa/durak-information-value#the-headline"
+              target="_blank"
+              rel="noopener"
+              >Method</a
+            >
+            <a href="play/">Play</a>
+            <a
+              href="https://github.com/dimassaa/durak-information-value"
+              target="_blank"
+              rel="noopener"
+              >GitHub</a
+            >
+          </nav>
+
+          <a class="action action--header" href="play/">Play</a>
+
+          <button
+            class="menu-toggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="site-nav"
+            data-menu-toggle
+          >
+            <span class="visually-hidden">Menu</span>
+            <svg
+              class="menu-toggle__icon"
+              width="18"
+              height="12"
+              viewBox="0 0 18 12"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M1 1h16M1 6h16M1 11h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="container hero__grid">
+          <div class="hero__copy">
+            <p class="eyebrow">The price of information</p>
+
+            <h1 class="display hero__title" id="hero-title">
+              <span class="hero__line hero__line--wide">What is knowing</span>
+              <span class="hero__line hero__line--wide">your opponent's</span>
+              <span class="hero__line hero__line--wide">hand worth?</span>
+              <span class="hero__line hero__line--narrow">What is</span>
+              <span class="hero__line hero__line--narrow">knowing your</span>
+              <span class="hero__line hero__line--narrow">opponent's</span>
+              <span class="hero__line hero__line--narrow">hand worth?</span>
+            </h1>
+
+            <p class="hero__lede">
+              Across 53,024 paired games, the same search policy won +6.03 more
+              win-rate points when it read the opponent's hand instead of sampling
+              it. This site puts you across the table from the repository's own
+              policies, so you can feel what that information is worth.
+            </p>
+
+            <div class="hero__actions">
+              <a class="action" href="play/">Play the models</a>
+              <a
+                class="action action--quiet"
+                href="https://github.com/dimassaa/durak-information-value#the-headline"
+                target="_blank"
+                rel="noopener"
+                >Read the finding</a
+              >
+            </div>
+
+            <p class="hero__trust">
+              No account, no server, no tracking. Model decisions run in your
+              browser.
+            </p>
+
+            <div class="proof" data-provisional="true">
+              <!-- Provisional: the final landing replaces these values when the corrected aggregates land. -->
+              <p class="proof__note">
+                The +6.03 gap is the whole-field average from the published study
+                and a lower bound on perfect knowledge.
+                <a
+                  href="https://github.com/dimassaa/durak-information-value#what-this-measures"
+                  target="_blank"
+                  rel="noopener"
+                  >Read the method</a
+                >.
+              </p>
+              <dl class="proof__numbers">
+                <div class="proof__item">
+                  <dt class="proof__label">Win-rate points, informed vs uniform</dt>
+                  <dd class="proof__value">+6.03</dd>
+                </div>
+                <div class="proof__item">
+                  <dt class="proof__label">Paired games in the published field</dt>
+                  <dd class="proof__value">53,024</dd>
+                </div>
+                <div class="proof__item">
+                  <dt class="proof__label">McNemar exact test</dt>
+                  <dd class="proof__value">p = 8.5e-44</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+
+          <div class="hero__media">
+            <div class="product-frame" data-placeholder="true">
+              <div class="product-frame__chrome" aria-hidden="true">
+                <span class="product-frame__dots">
+                  <span class="product-frame__dot"></span>
+                  <span class="product-frame__dot"></span>
+                  <span class="product-frame__dot"></span>
+                </span>
+                <span class="product-frame__address"
+                  >durak-information-value / play</span
+                >
+              </div>
+
+              <div class="product-frame__body">
+                <div class="product-frame__placeholder">
+                  <p class="product-frame__status">
+                    <span class="product-frame__mark" aria-hidden="true"></span>
+                    Play page
+                  </p>
+                  <p class="product-frame__title">Game interface placeholder</p>
+                  <p class="product-frame__note">
+                    The playable table replaces this frame after the first-screen
+                    checkpoint.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
