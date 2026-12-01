@@ -13,7 +13,10 @@ The research dataset mixes these in derived aggregates, so a stale stamp is not 
 bookkeeping detail: it silently mixes two different experiments into one number.
 """
 
-ENGINE_VERSION = 2
+ENGINE_VERSION = 3
+# 3: compact deck hypotheses (no trailing zero padding). The CONSERVATIVE marginal fix is
+#    latent; it cannot move an action today. Every v2 search number is withdrawn; v2 datasets
+#    must not be pooled with v3.
 # 2: after a take the original attacker keeps attacking and the taker skips the round. Version 1 had the
 # turn handed to the taker, which let it re-attack the card it had just taken; the two players passed one
 # card back and forth indefinitely and 16-21% of games per arm hit the round cap. Any dataset produced

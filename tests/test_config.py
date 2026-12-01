@@ -74,6 +74,10 @@ def test_version_constants_are_present_and_ordered():
     )
 
 
+def test_engine_version_marks_the_model_fix():
+    assert ENGINE_VERSION == 3
+
+
 def test_settings_are_frozen():
     settings = Settings()
 

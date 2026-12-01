@@ -25,7 +25,7 @@
 -- a report shows empty figures, and the cause is three lines away from the number that went stale.
 -- The drift that bit this file once -- schema version 2 added columns while the filter still said 1 --
 -- is why the macros exist as named constants rather than as literals sprinkled through the queries.
-CREATE OR REPLACE MACRO current_engine_version() AS 2;
+CREATE OR REPLACE MACRO current_engine_version() AS 3;
 CREATE OR REPLACE MACRO current_rules_version() AS 2;
 CREATE OR REPLACE MACRO current_schema_version() AS 4;
 
