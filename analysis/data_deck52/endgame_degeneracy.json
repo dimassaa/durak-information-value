@@ -5,47 +5,47 @@
   "per_strategy": [
     {
       "games": 318144,
-      "single_card_win_rate": 0.488722,
-      "single_card_wins": 155484,
+      "single_card_win_rate": 0.463193,
+      "single_card_wins": 147362,
       "strategy_id": 1
     },
     {
       "games": 371168,
-      "single_card_win_rate": 0.176847,
-      "single_card_wins": 65640,
+      "single_card_win_rate": 0.173805,
+      "single_card_wins": 64511,
       "strategy_id": 2
     },
     {
       "games": 318144,
-      "single_card_win_rate": 0.580187,
-      "single_card_wins": 184583,
+      "single_card_win_rate": 0.543537,
+      "single_card_wins": 172923,
       "strategy_id": 3
     },
     {
       "games": 318144,
-      "single_card_win_rate": 0.125355,
-      "single_card_wins": 39881,
+      "single_card_win_rate": 0.108812,
+      "single_card_wins": 34618,
       "strategy_id": 4
     },
     {
       "games": 318144,
-      "single_card_win_rate": 0.448586,
-      "single_card_wins": 142715,
+      "single_card_win_rate": 0.497724,
+      "single_card_wins": 158348,
       "strategy_id": 5
     },
     {
       "games": 318144,
-      "single_card_win_rate": 0.461678,
-      "single_card_wins": 146880,
+      "single_card_win_rate": 0.514767,
+      "single_card_wins": 163770,
       "strategy_id": 6
     },
     {
       "games": 318144,
-      "single_card_win_rate": 0.836382,
-      "single_card_wins": 266090,
+      "single_card_win_rate": 0.801973,
+      "single_card_wins": 255143,
       "strategy_id": 7
     }
   ],
-  "single_card_attack_win_rate": 0.878297,
-  "single_card_attack_wins": 1001273
+  "single_card_attack_win_rate": 0.874264,
+  "single_card_attack_wins": 996675
 }

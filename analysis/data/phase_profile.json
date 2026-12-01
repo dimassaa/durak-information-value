@@ -1,51 +1,51 @@
 {
   "by_phase": [
     {
-      "games": 1081122,
-      "mean_deck_remaining": 20.947,
-      "mean_defenses": 0.823965,
-      "mean_hands_total": 13.2391,
-      "mean_throw_ins": 0.336482,
+      "games": 1080760,
+      "mean_deck_remaining": 20.9499,
+      "mean_defenses": 0.820142,
+      "mean_hands_total": 13.2377,
+      "mean_throw_ins": 0.333056,
       "phase": 0,
-      "rounds": 2516843,
-      "share_of_rounds": 0.114451,
-      "take_rate": 0.512508
+      "rounds": 2523569,
+      "share_of_rounds": 0.117497,
+      "take_rate": 0.512906
     },
     {
-      "games": 1139991,
-      "mean_deck_remaining": 11.9026,
-      "mean_defenses": 1.09653,
-      "mean_hands_total": 14.1934,
-      "mean_throw_ins": 0.524803,
+      "games": 1139994,
+      "mean_deck_remaining": 11.9018,
+      "mean_defenses": 1.09541,
+      "mean_hands_total": 14.1874,
+      "mean_throw_ins": 0.524118,
       "phase": 1,
-      "rounds": 8362121,
-      "share_of_rounds": 0.380261,
-      "take_rate": 0.428204
+      "rounds": 8367951,
+      "share_of_rounds": 0.38961,
+      "take_rate": 0.42864
     },
     {
-      "games": 1139410,
-      "mean_deck_remaining": 0.852967,
-      "mean_defenses": 0.81223,
-      "mean_hands_total": 12.0978,
-      "mean_throw_ins": 0.370267,
+      "games": 1139449,
+      "mean_deck_remaining": 0.901019,
+      "mean_defenses": 0.829645,
+      "mean_hands_total": 12.0723,
+      "mean_throw_ins": 0.369069,
       "phase": 2,
-      "rounds": 11111519,
-      "share_of_rounds": 0.505288,
-      "take_rate": 0.467507
+      "rounds": 10586227,
+      "share_of_rounds": 0.492893,
+      "take_rate": 0.443898
     }
   ],
   "deck_size": 36,
   "games_ending_in_phase": [
     {
-      "games": 50,
+      "games": 44,
       "phase": 0
     },
     {
-      "games": 1162,
+      "games": 1090,
       "phase": 1
     },
     {
-      "games": 2278820,
+      "games": 2278898,
       "phase": 2
     }
   ],

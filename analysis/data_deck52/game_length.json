@@ -8,299 +8,299 @@
     },
     {
       "bin_low": 3,
-      "games": 1
+      "games": 2
     },
     {
       "bin_low": 4,
-      "games": 1
+      "games": 2
     },
     {
       "bin_low": 5,
-      "games": 3
-    },
-    {
-      "bin_low": 6,
       "games": 4
     },
     {
-      "bin_low": 7,
-      "games": 3
+      "bin_low": 6,
+      "games": 2
     },
     {
-      "bin_low": 8,
+      "bin_low": 7,
       "games": 7
     },
     {
-      "bin_low": 9,
+      "bin_low": 8,
       "games": 8
+    },
+    {
+      "bin_low": 9,
+      "games": 9
     },
     {
       "bin_low": 10,
-      "games": 8
+      "games": 7
     },
     {
       "bin_low": 11,
-      "games": 34
+      "games": 45
     },
     {
       "bin_low": 12,
-      "games": 149
+      "games": 184
     },
     {
       "bin_low": 13,
-      "games": 499
+      "games": 605
     },
     {
       "bin_low": 14,
-      "games": 1358
+      "games": 1680
     },
     {
       "bin_low": 15,
-      "games": 3028
+      "games": 3653
     },
     {
       "bin_low": 16,
-      "games": 5772
+      "games": 7074
     },
     {
       "bin_low": 17,
-      "games": 10219
+      "games": 11987
     },
     {
       "bin_low": 18,
-      "games": 16138
+      "games": 18660
     },
     {
       "bin_low": 19,
-      "games": 23746
+      "games": 26622
     },
     {
       "bin_low": 20,
-      "games": 32743
+      "games": 36423
     },
     {
       "bin_low": 21,
-      "games": 42333
+      "games": 46288
     },
     {
       "bin_low": 22,
-      "games": 50994
+      "games": 54628
     },
     {
       "bin_low": 23,
-      "games": 58936
+      "games": 61767
     },
     {
       "bin_low": 24,
-      "games": 63526
+      "games": 65950
     },
     {
       "bin_low": 25,
-      "games": 65133
+      "games": 66889
     },
     {
       "bin_low": 26,
-      "games": 65088
+      "games": 65705
     },
     {
       "bin_low": 27,
-      "games": 63347
+      "games": 63209
     },
     {
       "bin_low": 28,
-      "games": 60513
+      "games": 60690
     },
     {
       "bin_low": 29,
-      "games": 57991
+      "games": 57960
     },
     {
       "bin_low": 30,
-      "games": 54310
+      "games": 54621
     },
     {
       "bin_low": 31,
-      "games": 50993
+      "games": 51016
     },
     {
       "bin_low": 32,
-      "games": 47238
+      "games": 46499
     },
     {
       "bin_low": 33,
-      "games": 43251
+      "games": 42335
     },
     {
       "bin_low": 34,
-      "games": 38533
+      "games": 37298
     },
     {
       "bin_low": 35,
-      "games": 34347
+      "games": 32715
     },
     {
       "bin_low": 36,
-      "games": 30255
+      "games": 28274
     },
     {
       "bin_low": 37,
-      "games": 26910
+      "games": 24561
     },
     {
       "bin_low": 38,
-      "games": 22971
+      "games": 20889
     },
     {
       "bin_low": 39,
-      "games": 20233
+      "games": 17781
     },
     {
       "bin_low": 40,
-      "games": 17403
+      "games": 15365
     },
     {
       "bin_low": 41,
-      "games": 15190
+      "games": 13228
     },
     {
       "bin_low": 42,
-      "games": 12851
+      "games": 11145
     },
     {
       "bin_low": 43,
-      "games": 11408
+      "games": 9793
     },
     {
       "bin_low": 44,
-      "games": 9836
+      "games": 8560
     },
     {
       "bin_low": 45,
-      "games": 8839
+      "games": 7733
     },
     {
       "bin_low": 46,
-      "games": 7704
+      "games": 6881
     },
     {
       "bin_low": 47,
-      "games": 7242
+      "games": 6416
     },
     {
       "bin_low": 48,
-      "games": 6344
+      "games": 5600
     },
     {
       "bin_low": 49,
-      "games": 5933
+      "games": 5385
     },
     {
       "bin_low": 50,
-      "games": 5255
+      "games": 4751
     },
     {
       "bin_low": 51,
-      "games": 4711
+      "games": 4334
     },
     {
       "bin_low": 52,
-      "games": 4227
+      "games": 3891
     },
     {
       "bin_low": 53,
-      "games": 3752
+      "games": 3440
     },
     {
       "bin_low": 54,
-      "games": 3273
+      "games": 3064
     },
     {
       "bin_low": 55,
-      "games": 2953
+      "games": 2761
     },
     {
       "bin_low": 56,
-      "games": 2562
+      "games": 2397
     },
     {
       "bin_low": 57,
-      "games": 2331
+      "games": 2186
     },
     {
       "bin_low": 58,
-      "games": 2010
+      "games": 1903
     },
     {
       "bin_low": 59,
-      "games": 1801
+      "games": 1741
     },
     {
       "bin_low": 60,
-      "games": 1697
+      "games": 1600
     },
     {
       "bin_low": 61,
-      "games": 1479
+      "games": 1430
     },
     {
       "bin_low": 62,
-      "games": 1255
+      "games": 1215
     },
     {
       "bin_low": 63,
-      "games": 1154
+      "games": 1141
     },
     {
       "bin_low": 64,
-      "games": 1061
+      "games": 1039
     },
     {
       "bin_low": 65,
-      "games": 874
+      "games": 843
     },
     {
       "bin_low": 66,
-      "games": 804
+      "games": 785
     },
     {
       "bin_low": 67,
-      "games": 721
+      "games": 704
     },
     {
       "bin_low": 68,
-      "games": 637
+      "games": 623
     },
     {
       "bin_low": 69,
-      "games": 551
+      "games": 537
     },
     {
       "bin_low": 70,
-      "games": 446
+      "games": 440
     },
     {
       "bin_low": 71,
-      "games": 444
+      "games": 433
     },
     {
       "bin_low": 72,
-      "games": 397
+      "games": 395
     },
     {
       "bin_low": 73,
-      "games": 341
+      "games": 333
     },
     {
       "bin_low": 74,
-      "games": 291
+      "games": 288
     },
     {
       "bin_low": 75,
-      "games": 227
+      "games": 220
     },
     {
       "bin_low": 76,
-      "games": 206
+      "games": 201
     },
     {
       "bin_low": 77,
@@ -308,31 +308,31 @@
     },
     {
       "bin_low": 78,
-      "games": 164
+      "games": 158
     },
     {
       "bin_low": 79,
-      "games": 132
+      "games": 130
     },
     {
       "bin_low": 80,
-      "games": 106
+      "games": 105
     },
     {
       "bin_low": 81,
-      "games": 116
+      "games": 114
     },
     {
       "bin_low": 82,
-      "games": 60
+      "games": 57
     },
     {
       "bin_low": 83,
-      "games": 68
+      "games": 70
     },
     {
       "bin_low": 84,
-      "games": 49
+      "games": 50
     },
     {
       "bin_low": 85,
@@ -340,23 +340,23 @@
     },
     {
       "bin_low": 86,
-      "games": 45
+      "games": 43
     },
     {
       "bin_low": 87,
-      "games": 38
+      "games": 37
     },
     {
       "bin_low": 88,
-      "games": 26
+      "games": 25
     },
     {
       "bin_low": 89,
-      "games": 35
+      "games": 34
     },
     {
       "bin_low": 90,
-      "games": 15
+      "games": 14
     },
     {
       "bin_low": 91,
@@ -376,7 +376,7 @@
     },
     {
       "bin_low": 95,
-      "games": 12
+      "games": 13
     },
     {
       "bin_low": 96,
@@ -397,58 +397,54 @@
     {
       "bin_low": 101,
       "games": 4
-    },
-    {
-      "bin_low": 106,
-      "games": 1
     }
   ],
-  "max_rounds": 106,
-  "mean_rounds": 30.3408,
-  "median_rounds": 29.0,
+  "max_rounds": 101,
+  "mean_rounds": 29.8241,
+  "median_rounds": 28.0,
   "metric": "game_length",
-  "p95_rounds": 48.0,
+  "p95_rounds": 47.0,
   "participations": 2280032,
   "per_strategy": [
     {
       "games": 318144,
-      "mean_rounds": 27.8334,
+      "mean_rounds": 27.6039,
       "p95_rounds": 38.0,
       "strategy_id": 1
     },
     {
       "games": 371168,
-      "mean_rounds": 38.2004,
+      "mean_rounds": 37.6724,
       "p95_rounds": 58.0,
       "strategy_id": 2
     },
     {
       "games": 318144,
-      "mean_rounds": 26.1222,
+      "mean_rounds": 25.8692,
       "p95_rounds": 36.0,
       "strategy_id": 3
     },
     {
       "games": 318144,
-      "mean_rounds": 33.6205,
+      "mean_rounds": 33.1219,
       "p95_rounds": 56.0,
       "strategy_id": 4
     },
     {
       "games": 318144,
-      "mean_rounds": 27.1391,
-      "p95_rounds": 40.0,
+      "mean_rounds": 26.1387,
+      "p95_rounds": 38.0,
       "strategy_id": 5
     },
     {
       "games": 318144,
-      "mean_rounds": 27.5612,
-      "p95_rounds": 41.0,
+      "mean_rounds": 26.5699,
+      "p95_rounds": 38.0,
       "strategy_id": 6
     },
     {
       "games": 318144,
-      "mean_rounds": 30.5991,
+      "mean_rounds": 30.4851,
       "p95_rounds": 47.0,
       "strategy_id": 7
     }

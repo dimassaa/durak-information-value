@@ -4,91 +4,91 @@
   "curve": [
     {
       "ci": [
-        0.0126951,
-        0.122313
+        0.0347682,
+        0.144196
       ],
-      "delta": 0.0675039,
+      "delta": 0.0894819,
       "games": 28261,
       "head_to_head_games": 1274,
       "initial_trumps": 0,
-      "seat0_win_rate": 0.499452
+      "seat0_win_rate": 0.499345
     },
     {
       "ci": [
-        0.0283999,
-        0.0764509
+        0.0380547,
+        0.0860791
       ],
-      "delta": 0.0524254,
+      "delta": 0.0620669,
       "games": 144237,
       "head_to_head_games": 6638,
       "initial_trumps": 1,
-      "seat0_win_rate": 0.498991
+      "seat0_win_rate": 0.499407
     },
     {
       "ci": [
-        0.0397726,
-        0.0728112
+        0.0695925,
+        0.102561
       ],
-      "delta": 0.0562919,
+      "delta": 0.0860767,
       "games": 300375,
       "head_to_head_games": 14034,
       "initial_trumps": 2,
-      "seat0_win_rate": 0.500431
+      "seat0_win_rate": 0.500614
     },
     {
       "ci": [
-        0.047989,
-        0.0793105
+        0.0535073,
+        0.0848172
       ],
-      "delta": 0.0636498,
+      "delta": 0.0691622,
       "games": 335072,
       "head_to_head_games": 15601,
       "initial_trumps": 3,
-      "seat0_win_rate": 0.500382
+      "seat0_win_rate": 0.500531
     },
     {
       "ci": [
-        0.0324574,
-        0.0712551
+        0.0753391,
+        0.114015
       ],
-      "delta": 0.0518562,
+      "delta": 0.0946769,
       "games": 218965,
       "head_to_head_games": 10182,
       "initial_trumps": 4,
-      "seat0_win_rate": 0.50013
+      "seat0_win_rate": 0.50076
     },
     {
       "ci": [
-        0.0075915,
-        0.0689541
+        0.0326551,
+        0.0939396
       ],
-      "delta": 0.0382728,
+      "delta": 0.0632974,
       "games": 87923,
       "head_to_head_games": 4076,
       "initial_trumps": 5,
-      "seat0_win_rate": 0.501439
+      "seat0_win_rate": 0.50269
     },
     {
       "ci": [
-        -0.0176631,
-        0.102971
+        0.020393,
+        0.140744
       ],
-      "delta": 0.042654,
+      "delta": 0.0805687,
       "games": 21650,
       "head_to_head_games": 1055,
       "initial_trumps": 6,
-      "seat0_win_rate": 0.498199
+      "seat0_win_rate": 0.495889
     },
     {
       "ci": [
-        0.0289195,
-        0.344414
+        -0.133846,
+        0.187179
       ],
-      "delta": 0.186667,
+      "delta": 0.0266667,
       "games": 3236,
       "head_to_head_games": 150,
       "initial_trumps": 7,
-      "seat0_win_rate": 0.483313
+      "seat0_win_rate": 0.487021
     },
     {
       "ci": [
@@ -99,15 +99,15 @@
       "games": 287,
       "head_to_head_games": 13,
       "initial_trumps": 8,
-      "seat0_win_rate": 0.491289
+      "seat0_win_rate": 0.498258
     },
     {
       "ci": null,
-      "delta": -1.0,
+      "delta": 1.0,
       "games": 10,
       "head_to_head_games": 1,
       "initial_trumps": 9,
-      "seat0_win_rate": 0.7
+      "seat0_win_rate": 0.6
     }
   ],
   "deck_size": 52,

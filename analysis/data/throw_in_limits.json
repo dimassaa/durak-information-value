@@ -1,29 +1,29 @@
 {
-  "at_or_above_cap": 1103,
+  "at_or_above_cap": 1109,
   "distribution": [
     {
       "attacks": 1,
-      "games": 12035
+      "games": 12034
     },
     {
       "attacks": 2,
-      "games": 237913
+      "games": 239240
     },
     {
       "attacks": 3,
-      "games": 713970
+      "games": 717711
     },
     {
       "attacks": 4,
-      "games": 155865
+      "games": 151530
     },
     {
       "attacks": 5,
-      "games": 19130
+      "games": 18392
     },
     {
       "attacks": 6,
-      "games": 1103
+      "games": 1109
     }
   ],
   "games": 1140016,

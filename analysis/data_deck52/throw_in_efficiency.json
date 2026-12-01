@@ -3,74 +3,74 @@
   "note": "Per game, not a raw count: a count tracks the number of games a strategy was scheduled for, which is a property of the tournament and not of the strategy.",
   "rows": [
     {
-      "cards_beaten": 4933843,
-      "cards_beaten_per_game": 15.5082,
-      "cards_collected": 2925304,
-      "cards_collected_per_game": 9.19491,
+      "cards_beaten": 4926025,
+      "cards_beaten_per_game": 15.4836,
+      "cards_collected": 2917288,
+      "cards_collected_per_game": 9.16971,
       "games": 318144,
       "strategy_id": 1,
       "throw_ins": 0,
       "throw_ins_per_game": 0.0
     },
     {
-      "cards_beaten": 4909391,
-      "cards_beaten_per_game": 13.2269,
-      "cards_collected": 7812374,
-      "cards_collected_per_game": 21.0481,
+      "cards_beaten": 4870869,
+      "cards_beaten_per_game": 13.1231,
+      "cards_collected": 7689741,
+      "cards_collected_per_game": 20.7177,
       "games": 371168,
       "strategy_id": 2,
-      "throw_ins": 1418331,
-      "throw_ins_per_game": 3.82126
+      "throw_ins": 1370375,
+      "throw_ins_per_game": 3.69206
     },
     {
-      "cards_beaten": 4173385,
-      "cards_beaten_per_game": 13.1179,
-      "cards_collected": 1974338,
-      "cards_collected_per_game": 6.2058,
+      "cards_beaten": 4171996,
+      "cards_beaten_per_game": 13.1135,
+      "cards_collected": 1955704,
+      "cards_collected_per_game": 6.14723,
       "games": 318144,
       "strategy_id": 3,
-      "throw_ins": 1609651,
-      "throw_ins_per_game": 5.0595
+      "throw_ins": 1581613,
+      "throw_ins_per_game": 4.97137
     },
     {
-      "cards_beaten": 4428050,
-      "cards_beaten_per_game": 13.9184,
-      "cards_collected": 6031088,
-      "cards_collected_per_game": 18.9571,
+      "cards_beaten": 4404399,
+      "cards_beaten_per_game": 13.844,
+      "cards_collected": 5979872,
+      "cards_collected_per_game": 18.7961,
       "games": 318144,
       "strategy_id": 4,
-      "throw_ins": 661978,
-      "throw_ins_per_game": 2.08075
+      "throw_ins": 655318,
+      "throw_ins_per_game": 2.05982
     },
     {
-      "cards_beaten": 3651173,
-      "cards_beaten_per_game": 11.4765,
-      "cards_collected": 1996256,
-      "cards_collected_per_game": 6.27469,
+      "cards_beaten": 3574352,
+      "cards_beaten_per_game": 11.235,
+      "cards_collected": 1687149,
+      "cards_collected_per_game": 5.3031,
       "games": 318144,
       "strategy_id": 5,
-      "throw_ins": 3029466,
-      "throw_ins_per_game": 9.52231
+      "throw_ins": 3072596,
+      "throw_ins_per_game": 9.65788
     },
     {
-      "cards_beaten": 3516194,
-      "cards_beaten_per_game": 11.0522,
-      "cards_collected": 1712290,
-      "cards_collected_per_game": 5.38212,
+      "cards_beaten": 3466298,
+      "cards_beaten_per_game": 10.8954,
+      "cards_collected": 1390516,
+      "cards_collected_per_game": 4.37071,
       "games": 318144,
       "strategy_id": 6,
-      "throw_ins": 3168053,
-      "throw_ins_per_game": 9.95792
+      "throw_ins": 3115741,
+      "throw_ins_per_game": 9.79349
     },
     {
-      "cards_beaten": 4513249,
-      "cards_beaten_per_game": 14.1862,
-      "cards_collected": 3348265,
-      "cards_collected_per_game": 10.5244,
+      "cards_beaten": 4529298,
+      "cards_beaten_per_game": 14.2366,
+      "cards_collected": 3368113,
+      "cards_collected_per_game": 10.5868,
       "games": 318144,
       "strategy_id": 7,
-      "throw_ins": 1049968,
-      "throw_ins_per_game": 3.30029
+      "throw_ins": 1032201,
+      "throw_ins_per_game": 3.24445
     }
   ]
 }

@@ -13,44 +13,44 @@
         {
           "games": 318144,
           "strategy_id": 1,
-          "win_rate": 0.503857,
-          "wins": 160299
+          "win_rate": 0.477765,
+          "wins": 151998
         },
         {
           "games": 371168,
           "strategy_id": 2,
-          "win_rate": 0.191512,
-          "wins": 71083
+          "win_rate": 0.188707,
+          "wins": 70042
         },
         {
           "games": 318144,
           "strategy_id": 3,
-          "win_rate": 0.6519,
-          "wins": 207398
+          "win_rate": 0.625657,
+          "wins": 199049
         },
         {
           "games": 318144,
           "strategy_id": 4,
-          "win_rate": 0.144545,
-          "wins": 45986
+          "win_rate": 0.129699,
+          "wins": 41263
         },
         {
           "games": 318144,
           "strategy_id": 5,
-          "win_rate": 0.603497,
-          "wins": 191999
+          "win_rate": 0.652899,
+          "wins": 207716
         },
         {
           "games": 318144,
           "strategy_id": 6,
-          "win_rate": 0.618739,
-          "wins": 196848
+          "win_rate": 0.674468,
+          "wins": 214578
         },
         {
           "games": 318144,
           "strategy_id": 7,
-          "win_rate": 0.837366,
-          "wins": 266403
+          "win_rate": 0.802687,
+          "wins": 255370
         }
       ]
     }

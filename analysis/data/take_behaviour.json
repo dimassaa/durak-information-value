@@ -3,74 +3,74 @@
   "note": "A voluntary take is a policy choice and a forced take is a rules outcome. The two are reported separately because their sum is not a rate of anything.",
   "rows": [
     {
-      "cards_collected": 2635273,
+      "cards_collected": 2610508,
       "forced_take_rate": 1.0,
-      "forced_takes": 1024805,
+      "forced_takes": 1025018,
       "games": 318144,
       "strategy_id": 1,
-      "takes_per_game": 3.2212,
+      "takes_per_game": 3.22187,
       "voluntary_take_rate": 0.0,
       "voluntary_takes": 0
     },
     {
-      "cards_collected": 5785797,
-      "forced_take_rate": 0.493136,
-      "forced_takes": 1716061,
+      "cards_collected": 5660071,
+      "forced_take_rate": 0.490789,
+      "forced_takes": 1679758,
       "games": 371168,
       "strategy_id": 2,
-      "takes_per_game": 9.37553,
-      "voluntary_take_rate": 0.506864,
-      "voluntary_takes": 1763836
+      "takes_per_game": 9.22107,
+      "voluntary_take_rate": 0.509211,
+      "voluntary_takes": 1742809
     },
     {
-      "cards_collected": 1606226,
+      "cards_collected": 1575574,
       "forced_take_rate": 1.0,
-      "forced_takes": 626548,
+      "forced_takes": 617612,
       "games": 318144,
       "strategy_id": 3,
-      "takes_per_game": 1.96938,
+      "takes_per_game": 1.9413,
       "voluntary_take_rate": 0.0,
       "voluntary_takes": 0
     },
     {
-      "cards_collected": 4327624,
-      "forced_take_rate": 0.344727,
-      "forced_takes": 817034,
+      "cards_collected": 4237689,
+      "forced_take_rate": 0.347028,
+      "forced_takes": 806639,
       "games": 318144,
       "strategy_id": 4,
-      "takes_per_game": 7.44973,
-      "voluntary_take_rate": 0.655273,
-      "voluntary_takes": 1553054
+      "takes_per_game": 7.30619,
+      "voluntary_take_rate": 0.652972,
+      "voluntary_takes": 1517782
     },
     {
-      "cards_collected": 1541907,
-      "forced_take_rate": 0.690564,
-      "forced_takes": 573493,
+      "cards_collected": 1224930,
+      "forced_take_rate": 0.852396,
+      "forced_takes": 548082,
       "games": 318144,
       "strategy_id": 5,
-      "takes_per_game": 2.61036,
-      "voluntary_take_rate": 0.309436,
-      "voluntary_takes": 256978
+      "takes_per_game": 2.02107,
+      "voluntary_take_rate": 0.147604,
+      "voluntary_takes": 94908
     },
     {
-      "cards_collected": 1362641,
-      "forced_take_rate": 0.617693,
-      "forced_takes": 482069,
+      "cards_collected": 1047523,
+      "forced_take_rate": 0.772891,
+      "forced_takes": 455249,
       "games": 318144,
       "strategy_id": 6,
-      "takes_per_game": 2.45309,
-      "voluntary_take_rate": 0.382307,
-      "voluntary_takes": 298366
+      "takes_per_game": 1.85143,
+      "voluntary_take_rate": 0.227109,
+      "voluntary_takes": 133772
     },
     {
-      "cards_collected": 2027278,
-      "forced_take_rate": 0.333957,
-      "forced_takes": 318283,
+      "cards_collected": 2028228,
+      "forced_take_rate": 0.329976,
+      "forced_takes": 316370,
       "games": 318144,
       "strategy_id": 7,
-      "takes_per_game": 2.99571,
-      "voluntary_take_rate": 0.666043,
-      "voluntary_takes": 634783
+      "takes_per_game": 3.01363,
+      "voluntary_take_rate": 0.670024,
+      "voluntary_takes": 642398
     }
   ]
 }

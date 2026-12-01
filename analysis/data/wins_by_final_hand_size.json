@@ -3,139 +3,139 @@
   "loser_hand": [
     {
       "final_hand": 1,
-      "games": 74660
+      "games": 75974
     },
     {
       "final_hand": 2,
-      "games": 20118
+      "games": 18573
     },
     {
       "final_hand": 3,
-      "games": 180471
+      "games": 166947
     },
     {
       "final_hand": 4,
-      "games": 23781
+      "games": 22187
     },
     {
       "final_hand": 5,
-      "games": 174698
+      "games": 180124
     },
     {
       "final_hand": 6,
-      "games": 22964
+      "games": 24341
     },
     {
       "final_hand": 7,
-      "games": 169259
+      "games": 172464
     },
     {
       "final_hand": 8,
-      "games": 21043
+      "games": 20104
     },
     {
       "final_hand": 9,
-      "games": 127587
+      "games": 130367
     },
     {
       "final_hand": 10,
-      "games": 15988
+      "games": 15026
     },
     {
       "final_hand": 11,
-      "games": 109382
+      "games": 110251
     },
     {
       "final_hand": 12,
-      "games": 11016
+      "games": 10369
     },
     {
       "final_hand": 13,
-      "games": 72395
+      "games": 73980
     },
     {
       "final_hand": 14,
-      "games": 7410
+      "games": 7105
     },
     {
       "final_hand": 15,
-      "games": 43563
+      "games": 45400
     },
     {
       "final_hand": 16,
-      "games": 4874
+      "games": 4609
     },
     {
       "final_hand": 17,
-      "games": 24718
+      "games": 26017
     },
     {
       "final_hand": 18,
-      "games": 3002
+      "games": 2886
     },
     {
       "final_hand": 19,
-      "games": 13807
+      "games": 14558
     },
     {
       "final_hand": 20,
-      "games": 1773
+      "games": 1648
     },
     {
       "final_hand": 21,
-      "games": 7488
+      "games": 7800
     },
     {
       "final_hand": 22,
-      "games": 1029
+      "games": 1005
     },
     {
       "final_hand": 23,
-      "games": 3962
+      "games": 4070
     },
     {
       "final_hand": 24,
-      "games": 621
+      "games": 543
     },
     {
       "final_hand": 25,
-      "games": 2088
+      "games": 1825
     },
     {
       "final_hand": 26,
-      "games": 232
+      "games": 216
     },
     {
       "final_hand": 27,
-      "games": 1125
+      "games": 892
     },
     {
       "final_hand": 28,
-      "games": 83
+      "games": 68
     },
     {
       "final_hand": 29,
-      "games": 474
+      "games": 397
     },
     {
       "final_hand": 30,
-      "games": 47
+      "games": 36
     },
     {
       "final_hand": 31,
-      "games": 151
+      "games": 133
     },
     {
       "final_hand": 32,
-      "games": 47
+      "games": 29
     },
     {
       "final_hand": 33,
-      "games": 82
+      "games": 50
     },
     {
       "final_hand": 35,
-      "games": 78
+      "games": 22
     }
   ],
   "metric": "wins_by_final_hand_size",

@@ -4,80 +4,80 @@
   "curve": [
     {
       "ci": [
-        0.00230905,
-        0.117795
+        0.0180365,
+        0.1334
       ],
-      "delta": 0.0600522,
+      "delta": 0.075718,
       "games": 23926,
       "head_to_head_games": 1149,
       "initial_trumps": 0,
-      "seat0_win_rate": 0.505015
+      "seat0_win_rate": 0.505266
     },
     {
       "ci": [
-        0.0199223,
-        0.0681968
+        0.0658795,
+        0.114005
       ],
-      "delta": 0.0440596,
+      "delta": 0.0899423,
       "games": 141862,
       "head_to_head_games": 6582,
       "initial_trumps": 1,
-      "seat0_win_rate": 0.502756
+      "seat0_win_rate": 0.502425
     },
     {
       "ci": [
-        0.0473861,
-        0.079472
+        0.054389,
+        0.0864598
       ],
-      "delta": 0.0634291,
+      "delta": 0.0704244,
       "games": 322811,
       "head_to_head_games": 14867,
       "initial_trumps": 2,
-      "seat0_win_rate": 0.50029
+      "seat0_win_rate": 0.498995
     },
     {
       "ci": [
-        0.048023,
-        0.0781802
+        0.0709842,
+        0.10109
       ],
-      "delta": 0.0631016,
+      "delta": 0.0860368,
       "games": 358921,
       "head_to_head_games": 16830,
       "initial_trumps": 3,
-      "seat0_win_rate": 0.50021
+      "seat0_win_rate": 0.50094
     },
     {
       "ci": [
-        0.0373,
-        0.0767191
+        0.0425811,
+        0.0819878
       ],
-      "delta": 0.0570095,
+      "delta": 0.0622844,
       "games": 212419,
       "head_to_head_games": 9858,
       "initial_trumps": 4,
-      "seat0_win_rate": 0.499282
+      "seat0_win_rate": 0.498477
     },
     {
       "ci": [
-        0.0446704,
-        0.11402
+        0.0225776,
+        0.092032
       ],
-      "delta": 0.0793451,
+      "delta": 0.0573048,
       "games": 67898,
       "head_to_head_games": 3176,
       "initial_trumps": 5,
-      "seat0_win_rate": 0.498512
+      "seat0_win_rate": 0.498748
     },
     {
       "ci": [
-        -0.0548964,
-        0.114821
+        -0.0998688,
+        0.0699062
       ],
-      "delta": 0.0299625,
+      "delta": -0.0149813,
       "games": 11288,
       "head_to_head_games": 534,
       "initial_trumps": 6,
-      "seat0_win_rate": 0.500266
+      "seat0_win_rate": 0.503809
     },
     {
       "ci": [
@@ -88,7 +88,7 @@
       "games": 881,
       "head_to_head_games": 28,
       "initial_trumps": 7,
-      "seat0_win_rate": 0.492622
+      "seat0_win_rate": 0.491487
     },
     {
       "ci": null,

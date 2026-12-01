@@ -2,36 +2,36 @@
   "comparison": "head_to_head",
   "deck_size": 52,
   "delta": {
-    "adjusted_p": 2.98097e-38,
+    "adjusted_p": 5.72251e-72,
     "ci": [
-      0.0477133,
-      0.0646886
+      0.0696279,
+      0.0861497
     ],
     "ci_kind": "paired_bootstrap_percentile",
-    "discordant_b": 28001,
-    "discordant_c": 25023,
-    "mcnemar": 2.98097e-38,
-    "point": 0.0561632
+    "discordant_b": 28577,
+    "discordant_c": 24447,
+    "mcnemar": 5.72251e-72,
+    "point": 0.0778893
   },
   "informed": {
     "ci": [
-      0.523831,
-      0.532329
+      0.534699,
+      0.543185
     ],
     "n": 53024,
-    "win_rate": 0.528082,
-    "wins": 28001
+    "win_rate": 0.538945,
+    "wins": 28577
   },
   "metric": "price_of_information",
   "undecided_games": 0,
   "undecided_note": "Undecided games are excluded from every rate rather than counted as losses. A game that hit the round cap has no outcome, and scoring it would invent one.",
   "uniform": {
     "ci": [
-      0.467671,
-      0.476169
+      0.456815,
+      0.465301
     ],
     "n": 53024,
-    "win_rate": 0.471918,
-    "wins": 25023
+    "win_rate": 0.461055,
+    "wins": 24447
   }
 }
