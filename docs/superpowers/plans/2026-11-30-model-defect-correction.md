@@ -547,8 +547,14 @@ The three vectors are the top two by `panel_mean` plus the current frozen vector
 - [ ] **Step 2: Apply the pre-registered selection rule**
 
 ```bash
-.venv/bin/python tools/remeasure/select.py decide --root results
+.venv/bin/python tools/remeasure/select.py decide --root results \
+  --frozen 3.0,2.0,0.5,0.3,1.5
 ```
+
+The `--frozen` flag is required for a reproducible record: after the freeze,
+`select.py` defaults to `SELECTED_WEIGHTS`, which is now the adopted candidate, and
+re-running without the flag would compare the candidate with itself. The committed
+`analysis/data/selection.json` records `previous_frozen` for the same reason.
 
 The rule is the one implemented and tested in Task 6:
 
@@ -791,6 +797,7 @@ git commit -m "data: re-measure memory, seed robustness, and self-play"
 - Modify: `reports/verify_readme.py`
 - Modify: `analysis/runs.py` (selection decision)
 - Modify: `analysis/queries.py` (effective-resolution aggregate, phase-total definition)
+- Modify: `durak/config.py` and `durak/strategies/search_policy.py` (stale "not tuned"/"incumbent" wording)
 - Modify: `IMPROVEMENTS.md`
 - Test: `tests/test_reports.py`
 - Test: `tests/test_queries.py` (if a new aggregate is added)
@@ -887,6 +894,11 @@ Replace, not append:
 
 No old number may remain. If a claim cannot be re-derived from the corrected aggregates,
 delete it rather than keep it.
+
+Also fix the two docstrings that now contradict the frozen vector:
+`durak/config.py` still says the weights are "deliberately NOT tuned against opponents", and
+`durak/strategies/search_policy.py` still calls the default "the incumbent". Both must state
+that the default is the panel-selected vector and link the selection evidence.
 
 - [ ] **Step 5: Update `reports/verify_readme.py`**
 
