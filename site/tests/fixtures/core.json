@@ -28,6 +28,7 @@
   "dealVectors": [
     {
       "deckSize": 36,
+      "forceRedeal": false,
       "gameIndex": 0,
       "pairingIndex": 0,
       "runSeed": 20264730,
@@ -107,6 +108,7 @@
     },
     {
       "deckSize": 36,
+      "forceRedeal": false,
       "gameIndex": 2,
       "pairingIndex": 1,
       "runSeed": 20264731,
@@ -186,6 +188,7 @@
     },
     {
       "deckSize": 36,
+      "forceRedeal": false,
       "gameIndex": 4,
       "pairingIndex": 2,
       "runSeed": 20264732,
@@ -265,6 +268,7 @@
     },
     {
       "deckSize": 36,
+      "forceRedeal": false,
       "gameIndex": 6,
       "pairingIndex": 3,
       "runSeed": 20264733,
@@ -344,6 +348,7 @@
     },
     {
       "deckSize": 36,
+      "forceRedeal": false,
       "gameIndex": 8,
       "pairingIndex": 4,
       "runSeed": 20264734,
@@ -423,6 +428,7 @@
     },
     {
       "deckSize": 36,
+      "forceRedeal": false,
       "gameIndex": 10,
       "pairingIndex": 5,
       "runSeed": 20264735,
@@ -502,6 +508,7 @@
     },
     {
       "deckSize": 52,
+      "forceRedeal": false,
       "gameIndex": 1,
       "pairingIndex": 0,
       "runSeed": 20266330,
@@ -597,6 +604,7 @@
     },
     {
       "deckSize": 52,
+      "forceRedeal": false,
       "gameIndex": 3,
       "pairingIndex": 1,
       "runSeed": 20266331,
@@ -692,6 +700,7 @@
     },
     {
       "deckSize": 52,
+      "forceRedeal": false,
       "gameIndex": 5,
       "pairingIndex": 2,
       "runSeed": 20266332,
@@ -787,6 +796,7 @@
     },
     {
       "deckSize": 52,
+      "forceRedeal": false,
       "gameIndex": 7,
       "pairingIndex": 3,
       "runSeed": 20266333,
@@ -882,6 +892,7 @@
     },
     {
       "deckSize": 52,
+      "forceRedeal": false,
       "gameIndex": 9,
       "pairingIndex": 4,
       "runSeed": 20266334,
@@ -977,6 +988,7 @@
     },
     {
       "deckSize": 52,
+      "forceRedeal": false,
       "gameIndex": 11,
       "pairingIndex": 5,
       "runSeed": 20266335,
@@ -1067,6 +1079,166 @@
         "throwinDefenseRanks": true,
         "trump": 2,
         "trumpCard": 42,
+        "winner": -1
+      }
+    },
+    {
+      "deckSize": 36,
+      "forceRedeal": false,
+      "gameIndex": 0,
+      "pairingIndex": 0,
+      "runSeed": 149,
+      "state": {
+        "attacker": 1,
+        "bothHaveTrumps": false,
+        "deck": [
+          13,
+          26,
+          21,
+          9,
+          20,
+          30,
+          6,
+          3,
+          1,
+          4,
+          12,
+          28,
+          25,
+          16,
+          8,
+          17,
+          35,
+          5,
+          14,
+          33,
+          7,
+          0,
+          24,
+          32
+        ],
+        "deckLen": 24,
+        "deckSize": 36,
+        "discard": [],
+        "discardLen": 0,
+        "firstAttackerRandomFallback": true,
+        "flagRedealsExceeded": false,
+        "handSizes": [
+          6,
+          6
+        ],
+        "hands": [
+          [
+            19,
+            15,
+            10,
+            23,
+            29,
+            34
+          ],
+          [
+            27,
+            31,
+            2,
+            18,
+            22,
+            11
+          ]
+        ],
+        "initialDeck": 36,
+        "lastTakeVoluntary": false,
+        "redeals": 0,
+        "rngP0": "11743305361206471703",
+        "rngP1": "2039301976367939882",
+        "rngState": "5025046140612494119",
+        "roundIdx": 0,
+        "tableAttackCount": 0,
+        "tableAttacks": [],
+        "tableDefenseCount": 0,
+        "tableDefenses": [],
+        "throwinDefenseRanks": true,
+        "trump": 0,
+        "trumpCard": 32,
+        "winner": -1
+      }
+    },
+    {
+      "deckSize": 36,
+      "forceRedeal": true,
+      "gameIndex": 3,
+      "pairingIndex": 2,
+      "runSeed": 1,
+      "state": {
+        "attacker": 0,
+        "bothHaveTrumps": true,
+        "deck": [
+          30,
+          32,
+          35,
+          17,
+          8,
+          28,
+          7,
+          14,
+          10,
+          4,
+          18,
+          3,
+          2,
+          27,
+          12,
+          11,
+          20,
+          6,
+          0,
+          29,
+          21,
+          1,
+          26,
+          5
+        ],
+        "deckLen": 24,
+        "deckSize": 36,
+        "discard": [],
+        "discardLen": 0,
+        "firstAttackerRandomFallback": false,
+        "flagRedealsExceeded": false,
+        "handSizes": [
+          6,
+          6
+        ],
+        "hands": [
+          [
+            23,
+            15,
+            25,
+            13,
+            9,
+            34
+          ],
+          [
+            16,
+            24,
+            22,
+            31,
+            33,
+            19
+          ]
+        ],
+        "initialDeck": 36,
+        "lastTakeVoluntary": false,
+        "redeals": 1,
+        "rngP0": "11813233281034143512",
+        "rngP1": "5505699605113140018",
+        "rngState": "16975215497415631824",
+        "roundIdx": 0,
+        "tableAttackCount": 0,
+        "tableAttacks": [],
+        "tableDefenseCount": 0,
+        "tableDefenses": [],
+        "throwinDefenseRanks": true,
+        "trump": 1,
+        "trumpCard": 5,
         "winner": -1
       }
     }

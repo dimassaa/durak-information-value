@@ -193,31 +193,47 @@ def _next_below_vectors() -> list[dict]:
 
 
 def _find_rejection_vector() -> dict:
-    """Find a state/bound whose first candidate is rejected by ``next_below``.
+    """Find a state/bound whose ``next_below`` rejects before it accepts.
 
-    ``next_below`` rejects when the first draw exceeds
-    ``MASK - (MASK % bound)``. For any bound a game uses (1..52) that happens
-    with probability below 2**-58, so this scans a bound near 2**63 instead. The
-    vector still exercises the same loop and the same arithmetic.
+    ``next_below`` rejects when a draw exceeds ``MASK - (MASK % bound)``. For any
+    bound a game uses (1..52) that happens with probability below 2**-58, so this
+    scans a bound near 2**63 instead. The vector still exercises the same loop
+    and the same arithmetic.
+
+    The accepted draw is followed through *every* rejection, not just the second
+    draw: the fixture's ``value`` is what the primitive returns, and the Python
+    primitive converts it through ``np.int64``. Keeping it below 2**53 also keeps
+    it exact in JSON and JavaScript ``Number``.
     """
     bound = _REJECTION_BOUND
     limit = MASK64 - (MASK64 % bound)
 
     for seed in range(1_000_000):
-        first_draw, after_first = next_u64(np.uint64(seed))
-        if int(first_draw) <= limit:
-            continue
+        current = np.uint64(seed)
+        rejected = False
+        accepted = None
 
-        second_draw, _ = next_u64(np.uint64(int(after_first)))
-        accepted = int(second_draw) % bound
-        # np.int64, used by the Python primitive, cannot carry values at or above
-        # 2**63; keep the accepted value inside JavaScript's exact range too.
+        for _ in range(64):
+            draw, next_state = next_u64(current)
+            current = np.uint64(int(next_state))
+            if int(draw) > limit:
+                rejected = True
+                continue
+            accepted = int(draw) % bound
+            break
+
+        if not rejected or accepted is None:
+            continue
         if accepted >= 1 << 53:
             continue
 
         stream = RngStream(seed)
         before = stream.snapshot()
         value = stream.next_below(bound)
+        if int(value) != accepted:
+            raise RuntimeError(
+                f"rejection simulation disagrees with next_below: {value} != {accepted}"
+            )
         return {
             "state": str(before),
             "bound": _json_bound(bound),
@@ -271,8 +287,32 @@ def _game_stream_vectors() -> list[dict]:
     return vectors
 
 
+def _deal_vector(
+    deck_size: int,
+    run_seed: int,
+    pairing_index: int,
+    game_index: int,
+    force_redeal: bool = False,
+) -> dict:
+    streams = GameStreams.from_parts(run_seed, pairing_index, game_index)
+    state = setup_game(deck_size, streams, force_redeal=force_redeal)
+    return {
+        "deckSize": deck_size,
+        "runSeed": run_seed,
+        "pairingIndex": pairing_index,
+        "gameIndex": game_index,
+        "forceRedeal": force_redeal,
+        "state": canonical_state(state),
+    }
+
+
 def _deal_vectors() -> list[dict]:
-    """Six seed coordinates per deck; the JS test rebuilds each from scratch.
+    """Six seed coordinates per deck, plus one vector per named deal branch.
+
+    The forced-redeal vector exercises ``force_redeal=True`` (the JS test asserts
+    ``redeals > 0``). The random-fallback vector uses seed 149 in a 36-card deck
+    at pairing 0 / game 0, where neither hand holds a trump and the attacker is
+    drawn uniformly (the JS test asserts ``firstAttackerRandomFallback``).
 
     No ``firstAttackerOverride`` vectors are emitted: Python's ``setup_game``
     does not expose the override, and the deal parity suite only needs the
@@ -284,19 +324,19 @@ def _deal_vectors() -> list[dict]:
     for deck_size in (36, 52):
         for offset in range(6):
             run_seed = 20261130 + deck_size * 100 + offset
-            pairing_index = offset
-            game_index = 2 * offset + (0 if deck_size == 36 else 1)
-            streams = GameStreams.from_parts(run_seed, pairing_index, game_index)
-            state = setup_game(deck_size, streams)
             vectors.append(
-                {
-                    "deckSize": deck_size,
-                    "runSeed": run_seed,
-                    "pairingIndex": pairing_index,
-                    "gameIndex": game_index,
-                    "state": canonical_state(state),
-                }
+                _deal_vector(
+                    deck_size,
+                    run_seed,
+                    pairing_index=offset,
+                    game_index=2 * offset + (0 if deck_size == 36 else 1),
+                )
             )
+
+    # Verified once against the engine; the seed is recorded so the fixture is
+    # reproducible without a search.
+    vectors.append(_deal_vector(36, 149, pairing_index=0, game_index=0))
+    vectors.append(_deal_vector(36, 1, pairing_index=2, game_index=3, force_redeal=True))
     return vectors
 
 
