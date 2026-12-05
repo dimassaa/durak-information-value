@@ -832,10 +832,12 @@ README quotes a deck-52 rate. Fix this in the report builder:
   `analysis/data/selection.json` (or `durak.evaluation.SELECTED_WEIGHTS`), not the raw
   `weight_surface.json["selected"]` top;
 - rewrite `reports/figures.py::advantage_against_each`'s title and the README's per-opponent
-  claim: the corrected data has **SEARCH_INFORMED worse than SEARCH_UNIFORM against
-  CHEATER_DOC by 0.0379**, so "pays against every opponent" is false. The corrected gaps are
-  SEARCH_UNIFORM +0.0748, GREEDY +0.0138, AUTO_DEFEND +0.0069, CONSERVATIVE +0.0029,
-  RANDOM +0.0002, CHEATER_DOC −0.0379. State the sign and do not average it away;
+  claim with the aggregate truth: the corrected gaps are SEARCH_UNIFORM +0.0748, CHEATER_DOC
+  +0.0379, GREEDY +0.0138, AUTO_DEFEND +0.0069, CONSERVATIVE +0.0029, RANDOM +0.0002.
+  **"Pays against every opponent" remains true.** An earlier note claimed CHEATER_DOC −0.0379;
+  that was the project's orientation bug returning (reading `win_rate_b`, the opponent's rate,
+  instead of the search arm's rate). The raw counts are informed 24,243 vs uniform 22,235 of
+  53,024, i.e. +0.0379. Do not publish the inverted sign;
 - add a committed aggregate for the effective hypothesis resolution in
   `analysis/queries.py` (it currently lives only inside `reports/figures.py` and is computed
   from `datasets/primary`, so it belongs in `build_all`, not in the transcript aggregator);
