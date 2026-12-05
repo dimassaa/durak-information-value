@@ -15,10 +15,28 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.export_web_fixtures import build_core  # noqa: E402
+from tools.export_web_fixtures import build_core, build_rules_cases  # noqa: E402
 from durak.strategies import registered_ids  # noqa: E402
 
 FIXTURE = ROOT / "site" / "tests" / "fixtures" / "core.json"
+RULES_FIXTURE = ROOT / "site" / "tests" / "fixtures" / "rules.json"
+
+REQUIRED_RULES_BRANCHES = {
+    "opening-attack",
+    "throw-in",
+    "throw-in-cap",
+    "throw-in-defense-rank",
+    "beat",
+    "voluntary-take",
+    "forced-take",
+    "stop",
+    "last-card-attack-win",
+    "last-card-beat-win",
+    "empty-deck",
+    "deck-36",
+    "deck-52",
+    "redeal-cap-fallback",
+}
 
 
 def _serialised(payload: dict) -> str:
@@ -68,3 +86,26 @@ def test_rng_vectors_cover_the_deal_bounds_and_rejection():
 
     assert core["rngVectors"]["mixSeed3"]
     assert core["rngVectors"]["gameStreams"]
+
+
+def test_rules_fixture_has_every_required_branch():
+    names = {case["name"] for case in build_rules_cases()["cases"]}
+    missing = REQUIRED_RULES_BRANCHES - names
+    assert not missing, f"rules.json is missing branches: {sorted(missing)}"
+
+    # The differential is worthless if the file outgrows what a browser test
+    # should load, and the exporter's budget is part of the contract.
+    assert RULES_FIXTURE.stat().st_size <= 2 * 1024 * 1024
+
+
+def test_rules_fixture_is_reproducible():
+    first = build_rules_cases()
+    second = build_rules_cases()
+    assert _serialised(first) == _serialised(second), (
+        "build_rules_cases() is not deterministic; a fixture regenerated twice would differ"
+    )
+
+    committed = json.loads(RULES_FIXTURE.read_text(encoding="utf-8"))
+    assert json.loads(_serialised(first)) == committed, (
+        "site/tests/fixtures/rules.json is stale; rerun tools/export_web_fixtures.py"
+    )

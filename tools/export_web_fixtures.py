@@ -1,9 +1,11 @@
 """Export the browser-parity fixtures from the real Python engine.
 
-Task 2 writes one file, ``core.json``: the constants the JavaScript mirror stamps,
-the production strategy-to-information-mode map, RNG vectors, and deal vectors.
-Later tasks extend this module with rules, golden-game, particle, and policy
-fixtures, reusing :func:`canonical_state` as the single state serializer.
+Task 2 writes ``core.json``: the constants the JavaScript mirror stamps, the
+production strategy-to-information-mode map, RNG vectors, and deal vectors.
+Task 3 adds ``rules.json``: sampled and constructed positions, their ordered
+legal actions, and the canonical state after every legal action. Later tasks
+extend this module with golden-game, particle, and policy fixtures, reusing
+:func:`canonical_state` as the single state serializer.
 
 Two decisions are load-bearing:
 
@@ -27,6 +29,16 @@ if str(ROOT) not in sys.path:
 
 import numpy as np  # noqa: E402
 
+from durak.actions import (  # noqa: E402
+    ATTACK,
+    BEAT,
+    STOP,
+    TAKE,
+    THROW,
+    action_kind,
+    unpack_action,
+)
+from durak.cards import rank_of  # noqa: E402
 from durak.config import get_settings  # noqa: E402
 from durak.evaluation import (  # noqa: E402
     HIGH_RANK,
@@ -41,10 +53,18 @@ from durak.rng import (  # noqa: E402
     next_u64,
 )
 from durak.rules import (  # noqa: E402
+    DEFAULT_SETTINGS,
+    EMPTY,
+    HAND_CAPACITY,
     HAND_TARGET,
     MAX_REDEALS,
     MAX_ROUNDS,
     THROWIN_CAP,
+    GameState,
+    acting_player,
+    apply_action,
+    check_invariants,
+    legal_actions,
     setup_game,
 )
 from durak.runner import info_modes_for  # noqa: E402
@@ -162,6 +182,457 @@ def canonical_state(state: Any) -> dict:
         "rngP0": str(int(state.rng_p0)),
         "rngP1": str(int(state.rng_p1)),
     }
+
+
+# --- rules differential ------------------------------------------------------
+
+# Every branch the rules differential must prove, in the order the brief names.
+REQUIRED_RULE_CASES = (
+    "opening-attack",
+    "throw-in",
+    "throw-in-cap",
+    "throw-in-defense-rank",
+    "beat",
+    "voluntary-take",
+    "forced-take",
+    "stop",
+    "last-card-attack-win",
+    "last-card-beat-win",
+    "empty-deck",
+    "deck-36",
+    "deck-52",
+    "redeal-cap-fallback",
+)
+
+MAX_RULES_BYTES = 2 * 1024 * 1024
+_RULES_EXTRA_CASES = 140
+
+# These branches are constructed first, even though the corpus may contain a
+# state that merely matches the predicate. A corpus last-card win often has an
+# empty deck, so it cannot distinguish "win before refill" from "no cards to
+# refill with"; the constructed positions keep the deck stocked. Likewise the
+# corpus rarely reaches a seven-attack refusal, a defense-rank-only throw, or a
+# refill attempt with an empty draw pile.
+_CONSTRUCTED_FIRST = {
+    "throw-in-cap",
+    "throw-in-defense-rank",
+    "last-card-attack-win",
+    "last-card-beat-win",
+    "empty-deck",
+}
+
+
+def _state_from_canonical(payload: dict) -> GameState:
+    """Rebuild a mutable engine state from a canonical dict.
+
+    The exporter needs one fresh copy per legal action because ``apply_action``
+    mutates in place. Rebuilding through the canonical form also proves the
+    fixture's states are complete: nothing the rules read can be missing.
+    """
+    hand_sizes = [int(size) for size in payload["handSizes"]]
+    hands = np.full((2, HAND_CAPACITY), EMPTY, dtype=np.int16)
+    for player in (0, 1):
+        for index, card in enumerate(payload["hands"][player]):
+            hands[player, index] = int(card)
+
+    state = GameState(
+        np.array([int(card) for card in payload["deck"]], dtype=np.int16),
+        hands,
+        np.array(hand_sizes, dtype=np.int8),
+        int(payload["initialDeck"]),
+        int(payload["trump"]),
+        bool(payload["throwinDefenseRanks"]),
+        int(payload["trumpCard"]),
+    )
+    state.deck_len = int(payload["deckLen"])
+    state.trump = int(payload["trump"])
+    state.trump_card = int(payload["trumpCard"])
+    state.attacker = int(payload["attacker"])
+    state.round_idx = int(payload["roundIdx"])
+    state.winner = int(payload["winner"])
+    state.redeals = int(payload["redeals"])
+    state.discard = np.array([int(card) for card in payload["discard"]], dtype=np.int16)
+    state.discard_len = int(payload["discardLen"])
+    state.table_attacks = np.array(
+        [int(card) for card in payload["tableAttacks"]], dtype=np.int16
+    )
+    state.table_attack_count = int(payload["tableAttackCount"])
+    state.table_defenses = np.array(
+        [int(card) for card in payload["tableDefenses"]], dtype=np.int16
+    )
+    state.table_defense_count = int(payload["tableDefenseCount"])
+    state.both_have_trumps = bool(payload["bothHaveTrumps"])
+    state.first_attacker_random_fallback = bool(payload["firstAttackerRandomFallback"])
+    state.flag_redeals_exceeded = bool(payload["flagRedealsExceeded"])
+    state.last_take_voluntary = bool(payload["lastTakeVoluntary"])
+    state.throwin_defense_ranks = bool(payload["throwinDefenseRanks"])
+    state.rng_state = np.uint64(int(payload["rngState"]))
+    state.rng_p0 = np.uint64(int(payload["rngP0"]))
+    state.rng_p1 = np.uint64(int(payload["rngP1"]))
+    return state
+
+
+def _card(rank: int, suit: int) -> int:
+    """The card id of a (rank offset, suit) pair."""
+    return rank * 4 + suit
+
+
+def _position(
+    hand0,
+    hand1,
+    trump: int,
+    attacker: int = 0,
+    table_attacks=(),
+    table_defenses=(),
+    discard=(),
+    deck_size: int = 36,
+    throwin_defense_ranks: bool = True,
+) -> GameState:
+    """Build a card-conserving position for the named branches.
+
+    Every card not named in a hand, on the table, or in the discard goes into
+    the draw pile, and ``check_invariants`` must be clean before the position is
+    allowed into a fixture. A fixture that violates conservation would make the
+    differential meaningless.
+    """
+    groups = (hand0, hand1, table_attacks, table_defenses, discard)
+    named = [int(card) for group in groups for card in group]
+    if len(set(named)) != len(named):
+        raise RuntimeError(f"constructed position allocates a card twice: {sorted(named)}")
+
+    hands = np.full((2, HAND_CAPACITY), EMPTY, dtype=np.int16)
+    for index, card in enumerate(hand0):
+        hands[0, index] = card
+    for index, card in enumerate(hand1):
+        hands[1, index] = card
+
+    remaining = [card for card in range(deck_size) if card not in set(named)]
+    state = GameState(
+        np.array(remaining, dtype=np.int16),
+        hands,
+        np.array([len(hand0), len(hand1)], dtype=np.int8),
+        deck_size,
+        trump,
+        throwin_defense_ranks,
+    )
+    state.discard = np.array(list(discard), dtype=np.int16)
+    state.discard_len = len(discard)
+    state.table_attacks = np.array(list(table_attacks), dtype=np.int16)
+    state.table_attack_count = len(table_attacks)
+    state.table_defenses = np.array(list(table_defenses), dtype=np.int16)
+    state.table_defense_count = len(table_defenses)
+    state.attacker = attacker
+    # `trump` is a suit index; the marker card just has to belong to that suit.
+    state.trump_card = min(
+        (card for card in range(deck_size) if card % 4 == trump % 4), default=-1
+    )
+
+    mask = check_invariants(state)
+    if mask != 0:
+        raise RuntimeError(f"constructed position violates invariants: bitmask {mask}")
+    return state
+
+
+def _constructed_states() -> dict[str, GameState]:
+    """Explicit positions for branches a first-legal corpus may never reach.
+
+    These are not decorative: the throw-in cap, a defense-rank-only throw, a
+    last-card win, and an empty draw pile are all reachable but rare under a
+    deterministic driver, and the fixture has to prove them every run.
+    """
+    states: dict[str, GameState] = {}
+
+    states["opening-attack"] = _position(
+        [_card(0, 1), _card(1, 1)],
+        [_card(0, 2), _card(1, 2)],
+        trump=0,
+    )
+
+    # Six attacks is the cap: the attacker holds a rank match but a seventh
+    # attack is refused.
+    states["throw-in-cap"] = _position(
+        [_card(rank, 3) for rank in range(6)],
+        [_card(rank, 2) for rank in range(6)],
+        trump=0,
+        table_attacks=[_card(rank, 1) for rank in range(6)],
+        table_defenses=[_card(rank, 0) for rank in range(6)],
+    )
+
+    # Card 7D matches only the defense card's rank; it is throwable because
+    # throwinDefenseRanks is on.
+    states["throw-in-defense-rank"] = _position(
+        [_card(1, 2), _card(7, 2)],
+        [_card(6, 3), _card(7, 3)],
+        trump=0,
+        table_attacks=[_card(0, 1)],
+        table_defenses=[_card(1, 0)],
+    )
+
+    states["last-card-attack-win"] = _position(
+        [_card(0, 1)],
+        [_card(0, 2), _card(1, 2)],
+        trump=0,
+    )
+
+    states["last-card-beat-win"] = _position(
+        [_card(0, 2), _card(2, 2)],
+        [_card(1, 1)],
+        trump=0,
+        table_attacks=[_card(0, 1)],
+    )
+
+    # All 36 cards are accounted for, so STOP exercises refill with an empty
+    # draw pile.
+    states["empty-deck"] = _position(
+        [_card(7, 1), _card(8, 1)],
+        [_card(7, 2), _card(8, 2)],
+        trump=0,
+        table_attacks=[_card(0, 1)],
+        table_defenses=[_card(1, 0)],
+        discard=[
+            card
+            for card in range(36)
+            if card
+            not in {
+                _card(7, 1),
+                _card(8, 1),
+                _card(7, 2),
+                _card(8, 2),
+                _card(0, 1),
+                _card(1, 0),
+            }
+        ],
+    )
+
+    states["deck-36"] = _position(
+        [_card(0, 1)],
+        [_card(0, 2)],
+        trump=0,
+        deck_size=36,
+    )
+    states["deck-52"] = _position(
+        [_card(0, 1)],
+        [_card(0, 2)],
+        trump=0,
+        deck_size=52,
+    )
+
+    # A single forced redeal with redeal_limit=1 is what sets the cap flag. The
+    # default limit of 100 would need a genuine all-six-trumps deal.
+    streams = GameStreams.from_parts(20261130, 0, 0)
+    states["redeal-cap-fallback"] = setup_game(
+        36, streams, force_redeal=True, redeal_limit=1
+    )
+    return states
+
+
+def _candidate(state: GameState) -> dict:
+    """A state plus its ordered legal actions and the action kinds present."""
+    canonical = canonical_state(state)
+    legal = [int(action) for action in legal_actions(state, acting_player(state))]
+    return {
+        "state": canonical,
+        "legal": legal,
+        "kinds": {int(action_kind(action)) for action in legal},
+    }
+
+
+def _thrown_ranks(candidate: dict) -> list[int]:
+    return [
+        int(unpack_action(action)[1])
+        for action in candidate["legal"]
+        if action_kind(action) == THROW
+    ]
+
+
+def _is_throwin_cap(candidate: dict) -> bool:
+    state = candidate["state"]
+    if state["tableAttackCount"] < THROWIN_CAP or THROW in candidate["kinds"]:
+        return False
+    attack_ranks = {int(rank_of(card)) for card in state["tableAttacks"]}
+    defense_ranks = {int(rank_of(card)) for card in state["tableDefenses"]}
+    if state["throwinDefenseRanks"]:
+        attack_ranks |= defense_ranks
+    return any(
+        int(rank_of(card)) in attack_ranks
+        for card in state["hands"][state["attacker"]]
+    )
+
+
+def _is_defense_rank_throw(candidate: dict) -> bool:
+    if not candidate["state"]["throwinDefenseRanks"]:
+        return False
+    attack_ranks = {int(rank_of(card)) for card in candidate["state"]["tableAttacks"]}
+    defense_ranks = {int(rank_of(card)) for card in candidate["state"]["tableDefenses"]}
+    return any(
+        int(rank_of(card)) in defense_ranks
+        and int(rank_of(card)) not in attack_ranks
+        for card in _thrown_ranks(candidate)
+    )
+
+
+_BRANCH_PREDICATES = {
+    "opening-attack": lambda c: (
+        c["state"]["tableAttackCount"] == 0 and ATTACK in c["kinds"]
+    ),
+    "throw-in": lambda c: THROW in c["kinds"],
+    "throw-in-cap": _is_throwin_cap,
+    "throw-in-defense-rank": _is_defense_rank_throw,
+    "beat": lambda c: (
+        BEAT in c["kinds"]
+        and c["state"]["tableAttackCount"] > c["state"]["tableDefenseCount"]
+    ),
+    "voluntary-take": lambda c: TAKE in c["kinds"] and BEAT in c["kinds"],
+    "forced-take": lambda c: TAKE in c["kinds"] and BEAT not in c["kinds"],
+    "stop": lambda c: STOP in c["kinds"],
+    "last-card-attack-win": lambda c: (
+        ATTACK in c["kinds"]
+        and c["state"]["handSizes"][c["state"]["attacker"]] == 1
+    ),
+    "last-card-beat-win": lambda c: (
+        BEAT in c["kinds"]
+        and c["state"]["handSizes"][1 - c["state"]["attacker"]] == 1
+    ),
+    "empty-deck": lambda c: c["state"]["deckLen"] == 0,
+    "deck-36": lambda c: c["state"]["deckSize"] == 36,
+    "deck-52": lambda c: c["state"]["deckSize"] == 52,
+    "redeal-cap-fallback": lambda c: c["state"]["flagRedealsExceeded"] is True,
+}
+
+
+def _case_from_candidate(name: str, candidate: dict) -> dict:
+    """Canonical state, legal actions, and every resulting state."""
+    canonical = candidate["state"]
+    state = _state_from_canonical(canonical)
+    legal = [int(action) for action in legal_actions(state, acting_player(state))]
+    if legal != candidate["legal"]:
+        raise RuntimeError(f"{name}: legal actions changed between snapshots")
+
+    after: dict[str, dict] = {}
+    for action in legal:
+        copy = _state_from_canonical(canonical)
+        apply_action(copy, action, DEFAULT_SETTINGS)
+        mask = check_invariants(copy)
+        if mask != 0:
+            raise RuntimeError(f"{name}: action {action} violates invariants: {mask}")
+        after[str(action)] = canonical_state(copy)
+
+    return {"name": name, "state": canonical, "legal": legal, "after": after}
+
+
+def _first_legal_corpus() -> list[dict]:
+    """At least 40 first-legal games over both decks, every state recorded.
+
+    A deterministic driver is enough here: the point is broad real positions, not
+    policy diversity. The corpus is sampled into the fixture afterwards, because
+    serialising every state and every reply would blow past the 2 MB budget.
+    """
+    corpus: list[dict] = []
+    for deck_size in (36, 52):
+        for offset in range(20):
+            run_seed = 20261201 + deck_size * 1000 + offset
+            state = setup_game(
+                deck_size,
+                GameStreams.from_parts(run_seed, offset % 5, offset),
+            )
+            steps = 0
+            while int(state.winner) == EMPTY:
+                offered = legal_actions(state, acting_player(state))
+                if offered.size == 0:
+                    break
+                corpus.append(_candidate(state))
+                apply_action(state, int(offered[0]), DEFAULT_SETTINGS)
+                mask = check_invariants(state)
+                if mask != 0:
+                    raise RuntimeError(
+                        f"corpus game {deck_size}/{offset} step {steps} "
+                        f"violates invariants: {mask}"
+                    )
+                steps += 1
+                if steps > MAX_ROUNDS:
+                    raise RuntimeError(
+                        f"corpus game {deck_size}/{offset} exceeded the round cap"
+                    )
+
+    if len(corpus) < 40:
+        raise RuntimeError(f"rules corpus has only {len(corpus)} positions")
+    return corpus
+
+
+def _named_cases(corpus: list[dict]) -> list[dict]:
+    """Pick each required branch from the corpus, or from a constructed state."""
+    constructed = _constructed_states()
+    used: set[int] = set()
+    cases: list[dict] = []
+
+    for name in REQUIRED_RULE_CASES:
+        predicate = _BRANCH_PREDICATES[name]
+        candidate = None
+
+        if name in _CONSTRUCTED_FIRST:
+            state = constructed.get(name)
+            if state is None:
+                raise RuntimeError(f"no constructed state for branch {name}")
+            candidate = _candidate(state)
+            if not predicate(candidate):
+                raise RuntimeError(f"constructed state does not exercise branch {name}")
+        else:
+            for index, corpus_case in enumerate(corpus):
+                if index in used or not predicate(corpus_case):
+                    continue
+                used.add(index)
+                candidate = corpus_case
+                break
+
+            if candidate is None:
+                state = constructed.get(name)
+                if state is None:
+                    raise RuntimeError(f"no corpus or constructed state for branch {name}")
+                candidate = _candidate(state)
+                if not predicate(candidate):
+                    raise RuntimeError(f"constructed state does not exercise branch {name}")
+
+        cases.append(_case_from_candidate(name, candidate))
+
+    return cases
+
+
+def _sampled_cases(corpus: list[dict], start: int) -> list[dict]:
+    """A deterministic, evenly spread slice of the corpus as extra coverage."""
+    stride = max(1, len(corpus) // _RULES_EXTRA_CASES)
+    cases: list[dict] = []
+    for index, candidate in enumerate(corpus[::stride][:_RULES_EXTRA_CASES]):
+        name = (
+            f"corpus-{start + index:04d}"
+            f"-d{candidate['state']['deckSize']}"
+            f"-r{candidate['state']['roundIdx']}"
+        )
+        cases.append(_case_from_candidate(name, candidate))
+    return cases
+
+
+def _rules_bytes(payload: dict) -> int:
+    return len(json.dumps(payload, indent=2, sort_keys=True).encode("utf-8")) + 1
+
+
+def build_rules_cases():
+    """The ``rules.json`` payload."""
+    corpus = _first_legal_corpus()
+    named = _named_cases(corpus)
+    extra = _sampled_cases(corpus, start=0)
+
+    # Named branches are non-negotiable; only the extra corpus is trimmed to fit
+    # the 2 MB budget.
+    while extra and _rules_bytes({"cases": named + extra}) > MAX_RULES_BYTES:
+        if len(extra) == 1:
+            extra = []
+            break
+        extra = extra[: len(extra) // 2]
+
+    payload = {"cases": named + extra}
+    if _rules_bytes(payload) > MAX_RULES_BYTES:
+        raise RuntimeError(f"rules fixture exceeds {MAX_RULES_BYTES} bytes")
+    return payload
 
 
 def _json_bound(bound: int) -> int | str:
@@ -387,6 +858,7 @@ def write_fixtures(out_dir: Path) -> None:
     """Write every fixture file this module owns into ``out_dir``."""
     out_dir.mkdir(parents=True, exist_ok=True)
     dump(out_dir / "core.json", build_core())
+    dump(out_dir / "rules.json", build_rules_cases())
 
 
 def main() -> None:
