@@ -214,9 +214,15 @@ def gates(positions, depth):
     print(f"  gate measured vector {label:<24} differs from the incumbent in {diff:>3} of "
           f"{len(positions)} positions", flush=True)
     if diff == 0 and max(abs(a - b) for a, b in zip(measured, incumbent)) > 1e-12:
-        sys.exit(f"the vector being measured ({label} = {measured}) changes no decision against the "
-                 f"incumbent on {len(positions)} opening positions, so its row would be a duplicate of "
-                 f"the incumbent's wearing a new label. Fix the vector.")
+        # NOT an exit. The opening probe is a differential test on 30 deals' openers; a term that only
+        # reaches the chosen action late in a deal is invisible to it by construction. `deck_3x` is the
+        # concrete case: the deck-exhausted term is exactly zero until the draw pile runs out, so the
+        # vector differs from the incumbent in a real game and not in an opener. Exiting here suppressed
+        # a pre-registered ray and left the sweep's twelve-point list with eleven rows.
+        print(f"  WARNING the vector being measured ({label} = {measured}) changes no decision against "
+              f"the incumbent on {len(positions)} opening positions. Its term may only bite late in a "
+              f"deal -- the deck-exhausted term only does. Measuring it anyway, and reporting the row "
+              f"as measured.", flush=True)
 
 
 def arms_differ() -> None:

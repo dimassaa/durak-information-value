@@ -6,6 +6,7 @@ the same way -- the frozen vector survives only if it is indistinguishable from 
 panel opponent, and a single disjoint interval adopts the candidate.
 """
 
+import importlib
 import json
 from pathlib import Path
 
@@ -278,3 +279,44 @@ def test_check_rejects_dataset_manifests_from_the_old_engine(tmp_path):
     problems = check.check_datasets(tmp_path / "datasets", tmp_path / "analysis/data",
                                     tmp_path / "analysis/data_deck52")
     assert any("primary" in p and "engine" in p for p in problems)
+
+
+# --- the sweep harness gate -----------------------------------------------------------------------
+
+def _sweep_harness(tmp_path, monkeypatch):
+    """Import `_weight_sweep` after satisfying its private-cache requirement, without compiling.
+
+    The module exits at import when `NUMBA_CACHE_DIR` is unset. Nothing in `gates()` is compiled when
+    `differing()` is monkeypatched, so this exercises the control flow without a measurement.
+    """
+    monkeypatch.setenv("NUMBA_CACHE_DIR", str(tmp_path / "numba"))
+    return importlib.import_module("_weight_sweep")
+
+
+def test_the_gate_measures_a_ray_the_opening_probe_cannot_distinguish(tmp_path, monkeypatch, capsys):
+    """`deck_3x` differs from the incumbent only late, so the 30 openers show no difference.
+
+    The gate used to `sys.exit` here, which dropped a pre-registered ray from the sweep. Its own
+    contract says such a vector is reported loudly and measured anyway; this pins the code to it.
+    """
+    module = _sweep_harness(tmp_path, monkeypatch)
+    monkeypatch.setenv("DURAK_EVAL_WEIGHTS", "1.0,2.0,0.5,0.3,4.5")
+    monkeypatch.setenv("SWEEP_LABEL", "deck_3x")
+    calls = iter((9, 0))  # incumbent-vs-flat finds differences; the measured ray finds none
+    monkeypatch.setattr(module, "differing", lambda *args, **kwargs: next(calls))
+
+    module.gates([object()] * 30, 2)  # must return, not raise SystemExit
+
+    out = capsys.readouterr().out
+    assert "deck_3x" in out
+    assert "late in a" in out
+
+
+def test_the_gate_still_exits_when_the_incumbent_probe_detects_nothing(tmp_path, monkeypatch):
+    """The broken-probe exit is kept: if the incumbent cannot separate from a flat vector, stop."""
+    module = _sweep_harness(tmp_path, monkeypatch)
+    monkeypatch.setenv("DURAK_EVAL_WEIGHTS", "1.0,2.0,0.5,0.3,4.5")
+    monkeypatch.setattr(module, "differing", lambda *args, **kwargs: 0)
+
+    with pytest.raises(SystemExit):
+        module.gates([object()] * 30, 2)
