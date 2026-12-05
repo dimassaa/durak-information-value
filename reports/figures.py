@@ -261,7 +261,9 @@ def advantage_against_each(agg: Path, out: Path) -> Path:
            label="SEARCH_UNIFORM — prior over hands", zorder=3)
     for i, (a, b) in enumerate(zip(informed, uninformed)):
         gap = a - b
-        ax.text(i, max(a, b) + 0.022, f"{gap:+.3f}", ha="center", fontsize=8.6,
+        # Four decimals: the RANDOM gap is +0.00017, and three decimals rendered it as "+0.000"
+        # beside prose saying every gap is positive.
+        ax.text(i, max(a, b) + 0.022, f"{gap:+.4f}", ha="center", fontsize=8.6,
                 color=T["--positive"] if gap > 0 else T["--negative"])
     ax.set_xticks(list(x))
     ax.set_xticklabels(labels, fontsize=8.4, rotation=20, ha="right")

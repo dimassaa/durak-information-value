@@ -65,7 +65,8 @@ def checks() -> list:
     total_games = phase["total_games"]
 
     # The six gaps the README tabulates, computed through the same seat-order-safe helper the figure
-    # uses. `CHEATER_DOC` is negative, and the check does not take an absolute value.
+    # uses. All six are positive; `CHEATER_DOC` is +0.0379, not the -0.0379 an earlier correction
+    # reported after reading `win_rate_b` where the search arm is the first-named side.
     opponents = {1: "AUTO_DEFEND", 2: "RANDOM", 3: "GREEDY", 4: "CONSERVATIVE", 7: "CHEATER_DOC"}
     gaps = {name: _rate(matchups, 6, sid) - _rate(matchups, 5, sid)
             for sid, name in opponents.items()}
@@ -125,11 +126,17 @@ def checks() -> list:
          present(f"{late_endings:,} of {total_games:,}")),
         ("late-phase ending rate",
          present(f"{late_endings / sum(endings.values()) * 100:.2f}%")),
-        ("field rate CHEATER_DOC",
-         present(f"{next(r for r in overview['rows'] if r['strategy_id'] == 7)['win_rate']:.3f}")),
-        ("field rate SEARCH_INFORMED",
-         present(f"{next(r for r in overview['rows'] if r['strategy_id'] == 6)['win_rate']:.3f}")),
-        ("all seven strategies tabulated", len(overview["rows"]) == 7),
+        # All seven, so a one-digit slip in any row is caught. This is what missed the old
+        # CONSERVATIVE 0.171 (aggregate 0.170473 -> 0.170).
+        ("all seven field rates tabulated",
+         len(overview["rows"]) == 7 and
+         all(present(f"{row['win_rate']:.3f}") for row in overview["rows"])),
+        ("RANDOM vs SEARCH_INFORMED on deck 36",
+         present(f"{_rate(matchups, 2, 6) * 100:.1f}%")),
+        ("RANDOM vs SEARCH_UNIFORM on deck 36",
+         present(f"{_rate(matchups, 2, 5) * 100:.1f}%")),
+        ("RANDOM vs the search arms on deck 52",
+         present(f"{_rate(_doc('pairwise_matchups', AGG_52), 2, 6) * 100:.1f}%")),
         ("panel spread low", present(f"{min(p['panel_mean'] for p in panel):.3f}")),
         ("panel spread high", present(f"{max(p['panel_mean'] for p in panel):.3f}")),
         ("panel spread factor",

@@ -1,13 +1,14 @@
 """Build the report HTML files from the aggregate JSON.
 
-Thin by design. Every number on a page comes from an `analysis/data/*.json` document and is placed on
-the page by `reports.dashboard`. Nothing is computed here. That separation is what lets the two halves be
-checked separately: `tests/test_queries.py` pins the arithmetic against known inputs, and
+Thin by design. Every statistic on a page comes from an `analysis/data/*.json` document and is placed
+on the page by `reports.dashboard`. The only shaping done here is merging the two deck directories, so a
+deck is called missing only when neither aggregate measured it. That separation is what lets the two
+halves be checked separately: `tests/test_queries.py` pins the arithmetic against known inputs, and
 `tests/test_reports.py` pins that the reports put those numbers on the page unchanged.
 
-The consequence is worth stating: if a report looks wrong, the bug is in the query or in the renderer,
-never in a line of this file. A builder that also computed things would be a third place for the same
-number to live, and only one of the three would be tested.
+The consequence is worth stating: if a published number looks wrong, the bug is in the query or in the
+renderer, never in a line of this file. A builder that also computed statistics would be a third place
+for the same number to live, and only one of the three would be tested.
 """
 
 from __future__ import annotations

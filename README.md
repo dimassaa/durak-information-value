@@ -4,7 +4,7 @@
 > full round-robin tournaments, and measures one question with statistical rigour: **how much is perfect
 > knowledge of the opponent's hand worth?**
 
-[![tests](https://img.shields.io/badge/tests-526%20passing-0f7b47)](tests/)
+[![tests](https://img.shields.io/badge/tests-525%20passing-0f7b47)](tests/)
 [![engine](https://img.shields.io/badge/engine-v3-2563eb)](durak/versions.py)
 [![schema](https://img.shields.io/badge/schema-v4-2563eb)](durak/versions.py)
 [![python](https://img.shields.io/badge/python-3.14-5b6472)](pyproject.toml)
@@ -93,13 +93,13 @@ information is concentrated in asymmetry, not in the knowledge itself.
 | analysis | DuckDB | the aggregates are SQL over the Parquet, so every published number is re-derivable |
 | statistics | paired bootstrap, McNemar exact, Wilson | intervals on rates, a test on the paired discordance |
 | reports | Matplotlib PNG + zero-dependency HTML | no CDN, no web fonts, no external runtime |
-| tests | pytest | 527 collected, 526 passing |
+| tests | pytest | 527 collected; the default run selects 526 and passes 525 |
 
 ## Quick Start
 
 ```bash
 python -m venv .venv && .venv/bin/pip install -e .
-.venv/bin/python -m pytest                    # 527 tests, ~4 minutes
+.venv/bin/python -m pytest                    # selects 526: 525 passed, 1 skipped
 ```
 
 Reproduce the published aggregates and every figure:
@@ -128,10 +128,10 @@ DATASET_NAME=primary DATASET_GAMES_PER_PAIRING=26512 DATASET_DECKS=36 \
 | anomalies | **0** across the 2,280,032 games in both decks: no card-conservation violation, no illegal move, no redeal overflow, no round-cap hit, no undecided game |
 
 > [!WARNING]
-> `AUTO_ATTACK` — a driver that never defends — is **refused by the runner** in any tournament. Pooled
-> into a descriptive statistic it supplied 24.6% of games and nearly tripled the mean loser's final hand,
-> so the statistic described the driver rather than the game. It remains registered for the invariant
-> suites, which need a trivial engine driver.
+> `AUTO_ATTACK` — a driver that never defends — is **refused by the runner** in any tournament. In an
+> earlier run (historical, not re-derived from the current aggregates) it supplied 24.6% of games and
+> nearly tripled the mean loser's final hand, so the statistic described the driver rather than the game.
+> It remains registered for the invariant suites, which need a trivial engine driver.
 
 ## Exploratory Analysis
 
@@ -147,7 +147,7 @@ The frozen evaluation vector makes the search arms the strongest policies in the
 | `SEARCH_UNIFORM` | 0.692 |
 | `GREEDY` | 0.621 |
 | `AUTO_DEFEND` | 0.416 |
-| `CONSERVATIVE` | 0.171 |
+| `CONSERVATIVE` | 0.170 |
 | `RANDOM` | 0.166 |
 
 `CHEATER_DOC` — which is given the opponent's hand on every turn — leads at 0.775, which is the ceiling
@@ -159,10 +159,10 @@ Each cell is one unordered pair with both seat orders folded in, so **no rate mo
 changes**. That is why this matrix, and not the marginal rates above, is the metric to quote across studies.
 
 > [!TIP]
-> Against a heuristic that knows nothing, both search arms win almost every game: `RANDOM` beats
-> `SEARCH_INFORMED` 2.2% of the time and `SEARCH_UNIFORM` 2.9%. Against `GREEDY` the search still wins
-> 62.2% and 60.8%. The information margin is not the same thing as the strength margin, and the two are
-> reported separately throughout.
+> Against a heuristic that knows nothing, both search arms win almost every game. On deck 36, `RANDOM`
+> beats `SEARCH_INFORMED` 2.2% of the time and `SEARCH_UNIFORM` 2.2%; on deck 52 those rates are 3.0% and
+> 3.0%. Against `GREEDY` on deck 36 the search still wins 62.2% and 60.8%. The information margin is not
+> the same thing as the strength margin, and the two are reported separately throughout.
 
 ## Results
 
@@ -223,8 +223,9 @@ decided once nobody can draw.
 ## Full Reports
 
 Three self-contained HTML pages — no CDN, no web fonts, no server, no build step. Open the file from disk
-and it works offline, and print-to-PDF renders the charts at the right size. They embed the same
-`assets/figures/*.png` the README uses, so the two cannot drift apart.
+and it works offline, and print-to-PDF renders the charts at the right size. Every report chart is
+**inline SVG**, not a PNG; the README embeds PNG renders of the same aggregate documents, so the two
+cannot drift apart in the numbers they show.
 
 | report | what it carries |
 |---|---|
@@ -240,16 +241,22 @@ re-derived rather than taken on trust.
 
 ### The evaluator moves the result more than the information does
 
-Twelve evaluation-weight vectors were measured against a fixed panel, 10,000 games per opponent. Their
-panel strength spans **0.081 to 0.727 — a factor of 9.0** — and the recorded delta ranges from -0.0433 to
-+0.0792 across the same twelve. The 12-vector ray screen was followed by a 9-vector surface around its top;
-the surface's strongest cell, `grid_deck_0.5` at `(3.0, 2.0, 0.5, 0.3, 0.5)`, is the **frozen instrument**.
+Three separate measurements feed this section and their game counts differ, so they are labelled here.
 
-Selection was on absolute panel strength, never on the headline. The pre-registered rule keeps the
-previous vector only if the candidate's and the previous vector's 95% Wilson intervals overlap on all
-five panel opponents. Four overlap; `CHEATER_DOC` does not. The candidate was therefore adopted:
-**panel mean 0.7368 against 0.7271** for the previous `cards_3x`. The deltas were recorded (+0.0752 for
-the candidate, +0.0742 for the previous vector) and never used as the criterion.
+**Ray screen — 12 vectors, 10,000 games per opponent, 4,000-game delta.** Panel strength spans
+**0.081 to 0.727 — a factor of 9.0** — and the recorded delta ranges from -0.0433 to +0.0792 across the
+same twelve.
+
+**Surface — 9 vectors around the ray top, 3,000 games per opponent, 1,500-game delta.** The surface's
+strongest cell is `grid_deck_0.5` at `(3.0, 2.0, 0.5, 0.3, 0.5)`.
+
+**Final selection re-measure — 10,000 games per opponent, 4,000-game delta.** This is the measurement
+the rule reads, and it is where the published panel means come from. Selection was on absolute panel
+strength, never on the headline. The pre-registered rule keeps the previous vector only if the
+candidate's and the previous vector's 95% Wilson intervals overlap on all five panel opponents. Four
+overlap; `CHEATER_DOC` does not. The candidate was therefore adopted: **panel mean 0.7368 against 0.7271**
+for the previous `cards_3x`. The deltas were recorded (+0.0752 for the candidate, +0.0742 for the previous
+vector) and never used as the criterion.
 
 > [!WARNING]
 > Selecting weights until the headline grows fits the answer to the question. The adopted vector was
@@ -302,10 +309,21 @@ The most useful thing a reader can do with this repository is re-measure the con
 > An earlier README warned that a stronger vector existed and was not adopted — that warning is withdrawn,
 > because the vector was re-measured, selected by the pre-registered rule, and frozen.
 
-To recompute every published number:
+To recompute every published number you must **first produce the inputs**, which are not committed:
+`datasets/primary`, `datasets/deck52`, and the experiment transcripts under `results/` are gitignored.
+A clean checkout cannot run the aggregation steps until those exist; the dataset commands are shown
+below, and the experiment scripts are catalogued in `docs/`.
 
 ```bash
-# 1. Rebuild every experiment aggregate from the committed transcripts
+# 0. Produce the generated inputs (~50 minutes per deck, plus the experiment blocks)
+DATASET_NAME=primary DATASET_GAMES_PER_PAIRING=26512 DATASET_DECKS=36 \
+  .venv/bin/python _dataset.py
+DATASET_NAME=deck52 DATASET_GAMES_PER_PAIRING=26512 DATASET_DECKS=52 \
+  .venv/bin/python _dataset.py
+# The depth/ceiling/weight/memory/seed/self-play transcripts under results/ come from the
+# scripts named in docs/; they are not regenerated by the two commands above.
+
+# 1. Rebuild every experiment aggregate from the local transcripts
 .venv/bin/python -c "from analysis.runs import build_run_aggregates; \
   build_run_aggregates('results', 'analysis/data')"
 
@@ -328,7 +346,8 @@ number means the code or the dataset changed, and the README must be regenerated
 ## Testing
 
 ```bash
-.venv/bin/python -m pytest          # 527 tests, ~4 minutes
+.venv/bin/python -m pytest          # selects 526: 525 passed, 1 skipped
+.venv/bin/python -m pytest -m ''    # includes the perf test: 526 passed, 1 skipped
 ```
 
 The suite is not a formality. It holds the properties that produced confident wrong answers during
@@ -374,7 +393,7 @@ game.
 durak/            engine, rules, search, telemetry, strategies
 analysis/         DuckDB queries over Parquet; run-transcript aggregation
 reports/          figure rendering and the HTML pages
-tests/            527 tests
+tests/            527 collected; default run selects 526
 docs/             research plan, hypotheses, run catalogue, experiment log
 assets/figures/   committed PNGs, byte-reproducible across renders
 results/          run transcripts, gitignored

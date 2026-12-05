@@ -206,8 +206,8 @@ def test_a_note_block_is_distinct_from_a_quality_block(tmp_path):
     """Prose caveats and quality flags are different things and must not share one heading.
 
     Filing an interpretive caveat under a heading that reads "Data quality" tells a reader it is an
-    audit finding. It is not: "the search arms are weaker than the heuristic" is an interpretation of
-    the numbers, and a reader scanning the data-quality section for problems would either skip it or
+    audit finding. It is not: "the search arms lead the field behind CHEATER_DOC" is an interpretation
+    of the numbers, and a reader scanning the data-quality section for problems would either skip it or
     read it as a defect in the run.
     """
     doc = Document()
