@@ -2,9 +2,6 @@
 
 **Date:** 2026-11-30
 **Status:** Draft for owner review
-> **PAUSED (2026-11-30):** the Python engine has two model defects under correction in
-> `docs/superpowers/specs/2026-11-30-model-defect-correction-design.md`. Do not implement this
-> document until that stage's resumption criteria are met.
 **Supersedes:** The "out of scope" ruling on web application / human play in
 `docs/superpowers/specs/2026-10-05-durak-information-value-design.md` (Section 2.2).
 Everything else in that document remains in force.
@@ -269,10 +266,10 @@ a test asserts the mapping for all registered ids.
 Do **not** add `SUITS` to the published tournament grid, the README headline, or any existing
 dataset. Do not renumber any id.
 
-**Version stamps.** `ENGINE_VERSION` stays at 2. The change adds a previously unregistered id and
-leaves every existing policy's decisions untouched; tests must pin that. If a reviewer
-demonstrates any behavioural change to ids 0-9 on fixed seeds, the ruling is reversed and the
-version is bumped.
+**Version stamps.** The corrected engine is `ENGINE_VERSION = 3`. `SUITS` adds a previously
+unregistered id and must leave every existing policy's decisions untouched; tests must pin that,
+and the change must not bump the engine to 4. If a reviewer demonstrates any behavioural change
+to ids 0-9 on fixed seeds, the ruling is reversed and the version is bumped again.
 
 **Tests.** New pytest coverage must assert:
 
@@ -301,7 +298,7 @@ The JS engine implements only what the six opponents need:
 - `RANDOM`, `GREEDY`, `CONSERVATIVE`, `SEARCH_UNIFORM`, `SEARCH_INFORMED`, `SUITS`;
 - particle filter: unseen set, uniform prior, suit-constrained prior, marginals;
 - leaf arithmetic and expectimax at depth 2 with 100 particles;
-- evaluation weights `(3.0, 2.0, 0.5, 0.3, 1.5)` and `HIGH_RANK = 5`.
+- evaluation weights `(3.0, 2.0, 0.5, 0.3, 0.5)` and `HIGH_RANK = 5`.
 
 The engine exposes a small session API:
 
@@ -369,17 +366,20 @@ fiction. The visual identity is described in Section 8.
    that opens the same navigation at narrow widths.
 2. **Hero.** Eyebrow, display headline, one paragraph, primary action "Play the models", secondary
    action "Read the finding". A large browser-framed screenshot of the real play page. A trust
-   caption and the three headline numbers: **+6.03 win-rate points**, **53,024 paired games**,
-   **p = 8.5e-44**. The sentence around them says what they mean and links to the method.
+   caption and the three headline numbers: **+0.0748 win-rate points (+7.48)**, **53,024 paired
+   games**, **p = 1.94e-66**. The exact delta is +0.0747586, 95% CI
+   [+0.0660456, +0.0832463], from 28,494 informed wins against 24,530 uniform wins. The sentence
+   around them says what they mean and links to the method.
 3. **Stack row.** Six text wordmarks: Python, Numba, NumPy, DuckDB, Parquet, pytest. Caption
    states that the published reports have no CDN, no web fonts, no external runtime. This is the
    honest replacement for a customer-logo cloud.
 4. **Features, three alternating rows.** Each row is a real artifact plus one claim:
    - *One search, two beliefs.* Use `matchup_matrix.png` or `advantage_against_each.png`. The
      informed and uniform arms are the same function; the hand source is the only difference.
-     Quote the +0.060 gap against `SEARCH_UNIFORM`.
+     Quote the +0.0748 gap against `SEARCH_UNIFORM`.
    - *The game is decided after the draw pile empties.* Use `phase_profile.png`. 99.95% of games
-     end in the late phase; 84.8% end on a card the loser never answered.
+     end in the late phase; 84.7% of all games are settled by a last card the loser never
+     answered.
    - *Play the policies behind the headline.* Use the real game screenshot. Six opponents across
      four information sets, one rule set. This is not the published field: the test-only drivers,
      `CHEATER_DOC`, and both `ORACLE` arms are deliberately absent, and the copy must not imply
@@ -387,13 +387,15 @@ fiction. The visual identity is described in Section 8.
 5. **Process, three steps.** *Measure* (full round-robin, both seat orders), *Bound* (oracle
    ceiling at the same depth), *Stress* (five seeds, two decks, twelve weight vectors). Each step
    has a number, a heading, and two or three lines.
-6. **From the study, three quotes.** Replace testimonials with the study's own sentences,
-   verbatim, attributed to "The study" and linked to the source section:
-   - "It pays six times more against an opponent who does not know yours than against a
-     heuristic that knows nothing about you at all."
-   - "A stronger evaluation therefore produced a smaller headline."
-   - "The game is decided once nobody can draw."
-   No avatars, no invented people, no shortened paraphrase.
+6. **From the study, three quotes.** Replace testimonials with sentences that appear verbatim in
+   the current `README.md`, attributed to "The study" and linked to the source section:
+   - "The value of information is concentrated in asymmetry, not in the knowledge itself."
+   - "The information margin is not the same thing as the strength margin, and the two are
+     reported separately throughout."
+   - "The opening is nearly irrelevant; the game is decided once nobody can draw."
+   No avatars, no invented people, no shortened paraphrase. The earlier lines "It pays six times
+   more…" and "A stronger evaluation therefore produced a smaller headline" are not in the
+   corrected README; they were withdrawn with the v2 results and must not be used.
 7. **Choose your opponent, three columns.** Replace pricing with the information ladder:
    - *Knows nothing*: `RANDOM`, `GREEDY`.
    - *Infers*: `CONSERVATIVE`, `SEARCH_UNIFORM`.
@@ -401,10 +403,14 @@ fiction. The visual identity is described in Section 8.
      hand**.
    Each column lists what the model sees, one measured note where one exists, and a Play action.
    The only per-opponent number allowed is the project's own value-of-information gap, labelled
-   exactly as such: **"Knowing your hand was worth +0.001 against `GREEDY`"**, and likewise
-   +0.008 against `CONSERVATIVE`, +0.014 against `RANDOM`, and +0.060 against `SEARCH_UNIFORM`.
-   It is never presented as a model-strength rating. `SEARCH_INFORMED` is the informed arm
-   itself and has no gap; `SUITS` is labelled "new, not benchmarked". Mark "Start here" on the
+   exactly as such: **"Knowing your hand was worth +0.0138 against `GREEDY`"**, and likewise
+   +0.0029 against `CONSERVATIVE`, +0.0002 against `RANDOM`, and +0.0748 against
+   `SEARCH_UNIFORM`. It is never presented as a model-strength rating. `SEARCH_INFORMED` is the
+   informed arm itself and has no gap; `SUITS` is labelled "new, not benchmarked". If the copy
+   says the effect pays against every opponent, it refers to the study's six opponents in the
+   gap table — `SEARCH_UNIFORM`, `GREEDY`, `AUTO_DEFEND`, `CONSERVATIVE`, `RANDOM`, and
+   `CHEATER_DOC` (all positive; `AUTO_DEFEND` +0.0069, `CHEATER_DOC` +0.0379) — not to the
+   playable roster: `AUTO_DEFEND` and `CHEATER_DOC` are not playable. Mark "Start here" on the
    fair-game column, not on the strongest model.
 8. **FAQ, six questions.** What Durak is; what "knowing the hand" means here; whether the browser
    game is the same engine; why `SEARCH_INFORMED` can see the human's cards; what `SUITS` knows;

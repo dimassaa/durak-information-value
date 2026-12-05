@@ -1,9 +1,5 @@
 # Browser Play Against the Models: Implementation Plan
 
-> **PAUSED (2026-11-30):** the Python engine has two model defects under correction in
-> `docs/superpowers/specs/2026-11-30-model-defect-correction-design.md`. Do not implement this
-> plan until that stage's resumption criteria are met.
-
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Add a static site where a human plays the repository's Durak policies in the browser, plus a new Python `SUITS` policy that knows only the suits of the opponent's hand, with JS/Python parity proven by exported golden games and a rules differential.
@@ -22,13 +18,13 @@
 - Deck 36 is the default; 52 is selectable in setup.
 - Playable opponents are exactly `RANDOM` (2), `GREEDY` (3), `CONSERVATIVE` (4), `SEARCH_UNIFORM` (5), `SEARCH_INFORMED` (6), `SUITS` (10).
 - `SUITS` is registered and playable but never enters the published tournament grid, README headline, or existing datasets.
-- No existing published number changes. No engine, rules, or schema version bump unless a behavioural change to ids 0-9 is proven.
+- No existing published number changes. The corrected engine is `ENGINE_VERSION = 3`; `SUITS` adds a previously unregistered id and must leave ids 0-9 byte-identical, so it does not bump the engine to 4. No rules or schema version bump.
 - No fabricated testimonials, prices, logos, users, or strength ratings. Every number traces to `README.md`, `analysis/data/`, or `assets/figures/`.
 - Kenney Playing Cards Pack is CC0; credit "Kenney" and `kenney.nl` in `README.md` and the site footer.
 - Fonts are vendored locally (EB Garamond, Host Grotesk, OFL). No Google Fonts request at runtime.
 - Internal URLs are relative. External links only under `https://github.com/dimassaa/durak-information-value`, with `rel="noopener"`.
 - Model decisions run in a Web Worker. p95 targets: ≤250 ms unthrottled, ≤750 ms at 4× CPU throttle, hard ceiling 1500 ms. Never reduce particles or depth silently.
-- `SEARCH_DEPTH=2`, `PARTICLE_COUNT=100`, weights `(3.0, 2.0, 0.5, 0.3, 1.5)`, `HIGH_RANK=5`, `MEMORY_PLY` default, `soft_penalty_lambda=0`, `throwin_defense_ranks=true`.
+- `SEARCH_DEPTH=2`, `PARTICLE_COUNT=100`, weights `(3.0, 2.0, 0.5, 0.3, 0.5)`, `HIGH_RANK=5`, `MEMORY_PLY` default, `soft_penalty_lambda=0`, `throwin_defense_ranks=true`.
 - Every task is TDD: failing test, RED evidence, implementation, GREEN evidence, focused tests, commit. One task, one commit.
 - Full pytest suite green at stage gates. Node tests are reported separately and never folded into the pytest count.
 - No new Python or JavaScript dependencies.
@@ -132,6 +128,8 @@ Do not stage the local orchestration playbook (`.local.md`) or unrelated untrack
   - `search_policy.INFO_SUITS = int(InfoMode.SUITS)`.
   - `strategies.SUITS = 10`, `strategies.INFO_SUITS = 3`.
   - `runner.info_modes_for` maps id 10 to `INFO_SUITS`.
+
+`ENGINE_VERSION` is already 3 after the model-defect correction. `SUITS` adds id 10 only: it must leave ids 0-9 byte-identical and must not bump the engine to 4.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -294,7 +292,7 @@ git commit -m "feat: add a suit-only information mode and strategy"
 **Interfaces:**
 - Consumes: Python `durak.cards`, `durak.rng`, `durak.rules.deal_state/setup_game`, `durak.strategies`, `durak.runner.info_modes_for`; the Kenney zip; Google Fonts; `assets/figures/`.
 - Produces:
-  - `cards.js`: `NUM_SUITS`, `DECK_SIZES`, `rankOf(card)`, `suitOf(card)`, `printedRank(card, deckSize)`, `cardId(rankOffset, suit)`, `buildDeck(deckSize)`, `beats(a, b, trump)`, `cardLabel(card, deckSize)`, `cardName(card, deckSize)` (e.g. "Ace of spades"), `cardSprite(card, deckSize)` with zero-padded Kenney names (`06`, `10`, `A`).
+  - `cards.js`: `NUM_SUITS`, `DECK_SIZES`, `rankOf(card)`, `suitOf(card)`, `printedRank(card, deckSize)`, `cardId(rankOffset, suit)`, `buildDeck(deckSize)`, `beats(a, b, trump)`, `cardLabel(card, deckSize)`, `cardName(card, deckSize)` (e.g. "Ace of spades"), `cardSprite(card, deckSize)` using Kenney's two-digit file names (`06`, `10`, `A`).
   - `rng.js`: `MASK`, `GAMMA`, `mixSeed3(runSeed, pairingIndex, gameIndex) -> bigint`, `mixSeedStream(base, index) -> bigint`, `gameStreamStates(runSeed, pairingIndex, gameIndex) -> {deal, p0, p1}`, `nextU64(state) -> {value, state}`, `nextBelow(state, bound) -> {value, state}`, `shuffleInPlace(cards, state) -> bigint`.
   - `rules.js`: `ATTACK=0`, `THROW=1`, `STOP=2`, `BEAT=3`, `TAKE=4`, `EMPTY=-1`, `HAND_TARGET=6`, `THROWIN_CAP=6`, `MAX_REDEALS=100`, `MAX_ROUNDS=10000`, `packAction`, `unpackAction`, `actionKind`, `actionCard`, `emptyState(deckSize)`, `dealState(deckSize, dealStream, p0Stream, p1Stream, throwinDefenseRanks=true, forceRedeal=false, firstAttackerOverride=-1)`, `setupGame({deckSize, runSeed, pairingIndex=0, gameIndex=0, throwinDefenseRanks=true, forceRedeal=false, firstAttackerOverride=-1})`, `actingPlayer(state)`, `canonicalState(state)`, `fromCanonicalState(obj)`.
   - `strategy-map.js`: `PLAYABLE_STRATEGIES = {2:{name:"RANDOM", infoMode:0, knowledge:"none"}, 3:{name:"GREEDY", infoMode:0, knowledge:"none"}, 4:{name:"CONSERVATIVE", infoMode:0, knowledge:"infers"}, 5:{name:"SEARCH_UNIFORM", infoMode:1, knowledge:"infers"}, 6:{name:"SEARCH_INFORMED", infoMode:2, knowledge:"hand"}, 10:{name:"SUITS", infoMode:3, knowledge:"suits"}}`, `infoModeFor(strategyId)`. The `infoMode` follows `runner.info_modes_for` exactly, including `CONSERVATIVE -> 0`; `knowledge` is a separate UI label and is not the experimental mode.
@@ -757,7 +755,7 @@ git commit -m "feat: play complete javascript games with the information-free po
 **Interfaces:**
 - Consumes: Task 4 engine, Task 2 RNG, Python `durak/opponent.py`, `durak/strategies/conservative.py`.
 - Produces:
-  - `particle.js`: `unseenCards(state, opponent) -> number[]`, `drawParticles(unseen, handSize, k, rngState) -> {particles, rngState}`, `priorParticles(state, opponent, k, rngState) -> {particles, rngState}`, `marginalsAndEntropy(particles, unseen) -> {marginals, entropy}`, `distinctHypotheses(particles) -> number`.
+  - `particle.js`: `unseenCards(state, opponent) -> number[]`, `drawParticles(unseen, handSize, k, rngState) -> {particles, rngState}`, `priorParticles(state, opponent, k, rngState) -> {particles, rngState}`, `marginalsAndEntropy(particles, unseen, initialDeck) -> {marginals, entropy}`, `distinctHypotheses(particles) -> number`.
   - `conservative.js`: `policyConservative(state, player) -> action`.
   - `particles.json`: fixed `{state, opponent, k, rngState, particles}` vectors.
   - `golden-conservative.json`: games with `CONSERVATIVE` in either seat.
@@ -800,13 +798,13 @@ Port `_unseen_into`, `_draw_particles`, `_prior_particles`, `marginals_and_entro
 
 Port `policy_conservative` from `durak/strategies/conservative.py` exactly, including `TRUMP_RESERVE_FLOOR=2`, `CHEAP_TAKE_CARDS=2`, `HIGH_CARD_RANK_FLOOR=7`. It reads the player's stream state but does not write it back.
 
-**Mirror the marginal indexing exactly.** `marginals_and_entropy` returns a *card-indexed* array, but `_estimated_opponent_resources` reads `marginals[i]` for `i in range(u_len)` while pairing it with `unseen[i]`. That is a Python defect: it reads the marginal of card id `i`, not of `unseen[i]`. A "corrected" JS version would diverge on every CONSERVATIVE decision. Reproduce the exact indexing, add a unit test that pins it on a position where `unseen[i] !== i`, and record the defect in `IMPROVEMENTS.md` at Task 12. Do not fix it in this stage; fixing it changes the published CONSERVATIVE results.
+**Card-indexed marginals, not slot-indexed.** `marginals_and_entropy` returns a *card-indexed* array. Python's `_estimated_opponent_resources` passes `state.initial_deck` as the array length and reads `marginals[int(unseen[i])]`, so it reads the marginal of the card id, not of its slot in the unseen list. The JS port takes `(particles, unseen, initialDeck)` and does the same. Do not reproduce the earlier slot-indexed read: that was the defect corrected at engine v3, and a corrected-JS port must match the current Python, not the old behaviour.
 
 Extend `chooseAction` in `engine.js` with `if (strategyId === 4) return policyConservative(state, player);`.
 
 Exporter:
 
-- `build_particle_vectors()`: 8 states (both decks, varied hand sizes), each with `k=20` and a fixed stream; emit the exact particle arrays. Include one state where `unseen[i] !== i` and the conservative marginal read is observable.
+- `build_particle_vectors()`: 8 states (both decks, varied hand sizes), each with `k=20` and a fixed stream; emit the exact particle arrays. Include one state where `unseen[i] !== i`, so the card-indexed marginal read is exercised rather than agreeing with the slot index by accident.
 - `build_golden_conservative()`: 4 distinct matchups (CONSERVATIVE vs GREEDY and GREEDY vs CONSERVATIVE, both decks) × 2 seeds = 8 cases.
 
 - [ ] **Step 4: Run the tests to verify GREEN**
@@ -846,7 +844,7 @@ git commit -m "feat: mirror the particle prior and the conservative policy"
 - Consumes: Tasks 2-5; Python `durak/leaf.py`, `durak/search.py`, `durak/strategies/search_policy.py`.
 - Produces:
   - `leaf.js`: `leafProfileAfterN(state, player, nplies, kinds, cards, handP, handO, hypoDeck, weights) -> number`, `pliesAfter(state, player, nplies, inKinds, inCards, handP, handO, hypoDeck, outKinds, outCards) -> number`, `replyCardsIn(hand, trump, target) -> number[]`.
-  - `search.js`: `truthParticles(state, opponent) -> number[][]`, `deckHypotheses(state, particles, observer, rngState) -> {decks, rngState}` where each deck has width `unseen.length`, real cards at the front and exactly `handSize` trailing zeros; `expectimax(state, player, particles, hypoDecks, weights, depth) -> action`; `policySearch(state, player, infoMode) -> action`.
+  - `search.js`: `truthParticles(state, opponent) -> number[][]`, `deckHypotheses(state, particles, observer, rngState) -> {decks, rngState}` where each deck is the compact pile of width `unseen.length - handSize` (the unseen cards the hypothesized hand does not claim, in one shared shuffled order; no padding); `expectimax(state, player, particles, hypoDecks, weights, depth) -> action`; `policySearch(state, player, infoMode) -> action`.
   - `search-vectors.json`: `{ "cases": [ { "state", "infoMode", "rngP1", "action" } ] }`.
   - `golden-search.json`: games with `SEARCH_UNIFORM` / `SEARCH_INFORMED`.
 
@@ -864,14 +862,15 @@ test("search does not modify the state", () => {
   // canonicalState before and after policySearch at both info modes.
 });
 
-test("deck hypotheses carry python's trailing zeros", () => {
+test("deck hypotheses are the compact pile", () => {
   // From a fixed state and particle set, assert each hypothesized deck has width
-  // unseen.length, the real cards at the front, and exactly handSize trailing zeros.
-  // Then assert the chosen action matches the Python action produced with the padded deck.
+  // unseen.length - handSize, contains only cards the particle's assumed hand does
+  // not claim, and carries no padding.
+  // Then assert the chosen action matches the Python action produced from the same pile.
 });
 ```
 
-Do not invent a "construct an exact tie" test; exact leaf-value ties are rare and the test would be flaky. The strict `>` tie-break is one line, and the parity vectors plus the padded-deck vector are the gate.
+Do not invent a "construct an exact tie" test; exact leaf-value ties are rare and the test would be flaky. The strict `>` tie-break is one line, and the parity vectors plus the compact-pile vector are the gate.
 
 `site/tests/golden-search.test.js`: same replay loop.
 
@@ -890,9 +889,9 @@ Port `durak/leaf.py` and `durak/search.py` function for function. Preserve:
 - the strict `>` tie-break;
 - `RESPONSE_CAP=64` raising rather than truncating;
 - the per-particle `hypo_decks`; the search never reads `state.deck` directly except through `deckHypotheses`;
-- depth 2 and weights `(3.0, 2.0, 0.5, 0.3, 1.5)`.
+- depth 2 and weights `(3.0, 2.0, 0.5, 0.3, 0.5)`.
 
-**Critical, and counter-intuitive: the Python deck hypothesis is zero-padded.** `_deck_hypotheses` allocates `(k, n_unseen)` ("n_unseen" = the size of the unseen set before removing the hypothesized hand), writes the non-hand cards at indices `0..n_unseen - hand_size - 1`, and leaves exactly `hand_size` trailing zeros. `_prepare` then sets `deck_len = hypo_deck.shape[0]` and `_refill_one` consumes from the **end**, so the search's refills draw card id `0` (6♠ in a 36-card deck) rather than the hypothesized cards. This is a defect in the Python search, and the published numbers were produced with it. The JS mirror must reproduce it exactly: do not trim the zeros, do not set `deckLen` to `n_unseen - handSize`, and do not reverse the array. Add the padded-deck fixture in Step 1; a clean "fixed" port will fail every search vector. Record the defect in `IMPROVEMENTS.md` at Task 12; do not fix it in this stage, because fixing it changes every published search result and requires a full re-measurement.
+**The Python deck hypothesis is the compact pile.** `_deck_hypotheses` draws one shared shuffle of the unseen set and returns, for each particle, the cards the hypothesized hand does not claim, in that order: width `n_unseen - hand_size`. `_prepare` sets `deck_len` to that width and `_refill_one` consumes from the **end**, so a refill draws the hypothesized next card. An earlier version padded each row back to `n_unseen`; `_prepare` then read the padding as cards and every refill drew card id `0`. That defect is fixed at engine v3, and the fixtures must be regenerated from the corrected engine: do not add padding, do not set the width to `n_unseen`, and do not reverse the array.
 
 In `search.js`, the branch is the only difference between the arms:
 
@@ -1337,7 +1336,7 @@ test("the opponent columns list exactly the six playable models", () => {
 });
 
 test("the copy contains the published headline numbers and no invented rating", () => {
-  // "+6.03", "53,024", "8.5e-44", "Kenney" present.
+  // "+0.0748", "+7.48", "53,024", "1.94e-66", "Kenney" present.
   // "SUITS" is described as "knows the suits only" and "new, not benchmarked".
   // No testimonial from a named person; no price; no model-strength rating.
 });
@@ -1379,14 +1378,14 @@ Expected: FAIL with missing sections/assets.
 
 Follow spec 7.7 exactly. Use the approved identity. Content rules:
 
-- Hero numbers: +6.03 points, 53,024 paired games, p=8.5e-44, with a link to the method.
+- Hero numbers: +0.0748 points (+7.48), 53,024 paired games, p=1.94e-66, with a link to the method.
 - Features: *One search, two beliefs* with `advantage_against_each.png` or `matchup_matrix.png`; *The game is decided after the draw pile empties* with `phase_profile.png`; *Play the policies behind the headline* with the real play screenshot.
-- Quotes: the three study sentences **verbatim**, attributed to "The study", linked to the source. No avatars:
-  - "It pays six times more against an opponent who does not know yours than against a heuristic that knows nothing about you at all."
-  - "A stronger evaluation therefore produced a smaller headline."
-  - "The game is decided once nobody can draw."
-  If the README wording differs, use the README wording exactly and link to that section; do not shorten it into a paraphrase.
-- Opponents: the three-column ladder. Only the measured value-of-information gaps, labelled "Knowing your hand was worth +0.001 against GREEDY" etc. `SEARCH_INFORMED` has no gap; `SUITS` is "new, not benchmarked". In the third column, label `SUITS` explicitly **"knows the suits only"** and `SEARCH_INFORMED` **"knows the whole hand"**, so the column cannot imply that `SUITS` knows ranks. Mark "Start here" on the fair-game column.
+- Quotes: three sentences that appear **verbatim** in the current `README.md`, attributed to "The study", linked to the source:
+  - "The value of information is concentrated in asymmetry, not in the knowledge itself."
+  - "The information margin is not the same thing as the strength margin, and the two are reported separately throughout."
+  - "The opening is nearly irrelevant; the game is decided once nobody can draw."
+  No avatars. "It pays six times more…" and "A stronger evaluation therefore produced a smaller headline" are withdrawn with the v2 results and must not be used.
+- Opponents: the three-column ladder. Only the measured value-of-information gaps, labelled "Knowing your hand was worth +0.0138 against GREEDY", +0.0029 against CONSERVATIVE, +0.0002 against RANDOM, and +0.0748 against SEARCH_UNIFORM. `SEARCH_INFORMED` has no gap; `SUITS` is "new, not benchmarked". In the third column, label `SUITS` explicitly **"knows the suits only"** and `SEARCH_INFORMED` **"knows the whole hand"**, so the column cannot imply that `SUITS` knows ranks. Mark "Start here" on the fair-game column. If the copy says the effect pays against every opponent, it must name the study's six opponents in the gap table (`SEARCH_UNIFORM`, `GREEDY`, `AUTO_DEFEND`, `CONSERVATIVE`, `RANDOM`, `CHEATER_DOC`); `AUTO_DEFEND` and `CHEATER_DOC` are not playable; their gaps are positive (`AUTO_DEFEND` +0.0069, `CHEATER_DOC` +0.0379).
 - FAQ: six questions from spec 7.7.
 - Closing and footer: Play and GitHub actions, licence, Kenney credit, no cookies/analytics.
 - Hero: replace the placeholder with `site/assets/shots/play-hero.png` inside the browser frame. Keep the approved composition.
@@ -1497,10 +1496,7 @@ Update:
 
 - [ ] **Step 3: Record deferred minors**
 
-Append every deferred minor from Tasks 1-11 to `IMPROVEMENTS.md` with a date and a one-line consequence. Do not silently drop any. In particular, record the two Python defects the JS mirror reproduces, because fixing either changes published results and needs its own stage:
-
-- `search_policy._deck_hypotheses` returns zero-padded deck hypotheses; the leaf refills from the trailing zeros. The mirror preserves it; a fix changes every search result.
-- `conservative._estimated_opponent_resources` reads the card-indexed marginal by position (`marginals[i]` for `unseen[i]`). The mirror preserves it; a fix changes CONSERVATIVE results.
+Append every deferred minor from Tasks 1-11 to `IMPROVEMENTS.md` with a date and a one-line consequence. Do not silently drop any. The two earlier Python defects — padded deck hypotheses and slot-indexed marginals — are already fixed at engine v3; do not record them as behaviour the browser must reproduce. The fixtures are generated from the corrected Python, so `build_particle_vectors` and `build_search_vectors` pin the corrected behaviour.
 
 - [ ] **Step 4: Run the full gates**
 
