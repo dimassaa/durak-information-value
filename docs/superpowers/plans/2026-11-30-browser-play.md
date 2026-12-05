@@ -1,5 +1,7 @@
 # Browser Play Against the Models: Implementation Plan
 
+**Status:** Active after the corrected engine (2026-12-05).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Add a static site where a human plays the repository's Durak policies in the browser, plus a new Python `SUITS` policy that knows only the suits of the opponent's hand, with JS/Python parity proven by exported golden games and a rules differential.

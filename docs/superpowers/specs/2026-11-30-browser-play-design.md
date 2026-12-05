@@ -1,7 +1,7 @@
 # Browser Play Against the Models: Design
 
 **Date:** 2026-11-30
-**Status:** Draft for owner review
+**Status:** Approved; active after the model-defect correction (2026-12-05)
 **Supersedes:** The "out of scope" ruling on web application / human play in
 `docs/superpowers/specs/2026-10-05-durak-information-value-design.md` (Section 2.2).
 Everything else in that document remains in force.
