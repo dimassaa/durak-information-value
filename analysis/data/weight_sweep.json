@@ -1,0 +1,567 @@
+{
+  "by_panel_strength": [
+    {
+      "ci": null,
+      "delta": 0.0742,
+      "intervals": {
+        "AUTO_DEFEND": [
+          0.7585,
+          0.7751
+        ],
+        "CHEATER_DOC": [
+          0.382,
+          0.4011
+        ],
+        "CONSERVATIVE": [
+          0.8925,
+          0.9044
+        ],
+        "GREEDY": [
+          0.5884,
+          0.6076
+        ],
+        "RANDOM": [
+          0.9774,
+          0.9828
+        ]
+      },
+      "label": "cards_3x",
+      "panel_mean": 0.7271,
+      "weights": "3.0,2.0,0.5,0.3,1.5",
+      "win_rates": {
+        "AUTO_DEFEND": 0.7669,
+        "CHEATER_DOC": 0.3915,
+        "CONSERVATIVE": 0.8986,
+        "GREEDY": 0.598,
+        "RANDOM": 0.9803
+      }
+    },
+    {
+      "ci": null,
+      "delta": 0.0792,
+      "intervals": {
+        "AUTO_DEFEND": [
+          0.7263,
+          0.7436
+        ],
+        "CHEATER_DOC": [
+          0.3645,
+          0.3834
+        ],
+        "CONSERVATIVE": [
+          0.9053,
+          0.9164
+        ],
+        "GREEDY": [
+          0.5588,
+          0.5782
+        ],
+        "RANDOM": [
+          0.9711,
+          0.9773
+        ]
+      },
+      "label": "cards_up_trumps_down",
+      "panel_mean": 0.7126,
+      "weights": "3.0,1.0,0.5,0.3,1.5",
+      "win_rates": {
+        "AUTO_DEFEND": 0.735,
+        "CHEATER_DOC": 0.3739,
+        "CONSERVATIVE": 0.911,
+        "GREEDY": 0.5685,
+        "RANDOM": 0.9744
+      }
+    },
+    {
+      "ci": null,
+      "delta": 0.0722,
+      "intervals": {
+        "AUTO_DEFEND": [
+          0.6922,
+          0.7101
+        ],
+        "CHEATER_DOC": [
+          0.3748,
+          0.3939
+        ],
+        "CONSERVATIVE": [
+          0.8781,
+          0.8906
+        ],
+        "GREEDY": [
+          0.5291,
+          0.5487
+        ],
+        "RANDOM": [
+          0.9617,
+          0.9689
+        ]
+      },
+      "label": "cards_5x",
+      "panel_mean": 0.6949,
+      "weights": "5.0,2.0,0.5,0.3,1.5",
+      "win_rates": {
+        "AUTO_DEFEND": 0.7012,
+        "CHEATER_DOC": 0.3843,
+        "CONSERVATIVE": 0.8845,
+        "GREEDY": 0.5389,
+        "RANDOM": 0.9655
+      }
+    },
+    {
+      "ci": null,
+      "delta": 0.069,
+      "intervals": {
+        "AUTO_DEFEND": [
+          0.3236,
+          0.3421
+        ],
+        "CHEATER_DOC": [
+          0.1982,
+          0.214
+        ],
+        "CONSERVATIVE": [
+          0.7374,
+          0.7544
+        ],
+        "GREEDY": [
+          0.2367,
+          0.2535
+        ],
+        "RANDOM": [
+          0.8618,
+          0.8751
+        ]
+      },
+      "label": "cards_only",
+      "panel_mean": 0.4797,
+      "weights": "1.0,0.0,0.0,0.0,0.0",
+      "win_rates": {
+        "AUTO_DEFEND": 0.3328,
+        "CHEATER_DOC": 0.206,
+        "CONSERVATIVE": 0.746,
+        "GREEDY": 0.245,
+        "RANDOM": 0.8686
+      }
+    },
+    {
+      "ci": null,
+      "delta": 0.0212,
+      "intervals": {
+        "AUTO_DEFEND": [
+          0.242,
+          0.259
+        ],
+        "CHEATER_DOC": [
+          0.0055,
+          0.0087
+        ],
+        "CONSERVATIVE": [
+          0.3641,
+          0.383
+        ],
+        "GREEDY": [
+          0.0029,
+          0.0053
+        ],
+        "RANDOM": [
+          0.3105,
+          0.3288
+        ]
+      },
+      "label": "trumps_half",
+      "panel_mean": 0.1909,
+      "weights": "1.0,1.0,0.5,0.3,1.5",
+      "win_rates": {
+        "AUTO_DEFEND": 0.2504,
+        "CHEATER_DOC": 0.0069,
+        "CONSERVATIVE": 0.3735,
+        "GREEDY": 0.0039,
+        "RANDOM": 0.3196
+      }
+    },
+    {
+      "ci": null,
+      "delta": -0.0433,
+      "intervals": {
+        "AUTO_DEFEND": [
+          0.2303,
+          0.2471
+        ],
+        "CHEATER_DOC": [
+          0.0011,
+          0.0027
+        ],
+        "CONSERVATIVE": [
+          0.4126,
+          0.4319
+        ],
+        "GREEDY": [
+          0.0006,
+          0.002
+        ],
+        "RANDOM": [
+          0.1837,
+          0.1991
+        ]
+      },
+      "label": "high_4x",
+      "panel_mean": 0.171,
+      "weights": "1.0,2.0,2.0,0.3,1.5",
+      "win_rates": {
+        "AUTO_DEFEND": 0.2386,
+        "CHEATER_DOC": 0.0017,
+        "CONSERVATIVE": 0.4222,
+        "GREEDY": 0.0011,
+        "RANDOM": 0.1913
+      }
+    },
+    {
+      "ci": null,
+      "delta": 0.0525,
+      "intervals": {
+        "AUTO_DEFEND": [
+          0.1234,
+          0.1365
+        ],
+        "CHEATER_DOC": [
+          0.0039,
+          0.0067
+        ],
+        "CONSERVATIVE": [
+          0.3731,
+          0.3922
+        ],
+        "GREEDY": [
+          0.0008,
+          0.0023
+        ],
+        "RANDOM": [
+          0.2228,
+          0.2394
+        ]
+      },
+      "label": "trumps_off",
+      "panel_mean": 0.15,
+      "weights": "1.0,0.0,0.5,0.3,1.5",
+      "win_rates": {
+        "AUTO_DEFEND": 0.1298,
+        "CHEATER_DOC": 0.0051,
+        "CONSERVATIVE": 0.3826,
+        "GREEDY": 0.0014,
+        "RANDOM": 0.231
+      }
+    },
+    {
+      "ci": null,
+      "delta": -0.0333,
+      "intervals": {
+        "AUTO_DEFEND": [
+          0.1343,
+          0.148
+        ],
+        "CHEATER_DOC": [
+          0.0039,
+          0.0067
+        ],
+        "CONSERVATIVE": [
+          0.2803,
+          0.2981
+        ],
+        "GREEDY": [
+          0.0012,
+          0.003
+        ],
+        "RANDOM": [
+          0.2502,
+          0.2674
+        ]
+      },
+      "label": "incumbent",
+      "panel_mean": 0.1392,
+      "weights": "1.0,2.0,0.5,0.3,1.5",
+      "win_rates": {
+        "AUTO_DEFEND": 0.141,
+        "CHEATER_DOC": 0.0051,
+        "CONSERVATIVE": 0.2891,
+        "GREEDY": 0.0019,
+        "RANDOM": 0.2587
+      }
+    },
+    {
+      "ci": null,
+      "delta": -0.0142,
+      "intervals": {
+        "AUTO_DEFEND": [
+          0.1201,
+          0.1332
+        ],
+        "CHEATER_DOC": [
+          0.0021,
+          0.0043
+        ],
+        "CONSERVATIVE": [
+          0.2748,
+          0.2925
+        ],
+        "GREEDY": [
+          0.0005,
+          0.0018
+        ],
+        "RANDOM": [
+          0.2403,
+          0.2573
+        ]
+      },
+      "label": "deck_3x",
+      "panel_mean": 0.1326,
+      "weights": "1.0,2.0,0.5,0.3,4.5",
+      "win_rates": {
+        "AUTO_DEFEND": 0.1265,
+        "CHEATER_DOC": 0.003,
+        "CONSERVATIVE": 0.2836,
+        "GREEDY": 0.001,
+        "RANDOM": 0.2487
+      }
+    },
+    {
+      "ci": null,
+      "delta": -0.0152,
+      "intervals": {
+        "AUTO_DEFEND": [
+          0.1006,
+          0.1127
+        ],
+        "CHEATER_DOC": [
+          0.003,
+          0.0056
+        ],
+        "CONSERVATIVE": [
+          0.3258,
+          0.3443
+        ],
+        "GREEDY": [
+          0.001,
+          0.0026
+        ],
+        "RANDOM": [
+          0.1732,
+          0.1883
+        ]
+      },
+      "label": "role_off",
+      "panel_mean": 0.1256,
+      "weights": "1.0,2.0,0.5,0.0,1.5",
+      "win_rates": {
+        "AUTO_DEFEND": 0.1065,
+        "CHEATER_DOC": 0.0041,
+        "CONSERVATIVE": 0.335,
+        "GREEDY": 0.0016,
+        "RANDOM": 0.1806
+      }
+    },
+    {
+      "ci": null,
+      "delta": -0.0182,
+      "intervals": {
+        "AUTO_DEFEND": [
+          0.0215,
+          0.0275
+        ],
+        "CHEATER_DOC": [
+          0.0016,
+          0.0036
+        ],
+        "CONSERVATIVE": [
+          0.2908,
+          0.3088
+        ],
+        "GREEDY": [
+          0.0008,
+          0.0023
+        ],
+        "RANDOM": [
+          0.1111,
+          0.1238
+        ]
+      },
+      "label": "cards_down_trumps_up",
+      "panel_mean": 0.089,
+      "weights": "1.0,4.0,0.5,0.3,1.5",
+      "win_rates": {
+        "AUTO_DEFEND": 0.0243,
+        "CHEATER_DOC": 0.0024,
+        "CONSERVATIVE": 0.2997,
+        "GREEDY": 0.0014,
+        "RANDOM": 0.1173
+      }
+    },
+    {
+      "ci": null,
+      "delta": -0.0007,
+      "intervals": {
+        "AUTO_DEFEND": [
+          0.0061,
+          0.0095
+        ],
+        "CHEATER_DOC": [
+          0.0016,
+          0.0036
+        ],
+        "CONSERVATIVE": [
+          0.2974,
+          0.3155
+        ],
+        "GREEDY": [
+          0.0002,
+          0.0012
+        ],
+        "RANDOM": [
+          0.0818,
+          0.0929
+        ]
+      },
+      "label": "trumps_3x",
+      "panel_mean": 0.0808,
+      "weights": "1.0,6.0,0.5,0.3,1.5",
+      "win_rates": {
+        "AUTO_DEFEND": 0.0076,
+        "CHEATER_DOC": 0.0024,
+        "CONSERVATIVE": 0.3064,
+        "GREEDY": 0.0005,
+        "RANDOM": 0.0872
+      }
+    }
+  ],
+  "engine_version": 3,
+  "metric": "weight_sweep",
+  "note": "selection is on panel strength; the delta at every vector is recorded and published across all of them",
+  "selected": "cards_3x",
+  "selected_weights": "3.0,2.0,0.5,0.3,1.5",
+  "selection": {
+    "candidate": {
+      "delta": 0.0752,
+      "intervals": {
+        "AUTO_DEFEND": [
+          0.7706,
+          0.7868
+        ],
+        "CHEATER_DOC": [
+          0.4108,
+          0.4301
+        ],
+        "CONSERVATIVE": [
+          0.8989,
+          0.9104
+        ],
+        "GREEDY": [
+          0.5948,
+          0.6139
+        ],
+        "RANDOM": [
+          0.9725,
+          0.9785
+        ]
+      },
+      "label": "grid_deck_0.5",
+      "panel_mean": 0.7368,
+      "weights": [
+        3.0,
+        2.0,
+        0.5,
+        0.3,
+        0.5
+      ]
+    },
+    "decision": "adopt_candidate",
+    "delta_games": 4000,
+    "disjoint_opponents": [
+      "CHEATER_DOC"
+    ],
+    "engine_version": 3,
+    "frozen_weights": [
+      3.0,
+      2.0,
+      0.5,
+      0.3,
+      0.5
+    ],
+    "games_per_opponent": 10000,
+    "overlaps": {
+      "AUTO_DEFEND": true,
+      "CHEATER_DOC": false,
+      "CONSERVATIVE": true,
+      "GREEDY": true,
+      "RANDOM": true
+    },
+    "panel": [
+      "RANDOM",
+      "GREEDY",
+      "AUTO_DEFEND",
+      "CONSERVATIVE",
+      "CHEATER_DOC"
+    ],
+    "previous_frozen": {
+      "delta": 0.0742,
+      "intervals": {
+        "AUTO_DEFEND": [
+          0.7585,
+          0.7751
+        ],
+        "CHEATER_DOC": [
+          0.382,
+          0.4011
+        ],
+        "CONSERVATIVE": [
+          0.8925,
+          0.9044
+        ],
+        "GREEDY": [
+          0.5884,
+          0.6076
+        ],
+        "RANDOM": [
+          0.9774,
+          0.9828
+        ]
+      },
+      "label": "cards_3x",
+      "panel_mean": 0.7271,
+      "weights": [
+        3.0,
+        2.0,
+        0.5,
+        0.3,
+        1.5
+      ]
+    },
+    "raw_top": {
+      "label": "grid_deck_0.5",
+      "panel_mean": 0.7368,
+      "weights": [
+        3.0,
+        2.0,
+        0.5,
+        0.3,
+        0.5
+      ]
+    },
+    "rule": "keep the frozen vector only if the candidate's and the frozen vector's 95% Wilson intervals overlap on all five panel opponents; otherwise adopt the candidate. The delta is recorded and never the criterion.",
+    "search_depth": 2,
+    "second": {
+      "context_only": true,
+      "label": "ray_cards_3.5",
+      "panel_mean": 0.7301,
+      "weights": [
+        3.5,
+        2.0,
+        0.5,
+        0.3,
+        1.5
+      ]
+    },
+    "selection_criterion": "absolute strength against the fixed panel, never the delta"
+  },
+  "selection_criterion": "absolute strength against a fixed panel, never the delta",
+  "variants_measured": 12
+}
