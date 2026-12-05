@@ -195,10 +195,10 @@ def build_report_one(aggregate_dir, out_path, deck52_dir=None) -> Path:
         "This number is a measurement, not a property of information",
         "It is the delta at one search depth, one evaluation-weight vector, and one distribution of "
         "dealt trumps. The project's own depth curve moves it by more than the width of this interval: "
-        "+0.1026 at depth 1 against +0.0730 at depth 4. Treat it as one cell of a range. Earlier "
-        "All v2 search and CONSERVATIVE results are withdrawn and replaced by engine v3. The v2 tree is "
-        "reproducible from the pre-fix commit, but it was measured AFTER the draw pile was hidden and "
-        "BEFORE the compact-deck-hypothesis fix, so it is not a live dataset and must not be pooled.",
+        "+0.1026 at depth 1 against +0.0730 at depth 4. Treat it as one cell of a range. All v2 search "
+        "and CONSERVATIVE results are withdrawn and replaced by engine v3; the v2 tree is reproducible "
+        "from the pre-fix commit but is not a live dataset. It was measured AFTER the draw pile was "
+        "hidden and BEFORE the compact-deck-hypothesis fix, so it must not be pooled with v3.",
     )
 
     doc.table(

@@ -1,9 +1,8 @@
 # Model Defect Correction and Full Re-measurement: Design
 
 **Date:** 2026-11-30
-**Status:** Draft for owner review
-**Blocks:** `docs/superpowers/plans/2026-11-30-browser-play.md` until the corrected
-aggregates exist.
+**Status:** Approved; executed (2026-12-05); the ledger is authoritative.
+**Unblocks:** `docs/superpowers/plans/2026-11-30-browser-play.md` (the corrected aggregates exist and the browser play plan is active).
 **Supersedes:** The "no published number changes" constraint in the browser-play spec, for
 the duration of this correction. After this stage, the browser spec is updated with the
 corrected numbers.
