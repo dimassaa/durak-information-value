@@ -1,0 +1,70 @@
+"""Fixture-export tests for the browser parity contract.
+
+The exporter is the only place a Python result becomes a JavaScript input, so the
+two properties that matter are checked here: the file is reproducible from the
+engine, and it covers the coordinate space the later parity suites assume.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from tools.export_web_fixtures import build_core  # noqa: E402
+from durak.strategies import registered_ids  # noqa: E402
+
+FIXTURE = ROOT / "site" / "tests" / "fixtures" / "core.json"
+
+
+def _serialised(payload: dict) -> str:
+    return json.dumps(payload, indent=2, sort_keys=True) + "\n"
+
+
+def test_core_fixture_is_reproducible():
+    first = build_core()
+    second = build_core()
+    assert _serialised(first) == _serialised(second), (
+        "build_core() is not deterministic; a fixture regenerated twice would differ"
+    )
+
+    committed = json.loads(FIXTURE.read_text(encoding="utf-8"))
+    assert json.loads(_serialised(first)) == committed, (
+        "site/tests/fixtures/core.json is stale; rerun tools/export_web_fixtures.py"
+    )
+
+
+def test_core_fixture_covers_both_decks_and_every_registered_mode():
+    core = build_core()
+
+    deck_sizes = {vector["deckSize"] for vector in core["dealVectors"]}
+    assert deck_sizes == {36, 52}
+
+    modes = core["strategyModes"]
+    assert set(modes) == {str(strategy_id) for strategy_id in registered_ids()}
+
+    # The experimental mapping the browser must not guess: CONSERVATIVE is NONE,
+    # and the search arms are particles / truth / suits respectively.
+    assert modes["4"] == 0
+    assert modes["5"] == 1
+    assert modes["6"] == 2
+    assert modes["10"] == 3
+
+
+def test_rng_vectors_cover_the_deal_bounds_and_rejection():
+    core = build_core()
+    vectors = core["rngVectors"]["nextBelow"]
+
+    assert len(vectors) >= 20
+    bounds = {int(vector["bound"]) for vector in vectors}
+    assert {1, 2, 36, 52, 100} <= bounds
+    assert any(vector.get("rejected") is True for vector in vectors), (
+        "no vector exercises next_below's rejection branch"
+    )
+
+    assert core["rngVectors"]["mixSeed3"]
+    assert core["rngVectors"]["gameStreams"]
