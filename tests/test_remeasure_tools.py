@@ -154,6 +154,22 @@ def test_decide_takes_the_candidate_when_one_interval_is_disjoint(tmp_path):
     assert result["decision"] == "adopt_candidate"
 
 
+def test_decide_refuses_to_compare_the_default_frozen_vector_with_itself(tmp_path):
+    """The built-in default is now the adopted vector, so a bare `decide` is not a comparison.
+
+    Reproducing the correction's decision requires the PRE-correction vector. Silent self-comparison
+    would report ``keep_frozen`` with every interval overlapping -- a true statement about nothing.
+    """
+    frozen = select.SELECTED_WEIGHTS
+    _write(tmp_path / "results" / "headtohead" / "grid_deck_0.5.txt",
+           _transcript("grid_deck_0.5", frozen, 0.7368, 0.0752, _rates(0.70)))
+    _write(tmp_path / "results" / "headtohead" / "copy.txt",
+           _transcript("copy", frozen, 0.7300, 0.0700, _rates(0.70)))
+
+    with pytest.raises(select.SelectionError, match="--frozen"):
+        select.decide(tmp_path / "results")
+
+
 def test_decide_refuses_to_guess_when_a_finalist_lacks_a_panel_interval(tmp_path):
     """A missing interval is not 'overlap': it is an unreadable transcript, and must fail loudly."""
     text = _transcript("candidate", CANDIDATE, 0.7002, 0.0460, _rates(0.60))

@@ -354,21 +354,45 @@ def rules_and_dealing(dataset_dir) -> dict:
 
 
 def data_quality(dataset_dir) -> dict:
-    """The audit. A report may only be built from a dataset this says is clean."""
+    """The audit. A report may only be built from a dataset this says is clean.
+
+    `anomalies` is a union over every failure the engine can record, not just an undecided outcome and
+    a redeal overflow. The per-flag counts are returned beside it so a failed gate says WHICH invariant
+    broke, and `winner < 0` is folded in as well because the fixtures express a deliberate bad game
+    that way. Counting only undecided + redeals let an illegal move or a conservation violation pass a
+    gate whose entire purpose is to stop the report.
+    """
     con = _connect(dataset_dir)
-    total = int(con.execute("SELECT COUNT(*) FROM games").fetchone()[0])
-    undecided = int(con.execute("SELECT COUNT(*) FROM games WHERE winner < 0").fetchone()[0])
-    redeals = int(con.execute(
-        "SELECT COUNT(*) FROM games WHERE flag_redeals_exceeded").fetchone()[0])
+    row = con.execute("""
+        SELECT COUNT(*) AS games,
+               COUNT(*) FILTER (WHERE winner < 0) AS undecided,
+               COUNT(*) FILTER (WHERE flag_redeals_exceeded) AS redeals,
+               COUNT(*) FILTER (WHERE flag_round_cap_hit) AS round_cap,
+               COUNT(*) FILTER (WHERE flag_illegal_move) AS illegal,
+               COUNT(*) FILTER (WHERE flag_card_conservation_violation) AS conservation,
+               COUNT(*) FILTER (WHERE flag_both_players_empty) AS both_empty,
+               COUNT(*) FILTER (WHERE flag_anomaly_any) AS anomaly_any,
+               COUNT(*) FILTER (
+                   WHERE winner < 0 OR flag_redeals_exceeded OR flag_round_cap_hit
+                      OR flag_illegal_move OR flag_card_conservation_violation
+                      OR flag_both_players_empty OR flag_anomaly_any
+               ) AS anomalies
+        FROM games
+    """).fetchone()
     con.close()
-    anomalies = undecided + redeals
+    total, undecided, redeals, round_cap, illegal, conservation, both_empty, anomaly_any, anomalies = row
     return {
         "metric": "data_quality",
-        "games": total,
-        "anomalies": anomalies,
-        "undecided_games": undecided,
-        "flag_redeals_exceeded": redeals,
-        "clean": anomalies == 0,
+        "games": int(total),
+        "anomalies": int(anomalies),
+        "undecided_games": int(undecided),
+        "flag_redeals_exceeded": int(redeals),
+        "flag_round_cap_hit": int(round_cap),
+        "flag_illegal_move": int(illegal),
+        "flag_card_conservation_violation": int(conservation),
+        "flag_both_players_empty": int(both_empty),
+        "flag_anomaly_any": int(anomaly_any),
+        "clean": int(anomalies) == 0,
     }
 
 
@@ -417,16 +441,17 @@ def pairwise_matchups(dataset_dir) -> dict:
         GROUP BY 1, 2 ORDER BY 1, 2
     """).fetchall()
 
+    # Self-play is a SEAT-SYMMETRY CHECK, so it must be measured on games where both seats held the
+    # same strategy -- not on every game that strategy ever played. The earlier query selected such
+    # strategies and then unpivoted BOTH seats of ALL their games, which reported RANDOM's marginal
+    # rate (0.1662) as its self-play rate. A mixed field makes that obvious: RANDOM's non-self games
+    # are most of its schedule.
     baselines = con.execute("""
-        SELECT strategy_id, COUNT(*) AS games, COUNT(*) FILTER (WHERE won) AS wins
-        FROM (
-            SELECT strategy_p0 AS strategy_id, winner = 0 AS won FROM games WHERE winner >= 0
-            UNION ALL
-            SELECT strategy_p1, winner = 1 FROM games WHERE winner >= 0
-        )
-        WHERE strategy_id IN (
-            SELECT strategy_p0 FROM games WHERE winner >= 0 AND strategy_p0 = strategy_p1
-        )
+        SELECT strategy_p0 AS strategy_id,
+               COUNT(*) AS games,
+               COUNT(*) FILTER (WHERE winner = 0) AS wins
+        FROM games
+        WHERE winner >= 0 AND strategy_p0 = strategy_p1
         GROUP BY 1 ORDER BY 1
     """).fetchall()
     con.close()
@@ -457,6 +482,7 @@ def pairwise_matchups(dataset_dir) -> dict:
         "self_play": [{
             "strategy_id": int(sid),
             "games": int(n),
+            "wins": int(w),
             "win_rate": int(w) / int(n) if n else None,
             "ci": list(wilson_interval(int(w), int(n))) if n else None,
         } for sid, n, w in baselines],

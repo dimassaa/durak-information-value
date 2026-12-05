@@ -448,6 +448,13 @@
   "selected_weights": "3.0,2.0,0.5,0.3,0.5",
   "selection": {
     "candidate": {
+      "decided": {
+        "AUTO_DEFEND": 10000,
+        "CHEATER_DOC": 10000,
+        "CONSERVATIVE": 10000,
+        "GREEDY": 10000,
+        "RANDOM": 10000
+      },
       "delta": 0.0752,
       "intervals": {
         "AUTO_DEFEND": [
@@ -479,7 +486,21 @@
         0.5,
         0.3,
         0.5
-      ]
+      ],
+      "win_rates": {
+        "AUTO_DEFEND": 0.7788,
+        "CHEATER_DOC": 0.4204,
+        "CONSERVATIVE": 0.9048,
+        "GREEDY": 0.6044,
+        "RANDOM": 0.9757
+      },
+      "wins": {
+        "AUTO_DEFEND": 7788,
+        "CHEATER_DOC": 4204,
+        "CONSERVATIVE": 9048,
+        "GREEDY": 6044,
+        "RANDOM": 9757
+      }
     },
     "decision": "adopt_candidate",
     "delta_games": 4000,
@@ -510,6 +531,13 @@
       "CHEATER_DOC"
     ],
     "previous_frozen": {
+      "decided": {
+        "AUTO_DEFEND": 10000,
+        "CHEATER_DOC": 10000,
+        "CONSERVATIVE": 10000,
+        "GREEDY": 10000,
+        "RANDOM": 10000
+      },
       "delta": 0.0742,
       "intervals": {
         "AUTO_DEFEND": [
@@ -541,7 +569,21 @@
         0.5,
         0.3,
         1.5
-      ]
+      ],
+      "win_rates": {
+        "AUTO_DEFEND": 0.7669,
+        "CHEATER_DOC": 0.3915,
+        "CONSERVATIVE": 0.8986,
+        "GREEDY": 0.598,
+        "RANDOM": 0.9803
+      },
+      "wins": {
+        "AUTO_DEFEND": 7669,
+        "CHEATER_DOC": 3915,
+        "CONSERVATIVE": 8986,
+        "GREEDY": 5980,
+        "RANDOM": 9803
+      }
     },
     "raw_top": {
       "label": "grid_deck_0.5",
@@ -558,6 +600,13 @@
     "search_depth": 2,
     "second": {
       "context_only": true,
+      "decided": {
+        "AUTO_DEFEND": 10000,
+        "CHEATER_DOC": 10000,
+        "CONSERVATIVE": 10000,
+        "GREEDY": 10000,
+        "RANDOM": 10000
+      },
       "label": "ray_cards_3.5",
       "panel_mean": 0.7301,
       "weights": [
@@ -566,7 +615,21 @@
         0.5,
         0.3,
         1.5
-      ]
+      ],
+      "win_rates": {
+        "AUTO_DEFEND": 0.7747,
+        "CHEATER_DOC": 0.4002,
+        "CONSERVATIVE": 0.9079,
+        "GREEDY": 0.5906,
+        "RANDOM": 0.9771
+      },
+      "wins": {
+        "AUTO_DEFEND": 7747,
+        "CHEATER_DOC": 4002,
+        "CONSERVATIVE": 9079,
+        "GREEDY": 5906,
+        "RANDOM": 9771
+      }
     },
     "selection_criterion": "absolute strength against the fixed panel, never the delta"
   },

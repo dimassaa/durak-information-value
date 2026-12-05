@@ -217,6 +217,12 @@ def decide(root, frozen_weights=None) -> dict:
         raise SelectionError(
             f"no finalist transcript measures the frozen vector {_csv(frozen_weights)} ({seen})"
         )
+    if _same_weights(ranked[0].weights, frozen.weights):
+        raise SelectionError(
+            "candidate and frozen vector are the same; the default frozen vector is now the ADOPTED "
+            "one, so a bare `decide` compares it with itself. Pass `--frozen 3.0,2.0,0.5,0.3,1.5` to "
+            "reproduce the correction's decision against the pre-correction vector."
+        )
 
     candidate = ranked[0]
     second = next((v for v in ranked if v is not candidate), None)
@@ -314,8 +320,11 @@ def main(argv=None) -> int:
     for name in ("screen", "decide"):
         command = sub.add_parser(name)
         command.add_argument("--root", type=Path, default=Path("results"))
-        command.add_argument("--frozen", type=_frozen_arg, default=None,
-                             help="override the frozen vector (comma-separated)")
+        command.add_argument(
+            "--frozen", type=_frozen_arg, default=None,
+            help="override the frozen vector (comma-separated). For `decide`, pass the PRE-correction "
+                 "vector `3.0,2.0,0.5,0.3,1.5`: the built-in default is now the adopted vector, and a "
+                 "bare `decide` would compare that vector with itself.")
     args = parser.parse_args(argv)
 
     try:

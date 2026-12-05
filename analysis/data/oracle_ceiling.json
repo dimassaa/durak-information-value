@@ -1,7 +1,7 @@
 {
   "engine_version": 3,
   "metric": "oracle_ceiling",
-  "note": "a ceiling is only a ceiling if both arms sit at the depth being bounded and share the weight vector; otherwise it confounds 'does knowledge pay' with 'does depth pay', and in this engine those point in opposite directions.",
+  "note": "a ceiling is only a ceiling if both arms sit at the depth being bounded and share the weight vector; otherwise it confounds 'does knowledge pay' with 'does depth pay'. On this engine the arms get stronger with depth while the measured information effect falls from depth 1 to 2 and then flattens, so the two are not interchangeable.",
   "readings": [
     {
       "ceiling_ci": [
@@ -14,7 +14,16 @@
       "depth_reached": true,
       "games_differ": true,
       "oracle_vs_greedy": 0.6248,
+      "oracle_vs_informed_ci": [
+        0.4964,
+        0.5062
+      ],
       "oracle_vs_informed_delta": 0.0026,
+      "oracle_vs_informed_delta_ci": [
+        -0.007199999999999984,
+        0.012399999999999967
+      ],
+      "oracle_vs_informed_win_rate": 0.5013,
       "status": "OK"
     },
     {
@@ -28,7 +37,16 @@
       "depth_reached": true,
       "games_differ": true,
       "oracle_vs_greedy": 0.6668,
+      "oracle_vs_informed_ci": [
+        0.5062,
+        0.5159
+      ],
       "oracle_vs_informed_delta": 0.0221,
+      "oracle_vs_informed_delta_ci": [
+        0.012399999999999967,
+        0.03180000000000005
+      ],
+      "oracle_vs_informed_win_rate": 0.5111,
       "status": "OK"
     }
   ]

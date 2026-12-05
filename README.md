@@ -4,7 +4,7 @@
 > full round-robin tournaments, and measures one question with statistical rigour: **how much is perfect
 > knowledge of the opponent's hand worth?**
 
-[![tests](https://img.shields.io/badge/tests-525%20passing-0f7b47)](tests/)
+[![tests](https://img.shields.io/badge/tests-530%20passing-0f7b47)](tests/)
 [![engine](https://img.shields.io/badge/engine-v3-2563eb)](durak/versions.py)
 [![schema](https://img.shields.io/badge/schema-v4-2563eb)](durak/versions.py)
 [![python](https://img.shields.io/badge/python-3.14-5b6472)](pyproject.toml)
@@ -93,13 +93,13 @@ information is concentrated in asymmetry, not in the knowledge itself.
 | analysis | DuckDB | the aggregates are SQL over the Parquet, so every published number is re-derivable |
 | statistics | paired bootstrap, McNemar exact, Wilson | intervals on rates, a test on the paired discordance |
 | reports | Matplotlib PNG + zero-dependency HTML | no CDN, no web fonts, no external runtime |
-| tests | pytest | 527 collected; the default run selects 526 and passes 525 |
+| tests | pytest | 532 collected; the default run selects 531 and passes 530 |
 
 ## Quick Start
 
 ```bash
 python -m venv .venv && .venv/bin/pip install -e .
-.venv/bin/python -m pytest                    # selects 526: 525 passed, 1 skipped
+.venv/bin/python -m pytest                    # selects 531: 530 passed, 1 skipped
 ```
 
 Reproduce the published aggregates and every figure:
@@ -190,15 +190,17 @@ An oracle arm reads the opponent's hand exactly, and its uninformed mirror draws
 sit at the depth being bounded, so the gap between them is the most perfect knowledge of the hand could
 possibly be worth.
 
-| depth | measured | ceiling | oracle beats informed |
+| depth | measured | ceiling | oracle − informed [95% CI] |
 |---|---|---|---|
-| 2 | +0.0780 | +0.0669 | +0.0026 |
-| 4 | +0.0730 | +0.0691 | +0.0221 |
+| 2 | +0.0780 | +0.0669 | +0.0026 [-0.0072, +0.0124] |
+| 4 | +0.0730 | +0.0691 | +0.0221 [+0.0124, +0.0318] |
 
-At both depths the oracle's own delta is statistically indistinguishable from the measured delta. The
-oracle is nevertheless **stronger than the informed arm** at the same depth — by +0.0026 at depth 2 and by
-+0.0221 at depth 4 — so the informed arm is close to the ceiling but not on it, and the gap widens with
-depth. That residual is the remaining headroom for a better policy holding the same information.
+At both depths the oracle's own delta is statistically indistinguishable from the measured delta, and the
+measured delta is not a lower bound: it sits at or above the oracle's own +0.0669 / +0.0691. The oracle's
+gap over the informed arm is a **tie within noise at depth 2** (+0.0026, interval includes zero) and a
+**real advantage at depth 4** (+0.0221, interval excludes zero). So the informed arm is at the ceiling at
+depth 2 and about two points beneath the oracle at depth 4; that depth-4 residual is the remaining
+headroom for a better policy holding the same information.
 
 > [!NOTE]
 > A ceiling is only a ceiling if both arms sit at the depth being bounded. Comparing a depth-4 ceiling
@@ -336,7 +338,11 @@ DATASET_NAME=deck52 DATASET_GAMES_PER_PAIRING=26512 DATASET_DECKS=52 \
 # 3. Rebuild the pages and figures from both aggregate directories
 .venv/bin/python -m reports.build analysis/data reports/out analysis/data_deck52
 
-# 4. Check that every number quoted here is the number in the aggregates
+# 4. Reproduce the selection decision. Pass the PRE-correction vector: the default is now the
+# adopted one, so a bare `decide` would compare the frozen vector with itself.
+.venv/bin/python tools/remeasure/select.py decide --frozen 3.0,2.0,0.5,0.3,1.5
+
+# 5. Check that every number quoted here is the number in the aggregates
 .venv/bin/python reports/verify_readme.py
 ```
 
@@ -346,8 +352,8 @@ number means the code or the dataset changed, and the README must be regenerated
 ## Testing
 
 ```bash
-.venv/bin/python -m pytest          # selects 526: 525 passed, 1 skipped
-.venv/bin/python -m pytest -m ''    # includes the perf test: 526 passed, 1 skipped
+.venv/bin/python -m pytest          # selects 531: 530 passed, 1 skipped
+.venv/bin/python -m pytest -m ''    # includes the perf test: 531 passed, 1 skipped
 ```
 
 The suite is not a formality. It holds the properties that produced confident wrong answers during
@@ -361,8 +367,10 @@ game.
 - **Depth is capped at 4.** Depth 5 would cost about twenty-five times depth 1 and was removed from the
   research entirely rather than deferred.
 - **The 52-card check is measured at depth 2 only.** It tests the deck, not the depth interaction.
-- **The oracle beats the informed arm, increasingly with depth** (+0.0026 at depth 2, +0.0221 at depth 4).
-  The informed arm is a strong lower bound, not the ceiling.
+- **The oracle's advantage over the informed arm depends on depth.** At depth 2 the gap is +0.0026 and
+  its interval includes zero, so the two are tied within noise. At depth 4 the gap is +0.0221
+  [+0.0124, +0.0318] and the oracle is stronger. The informed arm is not a pure lower bound: the measured
+  +0.0780 / +0.0730 sits at the oracle's own ceiling of +0.0669 / +0.0691.
 - **The particle count cannot be varied.** It is a compiled constant, so nothing here supports a claim
   about it in either direction.
 - **Per-phase attribution is inadmissible, not merely unmeasured.** Every phase variable is produced by the
@@ -372,8 +380,10 @@ game.
   through the trump hierarchy is untested. The curve is reported; the cause is not.
 - **One seed per configuration** for the depth curve and the ceilings. Five seeds were run for the headline
   only.
-- **Earlier headlines are withdrawn.** Numbers measured before the draw pile was hidden and the leaf was
-  fixed are not reproducible and must not be cited.
+- **Earlier results are withdrawn.** All v2 search and CONSERVATIVE results are withdrawn and replaced
+  by engine v3. The v2 tree is reproducible from the pre-fix commit, but it was measured **after** the
+  draw pile was hidden and **before** the compact-deck-hypothesis fix; it is not a live dataset and must
+  not be cited or pooled with v3.
 
 ## Recommendations
 
@@ -393,7 +403,7 @@ game.
 durak/            engine, rules, search, telemetry, strategies
 analysis/         DuckDB queries over Parquet; run-transcript aggregation
 reports/          figure rendering and the HTML pages
-tests/            527 collected; default run selects 526
+tests/            532 collected; default run selects 531
 docs/             research plan, hypotheses, run catalogue, experiment log
 assets/figures/   committed PNGs, byte-reproducible across renders
 results/          run transcripts, gitignored

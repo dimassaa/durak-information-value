@@ -331,10 +331,12 @@ def _refill_and_roles(mine, size_p: int, theirs, size_o: int, deck, deck_len: in
     Draw order is the PREVIOUS attacker first -- the round that just ended, not the one starting. "Never
     discard down": a player holding twelve cards draws nothing.
 
-    The roles swap on a *successful defense* only. After a STOP the attacker hands over the lead; after a
-    TAKE the original attacker keeps attacking and the taker skips the round. Flipping unconditionally was
-    the same rules bug as in `rules._do_take`, reproduced in the leaf's role bookkeeping, and it made every
-    post-take leaf score the wrong seat for the role term.
+    Both round endings flip the attacking seat. A STOP sends the table to the discard and the defender
+    becomes the next attacker; a TAKE hands the table to the defender and the taker becomes the next
+    attacker. So in both cases `attacker = 1 - attacker`; what differs is only WHICH hand grew. An
+    earlier docstring here said the original attacker keeps attacking after a TAKE, which conflates the
+    role flip with the take's hand transfer and is the same wrong reading that `rules._do_take`
+    corrected. Flipping unconditionally is right; not flipping after a take is the bug.
     """
     if player_attacks:
         size_p, deck_len = _refill_one(mine, size_p, deck, deck_len)

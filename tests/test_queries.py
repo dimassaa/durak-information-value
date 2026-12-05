@@ -42,7 +42,8 @@ from analysis.queries import (
 )
 
 
-def _synthetic_dataset(tmp_path, wins_p0=60, total=100, flags=0, opponent="RANDOM"):
+def _synthetic_dataset(tmp_path, wins_p0=60, total=100, flags=0, opponent="RANDOM",
+                       anomaly_flags=0):
     """A level-1-only dataset with an exactly known rate, written the way the runner writes it.
 
     Both arms play the SAME `game_index` values, which is what makes the comparison paired: game `i` of
@@ -99,6 +100,10 @@ def _synthetic_dataset(tmp_path, wins_p0=60, total=100, flags=0, opponent="RANDO
             records[row]["winner_rounds_played"] = 30
             if i < flags:
                 records[row]["winner"] = -1          # an undecided game, which the audit must count
+            if i < anomaly_flags:
+                # A decided game with a non-outcome failure: the audit must catch this without any
+                # undecided outcome to lean on.
+                records[row]["flag_illegal_move"] = True
 
     write_parquet(records, tmp_path / "games", level=1)
     from durak.telemetry import write_parquet as wp
@@ -169,6 +174,21 @@ def test_data_quality_counts_a_flagged_game(tmp_path):
     root = _synthetic_dataset(tmp_path, wins_p0=60, total=100, flags=5)
     result = data_quality(root)
     assert result["anomalies"] > 0
+    assert result["clean"] is False
+
+
+def test_data_quality_counts_an_illegal_move_without_an_undecided_outcome(tmp_path):
+    """A decided game with an illegal move or conservation violation is still an anomaly.
+
+    The old gate counted only `winner < 0` and redeals, so a dataset where every game has an outcome
+    but one broke a rule passed as clean. The audit must union the engine's own flags.
+    """
+    root = _synthetic_dataset(tmp_path, wins_p0=60, total=100, anomaly_flags=3)
+    result = data_quality(root)
+
+    assert result["undecided_games"] == 0
+    assert result["flag_illegal_move"] == 6, "three flagged rows in each seat order"
+    assert result["anomalies"] == 6
     assert result["clean"] is False
 
 
@@ -435,6 +455,65 @@ def test_self_play_is_reported_as_a_seat_check_rather_than_a_matchup(tmp_path):
     # The interval must contain 0.5: that containment IS the check, and a point estimate alone
     # would let a biased engine pass.
     assert result["self_play"][0]["ci"][0] < 0.5 < result["self_play"][0]["ci"][1]
+
+
+def _mixed_selfplay_dataset(target):
+    """Ten RANDOM self-play games and ten RANDOM-vs-GREEDY games in one dataset."""
+    import numpy as np
+
+    from durak import engine as engine_module
+    from durak.engine import GAME_DTYPE
+    from durak.strategies import RANDOM
+    from durak.telemetry import write_parquet
+    from durak.versions import ENGINE_VERSION, RULES_VERSION, SCHEMA_VERSION
+
+    opponent = 3  # GREEDY
+    records = np.zeros(20, dtype=np.dtype(GAME_DTYPE.descr + [("first_attacker_regime", "U32")]))
+    for cell, (pair, winner_p0) in enumerate((
+        ((RANDOM, RANDOM), [True] * 4 + [False] * 6),
+        ((RANDOM, opponent), [True] * 10),
+    )):
+        for i in range(10):
+            row = cell * 10 + i
+            records[row]["run_id"] = 0
+            records[row]["game_index"] = i
+            records[row]["pairing_index"] = cell
+            records[row]["deck_size"] = 36
+            records[row]["strategy_p0"], records[row]["strategy_p1"] = pair
+            records[row]["winner"] = 0 if winner_p0[i] else 1
+            records[row]["engine_version"] = ENGINE_VERSION
+            records[row]["rules_version"] = RULES_VERSION
+            records[row]["schema_version"] = SCHEMA_VERSION
+            records[row]["first_attacker_regime"] = "RULE_DERIVED"
+    write_parquet(records, target / "games", level=1)
+    for level, dtype, name in ((2, "ROUND_DTYPE", "rounds"), (3, "MOVE_DTYPE", "moves")):
+        write_parquet(np.zeros(0, dtype=getattr(engine_module, dtype)), target / name,
+                      level=level, run_id=0, ensure_empty=True)
+
+
+def test_self_play_counts_only_self_play_games_in_a_mixed_field(tmp_path):
+    """The seat-check must not absorb the strategy's ordinary games.
+
+    Ten RANDOM self-play games (four seat-0 wins) and ten RANDOM-vs-GREEDY games share a dataset. The
+    old query selected RANDOM because it self-plays, then unpivoted BOTH seats of ALL 20 games and
+    reported RANDOM's blended win rate. The self-play rate is 4/10 = 0.4, and the interval is the one
+    for that denominator.
+    """
+    from durak.strategies import RANDOM
+
+    root = tmp_path / "mixed"
+    _mixed_selfplay_dataset(root)
+
+    result = pairwise_matchups(root)
+
+    assert [(r["strategy_a"], r["strategy_b"]) for r in result["rows"]] == [(2, 3)]
+    assert result["rows"][0]["games"] == 10
+    assert len(result["self_play"]) == 1
+    entry = result["self_play"][0]
+    assert entry["strategy_id"] == RANDOM
+    assert entry["games"] == 10 and entry["wins"] == 4
+    assert entry["win_rate"] == pytest.approx(0.4)
+    assert entry["ci"] == pytest.approx(wilson_interval(4, 10))
 
 
 def test_the_head_to_head_matches_what_the_matchup_matrix_says(tmp_path):

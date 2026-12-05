@@ -92,6 +92,27 @@ def test_strength_lines_are_parsed_into_win_rates_and_intervals(tmp_path):
     assert set(variant["intervals"]) == set(STRENGTHS)
 
 
+def test_oracle_vs_informed_interval_is_parsed_so_a_tie_is_not_called_an_advantage(tmp_path):
+    """Depth 2 is +0.0026 with an interval that contains 0.5; the parser must carry the interval.
+
+    Without it the aggregate stores a point gap that reads as an oracle advantage at both depths. The
+    verifier then has no input with which to distinguish the depth-2 tie from the depth-4 finding.
+    """
+    _write(tmp_path / "results" / "blocks" / "r2_oracle_depth2.txt",
+           "  ORACLE vs SEARCH_INFORMED          0.5013  95% CI [0.4964, 0.5062]  "
+           "DELTA +0.0026  (20052/40000 decided, 0 capped)\n"
+           "RESULT engine=3 depth=2 search_depth=2 oracle_depth=2 games_per_direction=20000\n")
+
+    build_run_aggregates(tmp_path / "results", tmp_path / "out", families=["oracle_ceiling"])
+
+    doc = json.loads((tmp_path / "out" / "oracle_ceiling.json").read_text(encoding="utf-8"))
+    reading = doc["readings"][0]
+    assert reading["oracle_vs_informed_delta"] == pytest.approx(0.0026)
+    assert reading["oracle_vs_informed_win_rate"] == pytest.approx(0.5013)
+    assert reading["oracle_vs_informed_ci"] == pytest.approx([0.4964, 0.5062])
+    assert reading["oracle_vs_informed_delta_ci"] == pytest.approx([-0.0072, 0.0124])
+
+
 def test_every_run_family_carries_the_engine_version(tmp_path):
     _minimal_tree(tmp_path / "results")
 

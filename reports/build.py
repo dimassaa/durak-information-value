@@ -18,14 +18,17 @@ from pathlib import Path
 
 from reports.dashboard import Document
 
-#: Shown next to the headline number. Not a disclaimer for its own sake: the informed search is
-#: depth-limited, so it does not exploit everything it knows. The measured effect is therefore a floor
-#: on the price of perfect knowledge, and a reader who sees "+7.48 points" without that word will quote
-#: it as the price. It belongs on the page, not only in the README.
-LOWER_BOUND_CAVEAT = (
-    "This is a lower bound on the price of perfect knowledge, not an estimate of it. The informed "
-    "search is depth-limited, so it does not exploit everything it learns. A stronger player with the "
-    "same information would convert more of it into wins."
+#: Shown next to the headline number. Not a disclaimer for its own sake: the measured delta is above
+#: the oracle's own delta at both measured depths, so calling it a "lower bound" is wrong. What is
+#: true is that it is depth-matched: the oracle's advantage over the informed arm is a coin flip at
+#: depth 2 and a real +0.0221 at depth 4. The reader needs both facts to avoid quoting the number as
+#: either "the price of perfect knowledge" or "a floor on it".
+DEPTH_MATCHED_CAVEAT = (
+    "This is a depth-matched measurement, not a lower bound on the price of perfect knowledge. At the "
+    "same depth the oracle's own delta is +0.0669 at depth 2 and +0.0691 at depth 4; the measured "
+    "+0.0780 and +0.0730 sit at that ceiling within sampling error. The oracle is not identical to the "
+    "informed arm: it beats it by +0.0026 at depth 2, an interval that includes zero, and by +0.0221 at "
+    "depth 4."
 )
 
 #: Report 2's most important sentence, and the reason it is a constant rather than a computed string.
@@ -166,7 +169,7 @@ def build_report_one(aggregate_dir, out_path, deck52_dir=None) -> Path:
         f"{poi.get('comparison', 'head to head').replace('_', ' ')}",
         {
             "games": meta.get("games"),
-            "build date": meta.get("build_date", "recorded in meta.json"),
+            "build date": meta.get("build_date", "not recorded"),
             "engine/rules/schema": "{}/{}/{}".format(
                 meta.get("engine_version"), meta.get("rules_version"), meta.get("schema_version")),
             "seed": (meta.get("settings") or {}).get("seed"),
@@ -193,8 +196,9 @@ def build_report_one(aggregate_dir, out_path, deck52_dir=None) -> Path:
         "It is the delta at one search depth, one evaluation-weight vector, and one distribution of "
         "dealt trumps. The project's own depth curve moves it by more than the width of this interval: "
         "+0.1026 at depth 1 against +0.0730 at depth 4. Treat it as one cell of a range. Earlier "
-        "headlines measured before the leaf fix and the deck-hiding change were withdrawn: they did not "
-        "reproduce with the code that replaced them.",
+        "All v2 search and CONSERVATIVE results are withdrawn and replaced by engine v3. The v2 tree is "
+        "reproducible from the pre-fix commit, but it was measured AFTER the draw pile was hidden and "
+        "BEFORE the compact-deck-hypothesis fix, so it is not a live dataset and must not be pooled.",
     )
 
     doc.table(
@@ -220,7 +224,7 @@ def build_report_one(aggregate_dir, out_path, deck52_dir=None) -> Path:
         )
 
     # The caveat sits immediately after the number it qualifies, in its own block, not in a footnote.
-    doc.note_block("This is a lower bound", LOWER_BOUND_CAVEAT)
+    doc.note_block("This is a depth-matched measurement", DEPTH_MATCHED_CAVEAT)
 
     if informed.get("win_rate") is not None and uniform.get("win_rate") is not None:
         doc.chart_block(
@@ -297,7 +301,7 @@ def _meta_items(meta: dict, poi: dict = None) -> dict:
     """
     return {
         "games": meta.get("games"),
-        "build date": meta.get("build_date", "recorded in meta.json"),
+        "build date": meta.get("build_date", "not recorded"),
         "engine/rules/schema": "{}/{}/{}".format(
             meta.get("engine_version"), meta.get("rules_version"), meta.get("schema_version")),
         "seed": (meta.get("settings") or {}).get("seed"),

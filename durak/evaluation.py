@@ -62,6 +62,11 @@ HIGH_RANK = 5
 
 #: Order matches the order :func:`evaluate` consumes them:
 #: (card count, trumps, high cards, role, deck exhausted).
+#:
+#: This is the FIXED LEGACY baseline, not the instrument the published search uses. `CHEATER_DOC`
+#: still plays it, and the weight sweep perturbs it as its starting point. The panel-selected,
+#: frozen instrument is `SELECTED_WEIGHTS` below; a policy that must match the published measurement
+#: reads that constant.
 EVAL_WEIGHTS = (1.0, 2.0, 0.5, 0.3, 1.5)
 
 #: The vector this project measures with, re-frozen on the corrected engine by the pre-registered rule.

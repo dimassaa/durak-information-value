@@ -595,6 +595,23 @@ def test_report_two_distinguishes_marginal_rates_from_opponent_independent_ones(
     assert "marginal" in html.lower()
 
 
+def test_report_two_reports_the_self_play_rate_not_a_marginal(tmp_path):
+    """The seat check must be the self-play rate, not the strategy's field-wide rate.
+
+    The fixture's self_play row is 0.5039 over 20,000 self-play games while RANDOM is not in the
+    marginal table at all. A page that substituted a marginal rate would print a different number under
+    the same KPI, which is exactly the defect the query fix removes.
+    """
+    from reports.build import build_report_two
+
+    agg = _fixture_json_reports_2_3(tmp_path)
+    html = build_report_two(agg, tmp_path / "out.html").read_text(encoding="utf-8")
+
+    assert "RANDOM vs RANDOM" in html
+    assert "0.5039" in html, "the self-play KPI must carry the self-play rate"
+    assert "(0.4977, 0.5101)" in html, "and its own interval"
+
+
 def test_report_two_carries_a_data_quality_block(tmp_path):
     from reports.build import build_report_two
 

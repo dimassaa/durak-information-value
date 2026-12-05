@@ -1,43 +1,166 @@
 {
-  "frozen_weights": [3.0, 2.0, 0.5, 0.3, 0.5],
+  "frozen_weights": [
+    3.0,
+    2.0,
+    0.5,
+    0.3,
+    0.5
+  ],
   "raw_top": {
     "label": "grid_deck_0.5",
-    "weights": [3.0, 2.0, 0.5, 0.3, 0.5],
+    "weights": [
+      3.0,
+      2.0,
+      0.5,
+      0.3,
+      0.5
+    ],
     "panel_mean": 0.7368
   },
   "decision": "adopt_candidate",
   "rule": "keep the frozen vector only if the candidate's and the frozen vector's 95% Wilson intervals overlap on all five panel opponents; otherwise adopt the candidate. The delta is recorded and never the criterion.",
   "candidate": {
     "label": "grid_deck_0.5",
-    "weights": [3.0, 2.0, 0.5, 0.3, 0.5],
+    "weights": [
+      3.0,
+      2.0,
+      0.5,
+      0.3,
+      0.5
+    ],
     "panel_mean": 0.7368,
     "delta": 0.0752,
     "intervals": {
-      "RANDOM": [0.9725, 0.9785],
-      "GREEDY": [0.5948, 0.6139],
-      "AUTO_DEFEND": [0.7706, 0.7868],
-      "CONSERVATIVE": [0.8989, 0.9104],
-      "CHEATER_DOC": [0.4108, 0.4301]
+      "RANDOM": [
+        0.9725,
+        0.9785
+      ],
+      "GREEDY": [
+        0.5948,
+        0.6139
+      ],
+      "AUTO_DEFEND": [
+        0.7706,
+        0.7868
+      ],
+      "CONSERVATIVE": [
+        0.8989,
+        0.9104
+      ],
+      "CHEATER_DOC": [
+        0.4108,
+        0.4301
+      ]
+    },
+    "win_rates": {
+      "RANDOM": 0.9757,
+      "GREEDY": 0.6044,
+      "AUTO_DEFEND": 0.7788,
+      "CONSERVATIVE": 0.9048,
+      "CHEATER_DOC": 0.4204
+    },
+    "wins": {
+      "RANDOM": 9757,
+      "GREEDY": 6044,
+      "AUTO_DEFEND": 7788,
+      "CONSERVATIVE": 9048,
+      "CHEATER_DOC": 4204
+    },
+    "decided": {
+      "RANDOM": 10000,
+      "GREEDY": 10000,
+      "AUTO_DEFEND": 10000,
+      "CONSERVATIVE": 10000,
+      "CHEATER_DOC": 10000
     }
   },
   "previous_frozen": {
     "label": "cards_3x",
-    "weights": [3.0, 2.0, 0.5, 0.3, 1.5],
+    "weights": [
+      3.0,
+      2.0,
+      0.5,
+      0.3,
+      1.5
+    ],
     "panel_mean": 0.7271,
     "delta": 0.0742,
     "intervals": {
-      "RANDOM": [0.9774, 0.9828],
-      "GREEDY": [0.5884, 0.6076],
-      "AUTO_DEFEND": [0.7585, 0.7751],
-      "CONSERVATIVE": [0.8925, 0.9044],
-      "CHEATER_DOC": [0.3820, 0.4011]
+      "RANDOM": [
+        0.9774,
+        0.9828
+      ],
+      "GREEDY": [
+        0.5884,
+        0.6076
+      ],
+      "AUTO_DEFEND": [
+        0.7585,
+        0.7751
+      ],
+      "CONSERVATIVE": [
+        0.8925,
+        0.9044
+      ],
+      "CHEATER_DOC": [
+        0.382,
+        0.4011
+      ]
+    },
+    "win_rates": {
+      "RANDOM": 0.9803,
+      "GREEDY": 0.598,
+      "AUTO_DEFEND": 0.7669,
+      "CONSERVATIVE": 0.8986,
+      "CHEATER_DOC": 0.3915
+    },
+    "wins": {
+      "RANDOM": 9803,
+      "GREEDY": 5980,
+      "AUTO_DEFEND": 7669,
+      "CONSERVATIVE": 8986,
+      "CHEATER_DOC": 3915
+    },
+    "decided": {
+      "RANDOM": 10000,
+      "GREEDY": 10000,
+      "AUTO_DEFEND": 10000,
+      "CONSERVATIVE": 10000,
+      "CHEATER_DOC": 10000
     }
   },
   "second": {
     "label": "ray_cards_3.5",
-    "weights": [3.5, 2.0, 0.5, 0.3, 1.5],
+    "weights": [
+      3.5,
+      2.0,
+      0.5,
+      0.3,
+      1.5
+    ],
     "panel_mean": 0.7301,
-    "context_only": true
+    "context_only": true,
+    "win_rates": {
+      "RANDOM": 0.9771,
+      "GREEDY": 0.5906,
+      "AUTO_DEFEND": 0.7747,
+      "CONSERVATIVE": 0.9079,
+      "CHEATER_DOC": 0.4002
+    },
+    "wins": {
+      "RANDOM": 9771,
+      "GREEDY": 5906,
+      "AUTO_DEFEND": 7747,
+      "CONSERVATIVE": 9079,
+      "CHEATER_DOC": 4002
+    },
+    "decided": {
+      "RANDOM": 10000,
+      "GREEDY": 10000,
+      "AUTO_DEFEND": 10000,
+      "CONSERVATIVE": 10000,
+      "CHEATER_DOC": 10000
+    }
   },
   "overlaps": {
     "RANDOM": true,
@@ -46,11 +169,19 @@
     "CONSERVATIVE": true,
     "CHEATER_DOC": false
   },
-  "disjoint_opponents": ["CHEATER_DOC"],
+  "disjoint_opponents": [
+    "CHEATER_DOC"
+  ],
   "selection_criterion": "absolute strength against the fixed panel, never the delta",
   "engine_version": 3,
   "search_depth": 2,
   "games_per_opponent": 10000,
   "delta_games": 4000,
-  "panel": ["RANDOM", "GREEDY", "AUTO_DEFEND", "CONSERVATIVE", "CHEATER_DOC"]
+  "panel": [
+    "RANDOM",
+    "GREEDY",
+    "AUTO_DEFEND",
+    "CONSERVATIVE",
+    "CHEATER_DOC"
+  ]
 }

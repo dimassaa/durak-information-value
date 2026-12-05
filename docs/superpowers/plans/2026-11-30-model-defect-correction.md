@@ -1,10 +1,15 @@
 # Model Defect Correction and Full Re-measurement: Implementation Plan
 
+> **Status (2026-12-05):** **Executed.** The correction is complete on engine v3; the ledger
+> `IMPROVEMENTS.md` is the authoritative record of defects and their corrected values, and the browser
+> plan is **active**. The task checkboxes below are retained as the execution history, not as a live
+> worklist.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Fix the zero-padded deck hypotheses and the wrong CONSERVATIVE marginal indexing, re-select the evaluation weights by absolute strength on the corrected search, and rebuild every published result, figure, report, and README number with engine v3.
 
-**Architecture:** Two surgical Python fixes with regression tests. A pre-registered weight re-selection on the corrected search. A committed `tools/remeasure/` chain that runs the corrected dataset, the depth curve, the oracle, memory, seeds, and self-play, writes the exact paths `analysis/runs.py` consumes, then rebuilds aggregates, figures, reports, and the README. The browser stage stays paused until the corrected aggregates exist.
+**Architecture:** Two surgical Python fixes with regression tests. A pre-registered weight re-selection on the corrected search. A committed `tools/remeasure/` chain that runs the corrected dataset, the depth curve, the oracle, memory, seeds, and self-play, writes the exact paths `analysis/runs.py` consumes, then rebuilds aggregates, figures, reports, and the README. The browser stage was paused until the corrected aggregates existed and is now active.
 
 **Tech Stack:** Python 3.14, Numba, NumPy, DuckDB, Parquet, pytest, Matplotlib, shell.
 
@@ -17,11 +22,11 @@
 - `ENGINE_VERSION` becomes 3 after both fixes.
 - The weight selection is on `panel_mean` (absolute strength against the fixed panel), never on the delta. The protocol in the spec is fixed before any corrected sweep number is seen.
 - Panel: `RANDOM`, `GREEDY`, `AUTO_DEFEND`, `CONSERVATIVE`, `CHEATER_DOC`.
-- The current frozen vector is `(3.0, 2.0, 0.5, 0.3, 1.5)`. It is kept when the candidate and the frozen vector are indistinguishable on every one of the five panel opponents.
+- The frozen vector BEFORE the correction was `(3.0, 2.0, 0.5, 0.3, 1.5)`. The pre-registered rule keeps it when the candidate and the frozen vector are indistinguishable on every one of the five panel opponents; the executed decision instead adopted `(3.0, 2.0, 0.5, 0.3, 0.5)` because CHEATER_DOC was disjoint. See `analysis/data/selection.json`.
 - Every long run gets a private `NUMBA_CACHE_DIR`; `@njit` freezes globals at compile time and the on-disk cache does not invalidate on a global change.
 - Nothing is written under `/tmp`. Outputs go to `results/`, `datasets/`, `analysis/data/`, `assets/figures/`, and `reports/out/`.
 - The old v2 dataset is not kept live. Remove `datasets/primary` and `datasets/deck52` before the rebuild. The pre-fix numbers stay in git history; the probe is the before/after evidence.
-- No browser implementation until the resumption criteria in the spec are met.
+- The browser implementation resumed after the corrected aggregates landed; it is now active.
 - One task, one commit. Long runs commit only tracked artifacts (scripts, aggregates, figures, reports, docs); `datasets/` and `results/` are gitignored.
 - Every "done" claim needs a command, an artifact, or a test count.
 

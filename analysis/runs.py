@@ -143,6 +143,19 @@ def oracle_ceilings(results_dir: Path) -> dict:
                 delta = re.search(r"DELTA ([+-][\d.]+)", line)
                 if delta:
                     entry["oracle_vs_informed_delta"] = float(delta.group(1))
+                # The point gap alone overclaims: depth 2 is +0.0026 with CI [0.4964, 0.5062],
+                # which contains 0.5 and therefore is a tie within noise. The interval is what makes
+                # the depth-4 advantage (+0.0221, [0.0124, 0.0318]) a finding rather than an echo.
+                rate = re.search(
+                    r"(0\.\d+)\s+95% CI \[(-?\d+\.\d+), (-?\d+\.\d+)\]", line)
+                if rate:
+                    entry["oracle_vs_informed_win_rate"] = float(rate.group(1))
+                    lo, hi = float(rate.group(2)), float(rate.group(3))
+                    entry["oracle_vs_informed_ci"] = [lo, hi]
+                    # The printed DELTA is 2 * rate - 1 because the reference is the 0.5 mirror, so
+                    # its interval is the same linear map. Reported beside the rate interval so a
+                    # reader can see that depth 2's delta interval spans zero and depth 4's does not.
+                    entry["oracle_vs_informed_delta_ci"] = [2 * lo - 1, 2 * hi - 1]
             if "ORACLE vs GREEDY" in line:
                 rate = re.search(r"(0\.\d+)", line)
                 if rate:
@@ -154,8 +167,9 @@ def oracle_ceilings(results_dir: Path) -> dict:
         "metric": "oracle_ceiling",
         "readings": readings,
         "note": "a ceiling is only a ceiling if both arms sit at the depth being bounded and share the "
-                "weight vector; otherwise it confounds 'does knowledge pay' with 'does depth pay', and in "
-                "this engine those point in opposite directions.",
+                "weight vector; otherwise it confounds 'does knowledge pay' with 'does depth pay'. On "
+                "this engine the arms get stronger with depth while the measured information effect "
+                "falls from depth 1 to 2 and then flattens, so the two are not interchangeable.",
     }
 
 

@@ -1,7 +1,12 @@
 {
   "anomalies": 0,
   "clean": true,
+  "flag_anomaly_any": 0,
+  "flag_both_players_empty": 0,
+  "flag_card_conservation_violation": 0,
+  "flag_illegal_move": 0,
   "flag_redeals_exceeded": 0,
+  "flag_round_cap_hit": 0,
   "games": 1140016,
   "metric": "data_quality",
   "undecided_games": 0

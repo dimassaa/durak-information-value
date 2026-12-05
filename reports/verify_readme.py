@@ -118,6 +118,20 @@ def checks() -> list:
          present(f"{ceilings[2]['oracle_vs_informed_delta']:+.4f}")),
         ("oracle vs informed depth 4",
          present(f"{ceilings[4]['oracle_vs_informed_delta']:+.4f}")),
+        ("oracle vs informed depth 2 delta CI",
+         present(f"[{ceilings[2]['oracle_vs_informed_delta_ci'][0]:+.4f}, "
+                 f"{ceilings[2]['oracle_vs_informed_delta_ci'][1]:+.4f}]")),
+        ("oracle vs informed depth 4 delta CI",
+         present(f"[{ceilings[4]['oracle_vs_informed_delta_ci'][0]:+.4f}, "
+                 f"{ceilings[4]['oracle_vs_informed_delta_ci'][1]:+.4f}]")),
+        # The claim itself, not only its inputs: depth 2 is a tie and depth 4 is an advantage.
+        ("depth 2 oracle gap includes zero",
+         ceilings[2]["oracle_vs_informed_delta_ci"][0] <= 0
+         <= ceilings[2]["oracle_vs_informed_delta_ci"][1]
+         and present("tie within noise")),
+        ("depth 4 oracle gap excludes zero",
+         ceilings[4]["oracle_vs_informed_delta_ci"][0] > 0
+         and present("oracle is stronger")),
         ("84.7% unopposed last cards", present(f"{endgame['single_card_attack_win_rate'] * 100:.1f}%")),
         ("late-phase share of rounds", present(f"{late['share_of_rounds'] * 100:.1f}%")),
         ("phase endings are per game",
@@ -135,8 +149,10 @@ def checks() -> list:
          present(f"{_rate(matchups, 2, 6) * 100:.1f}%")),
         ("RANDOM vs SEARCH_UNIFORM on deck 36",
          present(f"{_rate(matchups, 2, 5) * 100:.1f}%")),
-        ("RANDOM vs the search arms on deck 52",
+        ("RANDOM vs SEARCH_INFORMED on deck 52",
          present(f"{_rate(_doc('pairwise_matchups', AGG_52), 2, 6) * 100:.1f}%")),
+        ("RANDOM vs SEARCH_UNIFORM on deck 52",
+         present(f"{_rate(_doc('pairwise_matchups', AGG_52), 2, 5) * 100:.1f}%")),
         ("panel spread low", present(f"{min(p['panel_mean'] for p in panel):.3f}")),
         ("panel spread high", present(f"{max(p['panel_mean'] for p in panel):.3f}")),
         ("panel spread factor",
@@ -146,6 +162,21 @@ def checks() -> list:
         ("frozen vector", present("(" + ", ".join(str(float(v)) for v in selection["frozen_weights"]) + ")")),
         ("frozen panel mean", present(f"{selection['candidate']['panel_mean']:.4f}")),
         ("previous frozen panel mean", present(f"{selection['previous_frozen']['panel_mean']:.4f}")),
+        # The selection table must be recomputable from its own committed numbers, not just from the
+        # gitignored transcripts. Panel mean is the unweighted mean of the five opponent rates.
+        ("candidate panel mean recomputes",
+         abs(sum(selection["candidate"]["win_rates"].values()) / 5
+             - selection["candidate"]["panel_mean"]) < 5e-5),
+        ("previous frozen panel mean recomputes",
+         abs(sum(selection["previous_frozen"]["win_rates"].values()) / 5
+             - selection["previous_frozen"]["panel_mean"]) < 5e-5),
+        ("second finalist panel mean recomputes",
+         abs(sum(selection["second"]["win_rates"].values()) / 5
+             - selection["second"]["panel_mean"]) < 5e-5),
+        ("selection carries wins and decided",
+         all(len(part.get("wins") or {}) == 5 and len(part.get("decided") or {}) == 5
+             for part in (selection["candidate"], selection["previous_frozen"],
+                          selection["second"]))),
         ("selection disjoint only on CHEATER_DOC",
          selection["disjoint_opponents"] == ["CHEATER_DOC"]),
         ("surface top is the frozen vector",

@@ -43,9 +43,17 @@ Before/after probe (`_depth_curve.py 2 4000 1`, 8,000 head-to-head games at dept
 | before | 0.5356 | 0.4643 | +0.0713 [+0.0558, +0.0867] | pre-fix, engine v2 |
 | after | 0.5379 | 0.4622 | +0.0757 [+0.0603, +0.0912] | corrected engine v3 |
 
+The same probe's panel arms, which show the mechanism rather than the aggregate:
+
+| probe | informed vs GREEDY | uniform vs GREEDY | informed vs AUTO_DEFEND | uniform vs AUTO_DEFEND |
+|---|---|---|---|---|
+| before | 0.5376 | 0.5148 | 0.7312 | 0.7039 |
+| after | 0.6178 | 0.6000 | 0.7738 | 0.7568 |
+
 The probe is the before/after evidence, not a publication number. The movement is attributable to the
 deck-hypothesis width fix; the CONSERVATIVE fix below is latent and cannot move a CONSERVATIVE action on
-its own.
+its own. The **after** probe ran before the `ENGINE_VERSION` bump, but its behaviour is the v3 model:
+the version bump only stamps what the fixed code already does.
 
 ### CONSERVATIVE marginal indexing
 
@@ -82,11 +90,37 @@ as the instrument.
 - **The deck-52 row was invisible to the reports.** `reports.build` read one aggregate directory, so it
   printed "not run" beside a README that quoted a deck-52 rate. The builder now takes both aggregate
   directories and merges the second deck's own row; nothing is recomputed.
+- **The self-play KPI was the marginal rate.** `pairwise_matchups` selected strategies that ever
+  self-played and then counted ALL their games, unpivoting both seats. `RANDOM vs RANDOM` published
+  0.1662 — RANDOM's marginal win rate over 371,168 games — instead of the seat-0 self-play rate
+  (13,213 of 26,512 = 0.4984 on deck 36; 13,357 of 26,512 = 0.5038 on deck 52). The query now counts only
+  games with `strategy_p0 = strategy_p1`, and a mixed fixture (self-play plus RANDOM-vs-other) pins it.
+- **The data-quality gate undercounted.** It unioned only `winner < 0` and `flag_redeals_exceeded`, so an
+  illegal move or a card-conservation violation could pass a gate whose job is to stop the report. It now
+  unions `flag_anomaly_any`, `flag_illegal_move`, `flag_card_conservation_violation`,
+  `flag_both_players_empty`, `flag_round_cap_hit`, and `flag_redeals_exceeded` with `winner < 0`, and
+  returns each count beside the total.
+- **The depth-2 oracle claim overreached.** The `ORACLE vs SEARCH_INFORMED` depth-2 gap is +0.0026 with
+  CI [0.4964, 0.5062], which contains 0.5: a tie within noise, not an oracle advantage. Only depth 4
+  (+0.0221, [0.0124, 0.0318]) supports the advantage. The aggregate now carries the interval and the
+  README/report-1 wording distinguishes a tie from a finding. Calling the measured delta a "lower bound"
+  was also wrong: +0.0780/+0.0730 is above the oracle's own +0.0669/+0.0691.
+- **`marginals_and_entropy`'s padded-buffer fragility.** The deck-sized marginal is built from
+  `np.zeros(size)`, which is safe, but the neighbouring particle arrays come from `np.empty` and rely on
+  every slot being written before a sort or a read. The deck-hypothesis width bug was exactly an unwritten
+  `np.empty` tail read as card id 0. The function is correct today; the fragility is recorded because an
+  early return or a short write would surface as negative card ids or a plausible entropy, not an
+  exception. A zero-initialised buffer or an explicit write-count assertion is the future hardening.
+- **`durak/leaf.py`'s STOP/TAKE docstring conflated the role flip.** `_refill_and_roles` said the original
+  attacker keeps attacking after a TAKE. Both STOP and TAKE set `attacker = 1 - attacker`; they differ
+  only in which hand grew. The docstring now states that, since the old wording is the same wrong reading
+  that `rules._do_take` corrected and a future reader could reproduce the bug from it.
 
 ## Index
 
 | # | status | one-line statement |
 |---|---|---|
+| M | resolved | **Model-defect correction (2026-12-01, engine v3):** the deck-hypothesis width and CONSERVATIVE marginal fixes; all v2 search/CONSERVATIVE numbers withdrawn; self-play, oracle-CI, data-quality, phase-total, and selection-evidence fixes from the final review. See the section above the Index. |
 | 1 | resolved | **D-001** (was 13) rules._do_take handed the turn to the taker; the take rule was wrong for two stages b |
 | 2 | resolved | **D-002** (was 14) tests/test_rules.py::test_take_does_not_swap_roles asserted `state.attacker == 1` --  |
 | 3 | resolved | **D-003** (was 15) Numba's on-disk cache went stale after the rules fix and silently masked four real te |
@@ -176,8 +210,8 @@ as the instrument.
 | 87 | resolved | **D-087** (was 92) **A PIN THAT WAS SUPPOSED TO PREVENT A LEAK INSTEAD PRODUCED EMPTY DOCUMENTS.** `PRIM |
 | 88 | resolved | **D-088** (was 93) **AND THE FIX ITSELF HAD THE SAME SHAPE OF BUG, which is the part worth keeping.** Th |
 | 89 | resolved | **D-089** (was 94) **A GATE THAT EXAMINED A DIFFERENT VECTOR THAN THE ONE BEING MEASURED, on every surfa |
-| 90 | resolved | **D-090** (was 95) **R4 measured at half scale found a CANDIDATE, and it is not yet a finding.** The sur |
-| 91 | resolved | **D-091** (was 96) **R13 measured.** 86,000 games across both decks, zero anomalies, four Parquet files |
+| 90 | SUPERSEDED | **D-090** (was 95) R4 found a candidate at half scale; the final 10,000-game re-measure adopted it. See the model-defect section. The sur |
+| 91 | SUPERSEDED | **D-091** (was 96) R13 measured the v2 decks; engine v3 gives +0.0748 on 36 and +0.0779 on 52. See the model-defect section. 86,000 games across both decks, zero anomalies, four Parquet files |
 
 ## Index: the early stage entries
 
@@ -638,8 +672,9 @@ handles in this dataset are `initial_trumps_p0/p1`, `both_have_trumps`, `redeals
 87. **D-087** (was 92) **A PIN THAT WAS SUPPOSED TO PREVENT A LEAK INSTEAD PRODUCED EMPTY DOCUMENTS.** `PRIMARY_DECK_SIZE = 36` exists so the 52-card deck cannot enter the headline, and it worked: building aggregates from the 52-card dataset wrote 17 documents whose `price_of_information` had `"deck_size": 36`, `"n": 0` and `delta: null`. Not a zero result -- an ABSENT one, in the shape least likely to be noticed. Fixed by `deck_scope()`, which temporarily repoints the pin, plus `_assert_deck_present()`, which raises with the deck sizes that are actually there.
 88. **D-088** (was 93) **AND THE FIX ITSELF HAD THE SAME SHAPE OF BUG, which is the part worth keeping.** The first version wrapped only the presence CHECK in the scope; the queries ran after the `with` block exited and the pin was already restored. The gate PASSED and the documents were still empty. A passing test that guards something it does not guard is more dangerous than no test, because it is read as evidence. When a scoped resource has to cover a whole operation, the scope must wrap the operation, not its preconditions -- and the check that proves it is best run end to end against a real dataset, which is how this was found.
 89. **D-089** (was 94) **A GATE THAT EXAMINED A DIFFERENT VECTOR THAN THE ONE BEING MEASURED, on every surface run.** `_weight_sweep.py`'s inertness gate iterated `VARIANTS`, the R3 ray-sweep's own twelve-point list. On R3 that set IS what is being measured, so the gate did its job. The surface sweep measures a different set, and all nine surface runs printed the identical warning about `deck_3x` -- an R3 vector, not the one under test. So the only check that could catch a no-op vector never looked at any of the nine, and all nine passed it. Fixed: the gate now parses `DURAK_EVAL_WEIGHTS` and compares THAT against the incumbent. Re-checked after the fix: `grid_deck_0.5` differs from the incumbent on 8 of 30 positions, so the surface point is legitimate. The reusable lesson: a gate parameterised by a list is only checking that list, and when the caller changes the thing being measured the gate keeps passing.
-90. **D-090** (was 95) **R4 measured at half scale found a CANDIDATE, and it is not yet a finding.** The surface's best point is `(3.0, 2.0, 0.5, 0.3, 0.5)` with panel mean 0.7032 against the frozen `(3.0, 2.0, 0.5, 0.3, 1.5)` at 0.6880 -- but the surface ran 3,000 games per opponent against the ray sweep's 10,000, so the surface rate carries roughly twice the interval width and the gap is about one and a half combined sigma. Declaring a better instrument from that would be picking a winner on noise. Both vectors must be re-measured at ONE scale before anything is frozen, and the choice of that scale is a decision rather than a detail.
-91. **D-091** (was 96) **R13 measured.** 86,000 games across both decks, zero anomalies, four Parquet files. It is the sensitivity grid, so it bounds how much the headline can move with the deck; the per-deck headline already agrees (+0.0603 on 36, +0.0562 on 52).97. **THE README QUOTED A MATRIX BACKWARDS, and the error inverted a published conclusion.** `pairwise_matchups` stores ONE row per unordered pair with both seat orders folded in, so `win_rate_a` is the rate of `strategy_a` — and `strategy_a` is not always the strategy the reader has in mind. I read the row for `RANDOM` vs `SEARCH_INFORMED` as "informed 0.274" when it is RANDOM's rate, i.e. informed 0.726. On that reading I concluded the informed arm's advantage existed ONLY against the uninformed arm and that it was slightly WORSE against four of five other opponents. The truth is the mirror: informed beats every opponent, by +0.001 against GREEDY up to +0.060 against the uninformed arm. Two independent things caught it: the marginal rates in `tournament_overview` put informed (0.6707) ABOVE uninformed (0.6495) overall, which the wrong reading made impossible; and building the figure made the impossible bars visible. This is the project's own seat-vs-strategy trap, in a new costume — the identifier is right, the ORIENTATION is the trap, and a ratio chart hides it because 1-0.726 and 0.726 look equally like "a number near 0.27 vs 0.73".
+90. **D-090** (was 95) **SUPERSEDED by the model-defect correction: R4 measured at half scale found a CANDIDATE, and it is not yet a finding.** The finalists were then re-measured at one scale (10,000 games per opponent); the candidate `grid_deck_0.5` reached panel mean 0.7368 against the previous frozen `cards_3x` at 0.7271, and was adopted. The original entry: the surface's best point is `(3.0, 2.0, 0.5, 0.3, 0.5)` with panel mean 0.7032 against the frozen `(3.0, 2.0, 0.5, 0.3, 1.5)` at 0.6880 -- but the surface ran 3,000 games per opponent against the ray sweep's 10,000, so the surface rate carries roughly twice the interval width and the gap is about one and a half combined sigma. Declaring a better instrument from that would be picking a winner on noise. Both vectors must be re-measured at ONE scale before anything is frozen, and the choice of that scale is a decision rather than a detail.
+91. **D-091** (was 96) **SUPERSEDED by the model-defect correction: R13 measured.** 86,000 games across both decks, zero anomalies, four Parquet files. It is the sensitivity grid, so it bounds how much the headline can move with the deck; the v2 per-deck headline read +0.0603 on 36 and +0.0562 on 52, replaced by engine v3 at +0.0748 and +0.0779.
+97. **THE README QUOTED A MATRIX BACKWARDS, and the error inverted a published conclusion.** `pairwise_matchups` stores ONE row per unordered pair with both seat orders folded in, so `win_rate_a` is the rate of `strategy_a` — and `strategy_a` is not always the strategy the reader has in mind. I read the row for `RANDOM` vs `SEARCH_INFORMED` as "informed 0.274" when it is RANDOM's rate, i.e. informed 0.726. On that reading I concluded the informed arm's advantage existed ONLY against the uninformed arm and that it was slightly WORSE against four of five other opponents. The truth is the mirror: informed beats every opponent, by +0.001 against GREEDY up to +0.060 against the uninformed arm. Two independent things caught it: the marginal rates in `tournament_overview` put informed (0.6707) ABOVE uninformed (0.6495) overall, which the wrong reading made impossible; and building the figure made the impossible bars visible. This is the project's own seat-vs-strategy trap, in a new costume — the identifier is right, the ORIENTATION is the trap, and a ratio chart hides it because 1-0.726 and 0.726 look equally like "a number near 0.27 vs 0.73".
 98. **A verification script compared two differently-formatted strings, so it could pass a wrong README and fail a right one.** The first version of `reports/verify_readme.py` asserted `f"{point:+.2f}" == "+6.03"`, which compares `+0.06` with `+6.03`. It reported the README as wrong on a claim that was right. A checker is a piece of evidence; an evidence item that disagrees with the truth about the truth is worse than none, because it is trusted. Both numbers are now formatted the same way on both sides.
 99. **A per-game MINIMUM, a hard-coded deck pin, and a rewrite that dropped a public function all failed the same way: silently, and only against partial input.** The figures module promised "a figure whose input is incomplete disappears rather than taking the build down" and then raised `KeyError` on the partial fixture. The deck pin produced seventeen documents full of `null`. The figures rewrite deleted `build_figures`, which three tests and the report builder import. None of the three was found by reading the code; two were found by running against the deliberately incomplete fixture, which is the case that exists precisely to be awkward.
 100. **THE REPORT PAGES PULLED CHART.JS FROM A CDN, AND THAT WAS BOTH A DEPENDENCY AND THE LOOK.** Every figure was a canvas drawn at view time by a library fetched from jsdelivr. A page that fetches a chart library is blank wherever the address fails -- a corporate proxy, a restricted preview, an email client, or five years from now -- and a canvas cannot be read by a screen reader, printed at the right size, or copied into a note. Replaced with inline SVG rendered from the same payload shape by one adapter, which means ten call sites and their tests did not have to be rewritten and the dependency disappeared in the only place it can be guaranteed to. `test_a_rendered_page_reaches_out_to_nothing` now asserts the property over the whole document rather than one known URL, so a dependency added later fails too.
