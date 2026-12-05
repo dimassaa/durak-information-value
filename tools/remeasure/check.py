@@ -97,22 +97,25 @@ def check_transcripts(root, engine: int = ENGINE_VERSION) -> list[str]:
                     f"{family.name}: found {len(paths)} transcripts under {directory}, "
                     f"need at least {family.minimum}"
                 )
-                continue
         else:
             paths = [directory / f"{label}.txt" for label in family.labels]
             missing = [path.name for path in paths if not path.exists()]
             if missing:
                 problems.append(f"{family.name}: missing {', '.join(missing)} under {directory}")
-                continue
+            # A missing file must not short-circuit the check for the others. It did: as soon as one
+            # ray was absent, every present ray went unexamined, so a zero-byte or truncated transcript
+            # passed as OK -- the same "a file exists, therefore the run completed" error this module
+            # exists to reject.
+            paths = [path for path in paths if path.exists()]
 
         for path in paths:
             text = path.read_text(encoding="utf-8", errors="replace")
             if not text.strip():
-                problems.append(f"{family.name}: {path} is empty")
+                problems.append(f"{family.name}: {path} is INCOMPLETE (empty, no RESULT line)")
                 continue
             results = _result_lines(text)
             if not results:
-                problems.append(f"{family.name}: {path} has no RESULT line")
+                problems.append(f"{family.name}: {path} is INCOMPLETE (no RESULT line)")
                 continue
             stamped = [line for line in results
                        if f"engine={engine}" in line and DEPTH.search(line)]

@@ -103,11 +103,14 @@ def parse_transcript(path: Path) -> Variant | None:
     A v2 transcript predates the `engine=` stamp and cannot be distinguished from a malformed v3 one by
     anything else it prints. Skipping it, loudly, is the only safe option: ranking it beside v3
     measurements would mix two engines in one table, which is exactly what the re-measurement forbids.
+
+    A file with no `RESULT` line is NOT skipped. Omitting it would shrink the ranking while leaving it
+    looking complete, and the vector that is missing may be the one that would have won.
     """
     text = Path(path).read_text(encoding="utf-8", errors="replace")
     result = _last_result(text)
     if result is None:
-        return None
+        raise SelectionError(f"{path}: no RESULT line; the transcript is incomplete")
     engine = result.get("engine")
     if engine != ENGINE_VERSION:
         print(f"ignoring {path}: engine={engine}, not {ENGINE_VERSION}", file=sys.stderr)

@@ -102,6 +102,23 @@ def test_screen_ignores_v2_transcripts(tmp_path):
     assert [v.label for v in result["ranked"]] == ["new", "also_new"]
 
 
+def test_a_present_but_empty_transcript_is_incomplete_and_the_selector_rejects_it(tmp_path):
+    """A zero-byte ray is INCOMPLETE, not OK, and must not be dropped from the ranking.
+
+    The earlier check short-circuited on the first missing expected file, so a present-but-empty
+    `deck_3x.txt` was never examined: the tree failed for the absent rays only, and the empty one
+    passed as a measurement. The selector had the mirror-image defect, silently omitting the vector.
+    """
+    _complete_tree(tmp_path)
+    (tmp_path / "weights" / "deck_3x.txt").write_bytes(b"")
+
+    problems = check.check_transcripts(tmp_path)
+
+    assert any("deck_3x" in p and "INCOMPLETE" in p for p in problems)
+    with pytest.raises(select.SelectionError, match="deck_3x"):
+        select.screen(tmp_path, frozen_weights=FROZEN)
+
+
 def test_decide_keeps_frozen_when_all_five_intervals_overlap(tmp_path):
     """The candidate leads the panel, but every per-opponent interval overlaps the frozen vector's."""
     _write(tmp_path / "results" / "headtohead" / "candidate.txt",
