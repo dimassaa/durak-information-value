@@ -15,11 +15,16 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.export_web_fixtures import build_core, build_rules_cases  # noqa: E402
+from tools.export_web_fixtures import (  # noqa: E402
+    build_core,
+    build_golden_basic,
+    build_rules_cases,
+)
 from durak.strategies import registered_ids  # noqa: E402
 
 FIXTURE = ROOT / "site" / "tests" / "fixtures" / "core.json"
 RULES_FIXTURE = ROOT / "site" / "tests" / "fixtures" / "rules.json"
+GOLDEN_FIXTURE = ROOT / "site" / "tests" / "fixtures" / "golden-basic.json"
 
 REQUIRED_RULES_BRANCHES = {
     "opening-attack",
@@ -108,4 +113,56 @@ def test_rules_fixture_is_reproducible():
     committed = json.loads(RULES_FIXTURE.read_text(encoding="utf-8"))
     assert json.loads(_serialised(first)) == committed, (
         "site/tests/fixtures/rules.json is stale; rerun tools/export_web_fixtures.py"
+    )
+
+
+# The two information-free policies, by their pinned strategy ids. They are the
+# only pair the golden-basic fixture covers.
+RANDOM_ID = 2
+GREEDY_ID = 3
+
+
+def test_golden_basic_fixture_covers_the_basic_matrix():
+    cases = build_golden_basic()["cases"]
+
+    assert len(cases) >= 16, "fewer than the required sixteen golden games"
+    assert {case["deckSize"] for case in cases} == {36, 52}
+
+    seats = {(case["strategyP0"], case["strategyP1"]) for case in cases}
+    assert {
+        (RANDOM_ID, RANDOM_ID),
+        (RANDOM_ID, GREEDY_ID),
+        (GREEDY_ID, RANDOM_ID),
+        (GREEDY_ID, GREEDY_ID),
+    } <= seats, f"missing basic matchups in {sorted(seats)}"
+
+    # Every basic policy is information-free, so both seats must record mode 0.
+    assert all(case["infoP0"] == 0 and case["infoP1"] == 0 for case in cases)
+
+    capped = [case for case in cases if case["winner"] == -1]
+    assert len(capped) == 1, "exactly one golden game must hit the round cap"
+    assert 0 < capped[0]["roundCap"] < 10_000, (
+        "the capped case must use the documented test-only round cap"
+    )
+    decided = [case for case in cases if case["winner"] in (0, 1)]
+    assert len(decided) == len(cases) - 1
+    assert all("roundCap" not in case for case in decided), (
+        "only the capped case may override the production round cap"
+    )
+
+    for case in cases:
+        assert len(case["actions"]) > 0
+        assert len(case["finalHandSizes"]) == 2
+
+
+def test_golden_basic_fixture_is_reproducible():
+    first = build_golden_basic()
+    second = build_golden_basic()
+    assert _serialised(first) == _serialised(second), (
+        "build_golden_basic() is not deterministic; a fixture regenerated twice would differ"
+    )
+
+    committed = json.loads(GOLDEN_FIXTURE.read_text(encoding="utf-8"))
+    assert json.loads(_serialised(first)) == committed, (
+        "site/tests/fixtures/golden-basic.json is stale; rerun tools/export_web_fixtures.py"
     )

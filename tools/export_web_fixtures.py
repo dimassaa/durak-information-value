@@ -3,9 +3,9 @@
 Task 2 writes ``core.json``: the constants the JavaScript mirror stamps, the
 production strategy-to-information-mode map, RNG vectors, and deal vectors.
 Task 3 adds ``rules.json``: sampled and constructed positions, their ordered
-legal actions, and the canonical state after every legal action. Later tasks
-extend this module with golden-game, particle, and policy fixtures, reusing
-:func:`canonical_state` as the single state serializer.
+legal actions, and the canonical state after every legal action.
+Task 4 adds ``golden-basic.json``: complete RANDOM/GREEDY games, including one
+capped game, that the JavaScript loop must replay action for action.
 
 Two decisions are load-bearing:
 
@@ -36,10 +36,17 @@ from durak.actions import (  # noqa: E402
     TAKE,
     THROW,
     action_kind,
+    pack_action,
     unpack_action,
 )
 from durak.cards import rank_of  # noqa: E402
 from durak.config import get_settings  # noqa: E402
+from durak.engine import (  # noqa: E402
+    MAX_ACTIONS_PER_GAME,
+    MOVES_PER_GAME_LIMIT,
+    choose_action,
+    play_block,
+)
 from durak.evaluation import (  # noqa: E402
     HIGH_RANK,
     SELECTED_WEIGHTS,
@@ -69,6 +76,7 @@ from durak.rules import (  # noqa: E402
 )
 from durak.runner import info_modes_for  # noqa: E402
 from durak.strategies import registered_ids  # noqa: E402
+from durak.strategies.base import StrategyId  # noqa: E402
 from durak.strategies.search_policy import (  # noqa: E402
     PARTICLE_COUNT,
     SEARCH_DEPTH,
@@ -811,6 +819,219 @@ def _deal_vectors() -> list[dict]:
     return vectors
 
 
+# --- golden games ------------------------------------------------------------
+
+# Eight distinct basic-policy matchups: four strategy pairs at both decks. RANDOM
+# vs RANDOM has no distinct seat order, so it is not double-counted. Two run
+# seeds each gives the sixteen games the parity suite walks.
+_BASIC_MATCHUPS = (
+    ("random-random", StrategyId.RANDOM, StrategyId.RANDOM),
+    ("random-greedy", StrategyId.RANDOM, StrategyId.GREEDY),
+    ("greedy-random", StrategyId.GREEDY, StrategyId.RANDOM),
+    ("greedy-greedy", StrategyId.GREEDY, StrategyId.GREEDY),
+)
+_GOLDEN_DECKS = (36, 52)
+_GOLDEN_SEEDS = (20261204, 20261205)
+
+# The production round cap is unreachable by these policies: every round removes
+# at least one card from a finite deck, so the game ends in tens of rounds, not
+# ten thousand. Measured over 240,000 RANDOM/GREEDY games the maximum was 88
+# rounds. The capped case therefore lowers the cap through the same test-only
+# hook `playGame` exposes (default MAX_ROUNDS), pinning the round-start branch
+# instead of leaving it permanently dead. The seed is recorded in the name, so
+# the case is reproducible without repeating any search.
+_GOLDEN_CAP_SEED = 20261206
+_GOLDEN_CAP_ROUNDS = 8
+
+
+def _play_basic_game(
+    deck_size: int,
+    strategy_p0: int,
+    strategy_p1: int,
+    info_p0: int,
+    info_p1: int,
+    run_seed: int,
+    pairing_index: int,
+    game_index: int,
+    round_cap: int,
+) -> tuple[list[int], Any]:
+    """Play one game through the same step loop the JS ``playGame`` mirrors.
+
+    `choose_action` is used rather than `play_block` because the fixture records
+    the ordered action list, which `play_block` only writes through its sampled
+    move telemetry. :func:`build_golden_basic` cross-checks three of these games
+    against `play_block(record_moves=True, sample_modulus=1)`, so the two paths
+    cannot silently drift.
+    """
+    state = setup_game(
+        deck_size,
+        GameStreams.from_parts(run_seed, pairing_index, game_index),
+    )
+    actions: list[int] = []
+
+    while int(state.winner) == EMPTY:
+        if len(actions) >= MAX_ACTIONS_PER_GAME:
+            break
+        player = int(acting_player(state))
+        if (
+            player == int(state.attacker)
+            and int(state.table_attack_count) == 0
+            and int(state.round_idx) >= round_cap
+        ):
+            break
+        strategy = strategy_p0 if player == 0 else strategy_p1
+        info = info_p0 if player == 0 else info_p1
+        action = int(choose_action(state, player, strategy, info))
+        actions.append(action)
+        apply_action(state, action, DEFAULT_SETTINGS)
+
+    return actions, state
+
+
+def _golden_case(
+    name: str,
+    deck_size: int,
+    strategy_p0: int,
+    strategy_p1: int,
+    info_p0: int,
+    info_p1: int,
+    run_seed: int,
+    pairing_index: int,
+    game_index: int,
+    round_cap: int = MAX_ROUNDS,
+) -> dict:
+    actions, state = _play_basic_game(
+        deck_size,
+        int(strategy_p0),
+        int(strategy_p1),
+        int(info_p0),
+        int(info_p1),
+        run_seed,
+        pairing_index,
+        game_index,
+        round_cap,
+    )
+    case = {
+        "name": name,
+        "deckSize": int(deck_size),
+        "strategyP0": int(strategy_p0),
+        "strategyP1": int(strategy_p1),
+        "infoP0": int(info_p0),
+        "infoP1": int(info_p1),
+        "runSeed": int(run_seed),
+        "pairingIndex": int(pairing_index),
+        "gameIndex": int(game_index),
+        "actions": actions,
+        "winner": int(state.winner),
+        "finalHandSizes": [int(size) for size in state.hand_sizes],
+    }
+    # Only the reduced cap is recorded: emitting `roundCap == MAX_ROUNDS` on
+    # every normal case would suggest production ever overrides it.
+    if round_cap != MAX_ROUNDS:
+        case["roundCap"] = int(round_cap)
+    return case
+
+
+def _cross_check_golden(cases: list[dict]) -> None:
+    """Prove three normal golden games against the compiled play_block loop.
+
+    `play_block` records the chosen action on every move at modulus 1, so its
+    move rows reconstruct the same action list. Capped games are skipped: their
+    telemetry is truncated at `MOVES_PER_GAME_LIMIT`, which is unrelated to the
+    step loop this cross-check is about.
+    """
+    checked = 0
+    for case in cases:
+        if checked == 3:
+            break
+        if case["winner"] == EMPTY or len(case["actions"]) >= MOVES_PER_GAME_LIMIT:
+            continue
+
+        outcomes, _rounds, moves = play_block(
+            case["deckSize"],
+            case["strategyP0"],
+            case["strategyP1"],
+            case["infoP0"],
+            case["infoP1"],
+            case["runSeed"],
+            case["pairingIndex"],
+            case["gameIndex"],
+            1,
+            DEFAULT_SETTINGS,
+            False,
+            True,
+            0,
+            1,
+        )
+        recorded = [
+            int(pack_action(int(move["action_type"]), int(move["card_id"])))
+            for move in moves
+        ]
+        if recorded != case["actions"]:
+            raise RuntimeError(
+                f"{case['name']}: play_block actions disagree with the step loop"
+            )
+        if int(outcomes[0]["winner"]) != case["winner"]:
+            raise RuntimeError(f"{case['name']}: play_block winner disagrees")
+        checked += 1
+
+    if checked != 3:
+        raise RuntimeError(f"only {checked} golden cases cross-checked against play_block")
+
+
+def build_golden_basic() -> dict:
+    """The ``golden-basic.json`` payload."""
+    cases: list[dict] = []
+
+    for deck_size in _GOLDEN_DECKS:
+        for label, strategy_p0, strategy_p1 in _BASIC_MATCHUPS:
+            pairing = Pairing(
+                pairing_index=0,
+                strategy_p0=int(strategy_p0),
+                strategy_p1=int(strategy_p1),
+                deck_size=deck_size,
+                first_attacker_regime="RULE_DERIVED",
+            )
+            info_p0, info_p1 = (int(mode) for mode in info_modes_for(pairing))
+            for run_seed in _GOLDEN_SEEDS:
+                cases.append(
+                    _golden_case(
+                        f"{label}-d{deck_size}-seed{run_seed}",
+                        deck_size,
+                        strategy_p0,
+                        strategy_p1,
+                        info_p0,
+                        info_p1,
+                        run_seed,
+                        pairing_index=0,
+                        game_index=0,
+                    )
+                )
+
+    capped = _golden_case(
+        f"greedy-greedy-d36-seed{_GOLDEN_CAP_SEED}-roundcap{_GOLDEN_CAP_ROUNDS}",
+        36,
+        StrategyId.GREEDY,
+        StrategyId.GREEDY,
+        0,
+        0,
+        _GOLDEN_CAP_SEED,
+        pairing_index=0,
+        game_index=0,
+        round_cap=_GOLDEN_CAP_ROUNDS,
+    )
+    if capped["winner"] != EMPTY:
+        raise RuntimeError(
+            f"seed {_GOLDEN_CAP_SEED} did not reach round cap {_GOLDEN_CAP_ROUNDS}"
+        )
+    cases.append(capped)
+
+    if sum(1 for case in cases if case["winner"] == EMPTY) != 1:
+        raise RuntimeError("golden-basic must contain exactly one capped game")
+    _cross_check_golden(cases)
+    return {"cases": cases}
+
+
 def build_core() -> dict:
     """The ``core.json`` payload."""
     check_production_settings()
@@ -859,6 +1080,7 @@ def write_fixtures(out_dir: Path) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     dump(out_dir / "core.json", build_core())
     dump(out_dir / "rules.json", build_rules_cases())
+    dump(out_dir / "golden-basic.json", build_golden_basic())
 
 
 def main() -> None:
