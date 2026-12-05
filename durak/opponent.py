@@ -79,6 +79,7 @@ from typing import NamedTuple
 import numpy as np
 from numba import njit
 
+from durak.cards import suit_of
 from durak.rng import RngStream, next_below
 
 # Card sets are bitmasks: a 36- or 52-card deck fits in 64 bits, and the engine already uses the
@@ -225,6 +226,99 @@ def initial_particles(state, opponent: int, k: int, rng: RngStream) -> np.ndarra
     hand_size = int(state.hand_sizes[opponent])
 
     particles, rng_state = _draw_particles(unseen, u_len, hand_size, k, np.uint64(rng.snapshot()))
+    rng.restore(int(rng_state))
+    return particles
+
+
+@njit(cache=True)
+def _suit_particles(state, opponent: int, k: int, rng_state: np.uint64):
+    """`k` hypotheses from the suit-count observation alone.
+
+    The entire observation is the multiset of suits in the opponent's current hand: how many
+    hearts, diamonds, clubs and spades. Nothing about the ranks is admitted. The prior is uniform
+    over every hand of the observed size whose per-suit counts match -- each suit's cards are
+    sampled by an independent partial Fisher-Yates over the unseen cards of that suit, so every
+    consistent hand has equal probability.
+
+    The draw is *not* the truth: two hands with the same suit counts are equally likely even
+    though only one is the opponent's. That distinction is the reason this mode exists between
+    the uniform prior and the exact hand.
+
+    Rows are sorted ascending so a hypothesis has one canonical representation, matching the
+    filter's particles. `rng_state` is threaded through and returned because this runs inside the
+    compiled search, which cannot hold an `RngStream` object.
+
+    Raises ``ValueError`` when the state claims more cards of a suit than are unseen, which means
+    the observation and the candidate set disagree -- a tracking bug, not a sampling outcome.
+    """
+    unseen = np.empty(state.initial_deck, dtype=np.int16)
+    u_len = _unseen_into(state, 1 - int(opponent), unseen)
+    hand_size = int(state.hand_sizes[opponent])
+
+    # The observation: per-suit counts of the opponent's real hand. This is the only place the
+    # real hand is read, and only its suits are used.
+    target = np.zeros(4, dtype=np.int64)
+    for i in range(hand_size):
+        target[suit_of(int(state.hands[opponent, i]))] += 1
+
+    # The candidate pools: unseen cards, partitioned by suit. Ascending order is inherited from
+    # `_unseen_into`, which makes the draw a function of the set of unseen cards rather than of
+    # the order they happen to sit in the state.
+    pools = np.empty((4, u_len), dtype=np.int16)
+    pool_len = np.zeros(4, dtype=np.int64)
+    for i in range(u_len):
+        card = int(unseen[i])
+        suit = suit_of(card)
+        pools[suit, pool_len[suit]] = card
+        pool_len[suit] += 1
+
+    for suit in range(4):
+        if target[suit] > pool_len[suit]:
+            raise ValueError(
+                "the observed suit counts exceed the unseen cards of that suit"
+            )
+
+    particles = np.empty((k, hand_size), dtype=np.int16)
+    scratch = np.empty(u_len, dtype=np.int16)
+
+    for i in range(k):
+        written = 0
+        for suit in range(4):
+            # Copy this suit's pool into the scratch buffer, because the partial Fisher-Yates
+            # consumes it. Reusing one buffer keeps the loop allocation-free, as in `_draw_particles`.
+            for j in range(pool_len[suit]):
+                scratch[j] = pools[suit, j]
+            for j in range(target[suit]):
+                # `pick` lies in [j, pool_len), the same in-place partial shuffle the uniform draw
+                # uses; drawing from [0, pool_len - j) would make the prior non-uniform.
+                pick, rng_state = next_below(rng_state, pool_len[suit] - j)
+                pick = j + pick
+                tmp = scratch[j]
+                scratch[j] = scratch[pick]
+                scratch[pick] = tmp
+                particles[i, written] = scratch[j]
+                written += 1
+
+        for j in range(1, hand_size):
+            value = particles[i, j]
+            back = j - 1
+            while back >= 0 and particles[i, back] > value:
+                particles[i, back + 1] = particles[i, back]
+                back -= 1
+            particles[i, back + 1] = value
+
+    return particles, rng_state
+
+
+def suit_particles(state, opponent: int, k: int, rng: RngStream) -> np.ndarray:
+    """Python wrapper around :func:`_suit_particles` that advances `rng`.
+
+    Same contract as :func:`initial_particles`: the caller's stream moves past the draws and the
+    compiled code only ever sees a 64-bit snapshot.
+    """
+    particles, rng_state = _suit_particles(
+        state, int(opponent), int(k), np.uint64(rng.snapshot())
+    )
     rng.restore(int(rng_state))
     return particles
 

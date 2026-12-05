@@ -70,10 +70,12 @@ from durak.strategies import (
     AUTO_ATTACK,
     CHEATER_DOC,
     INFO_PARTICLES,
+    INFO_SUITS,
     INFO_TRUTH,
     RANDOM,
     SEARCH_INFORMED,
     SEARCH_UNIFORM,
+    SUITS,
     InfoMode,
 )
 
@@ -87,15 +89,18 @@ def info_modes_for(pairing) -> tuple:
     have reported it as a result. Deriving the modes from the strategy ids makes the difference structural:
     a new search arm has to say which mode it wants or it inherits the prior.
 
-    ``SEARCH_INFORMED`` reads the opponent's real hand; every other strategy gets the particle set or
-    nothing, as appropriate. Neither search strategy draws from a stream, so the ``rng_state`` the runner
-    threads through is unused for them -- but the signature is uniform, so it is passed regardless.
+    ``SEARCH_INFORMED`` reads the opponent's real hand, ``SEARCH_UNIFORM`` draws from the uniform
+    prior, and ``SUITS`` draws from the prior conditioned on the opponent's suit counts. Every other
+    strategy gets nothing. None of them draws from a stream, so the ``rng_state`` the runner threads
+    through is unused for them -- but the signature is uniform, so it is passed regardless.
     """
     def mode_for(strategy_id: int) -> int:
         if strategy_id == SEARCH_INFORMED or strategy_id == CHEATER_DOC:
             return INFO_TRUTH
         if strategy_id == SEARCH_UNIFORM:
             return INFO_PARTICLES
+        if strategy_id == SUITS:
+            return INFO_SUITS
         return int(InfoMode.NONE)
 
     return mode_for(pairing.strategy_p0), mode_for(pairing.strategy_p1)

@@ -31,6 +31,7 @@ from durak.strategies import (
     ORACLE,
     ORACLE_UNIFORM,
     SEARCH_UNIFORM,
+    SUITS,
     AUTO_ATTACK,
     AUTO_DEFEND,
     GREEDY,
@@ -52,7 +53,7 @@ T = rules.DEFAULT_SETTINGS
 # ONE function, so they are listed separately here only to keep the ids visible; `test_the_two_search_ids_
 # resolve_to_the_same_function` in `tests/test_search.py` pins the sharing.
 IMPLEMENTED = (AUTO_ATTACK, AUTO_DEFEND, RANDOM, GREEDY, CONSERVATIVE, SEARCH_UNIFORM,
-                SEARCH_INFORMED, CHEATER_DOC, ORACLE, ORACLE_UNIFORM)
+                SEARCH_INFORMED, CHEATER_DOC, ORACLE, ORACLE_UNIFORM, SUITS)
 
 #: Ids the plan reserves but the registry deliberately refuses to dispatch. `CONSERVATIVE` sat here until
 #: Task 13 implemented it; the list is kept so a newly added strategy has to be added to `IMPLEMENTED`
@@ -101,12 +102,15 @@ def test_strategy_id_values_are_pinned():
     assert StrategyId.CHEATER_DOC == 7
     assert StrategyId.ORACLE == 8
     assert StrategyId.ORACLE_UNIFORM == 9
+    assert SUITS == 10
+    assert StrategyId.SUITS == 10
 
 
 def test_info_mode_values_are_pinned():
     assert InfoMode.NONE == 0
     assert InfoMode.PARTICLES == 1
     assert InfoMode.TRUTH == 2
+    assert InfoMode.SUITS == 3
 
 
 def test_get_policy_returns_a_callable_for_every_implemented_id():

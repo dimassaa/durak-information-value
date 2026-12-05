@@ -49,7 +49,7 @@ from durak.actions import (
     action_kind,
 )
 from durak.evaluation import EVAL_WEIGHTS, SELECTED_WEIGHTS
-from durak.opponent import _draw_particles, _unseen_into, distinct_hypotheses
+from durak.opponent import _draw_particles, _suit_particles, _unseen_into, distinct_hypotheses
 from durak.rng import next_below
 from durak.strategies.base import InfoMode
 from durak.rules import GameState
@@ -86,6 +86,10 @@ WEIGHTS = tuple(float(x) for x in os.environ.get("DURAK_EVAL_WEIGHTS", _DEFAULT_
 #: most consequential constant in the project and it should appear in exactly one place.
 INFO_TRUTH = int(InfoMode.TRUTH)
 INFO_PARTICLES = int(InfoMode.PARTICLES)
+#: The third arm: the opponent's suit multiset, not their hand. Kept beside the other two mode
+#: spellings so the branch in `policy_search` reads as a choice among information sources rather
+#: than as a numerical comparison.
+INFO_SUITS = int(InfoMode.SUITS)
 
 
 @njit(cache=True)
@@ -199,6 +203,11 @@ def policy_search(state: GameState, player: int, strategy_id: int, info_mode: in
     # --- the only thing that differs between the arms ---------------------------
     if info_mode == INFO_TRUTH:
         particles = _truth_particles(state, opponent)
+    elif info_mode == INFO_SUITS:
+        # The suit multiset is the observation; the prior is uniform over the hands consistent
+        # with it. The advanced stream is discarded, exactly as the uniform branch discards it --
+        # the search's private draw must not consume the game's randomness.
+        particles, _ = _suit_particles(state, opponent, PARTICLE_COUNT, np.uint64(rng_state))
     else:
         particles = _prior_particles(state, opponent, PARTICLE_COUNT, np.uint64(rng_state))
     hypo_decks = _deck_hypotheses(state, particles, player, np.uint64(rng_state))

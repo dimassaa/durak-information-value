@@ -271,6 +271,10 @@ def choose_action(state: GameState, player: int, strategy_id: int, info_mode: in
         return policy_oracle(state, player, strategy_id, info_mode, stream)
     if strategy_id == 9:
         return policy_oracle_uniform(state, player, strategy_id, info_mode, stream)
+    # The suit-only information mode. Same search function as ids 5 and 6; `info_mode` selects the
+    # hand source. Appended after the pinned ids so no existing dataset row is re-labelled.
+    if strategy_id == 10:
+        return policy_search(state, player, strategy_id, info_mode, stream)
 
     raise ValueError("strategy id has no policy")
 

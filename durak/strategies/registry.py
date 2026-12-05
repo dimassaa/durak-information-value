@@ -49,6 +49,9 @@ _POLICIES = {
     # not a second axis here.
     int(StrategyId.ORACLE): policy_oracle,
     int(StrategyId.ORACLE_UNIFORM): policy_oracle_uniform,
+    # The middle information mode: the opponent's suit counts, searched by the same `policy_search`
+    # as the other two arms. Registering the id here is what makes the mode reachable from the engine.
+    int(StrategyId.SUITS): policy_search,
 }
 
 _NAMES = {
@@ -62,6 +65,7 @@ _NAMES = {
     int(StrategyId.CHEATER_DOC): "CHEATER_DOC",
     int(StrategyId.ORACLE): "ORACLE",
     int(StrategyId.ORACLE_UNIFORM): "ORACLE_UNIFORM",
+    int(StrategyId.SUITS): "SUITS",
 }
 
 

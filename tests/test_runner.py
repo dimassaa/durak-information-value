@@ -24,8 +24,23 @@ import pytest
 
 from durak.config import Settings
 from durak.rules import EMPTY, USE_RULE, acting_player, check_invariants
-from durak.runner import RunManifest, RunSummary, run_tournament
-from durak.strategies import AUTO_DEFEND, GREEDY, RANDOM, InfoMode, StrategyId
+from durak.runner import RunManifest, RunSummary, info_modes_for, run_tournament
+from durak.strategies import (
+    AUTO_ATTACK,
+    AUTO_DEFEND,
+    CHEATER_DOC,
+    CONSERVATIVE,
+    GREEDY,
+    ORACLE,
+    ORACLE_UNIFORM,
+    RANDOM,
+    SEARCH_INFORMED,
+    SEARCH_UNIFORM,
+    SUITS,
+    InfoMode,
+    StrategyId,
+    registered_ids,
+)
 from durak.tournament import (
     REGIMES,
     RULE_DERIVED,
@@ -118,6 +133,42 @@ def test_grid_is_deterministic():
 def test_unknown_strategy_is_rejected():
     with pytest.raises(ValueError, match="strategy"):
         pairing_grid([RANDOM, 99])
+
+
+# --- information modes -------------------------------------------------------
+
+
+def test_info_modes_for_maps_every_registered_id_explicitly():
+    """The mapping is pinned, including the entries that look surprising.
+
+    ``CONSERVATIVE`` infers its belief from the particle filter regardless of ``info_mode``, but
+    its recorded mode is ``NONE`` today. Changing it here would change the ``info_mode`` column of
+    every future CONSERVATIVE dataset, so this test pins the current value rather than the one the
+    policy's body might suggest.
+    """
+    expected = {
+        AUTO_ATTACK: int(InfoMode.NONE),
+        AUTO_DEFEND: int(InfoMode.NONE),
+        RANDOM: int(InfoMode.NONE),
+        GREEDY: int(InfoMode.NONE),
+        CONSERVATIVE: int(InfoMode.NONE),
+        SEARCH_UNIFORM: int(InfoMode.PARTICLES),
+        SEARCH_INFORMED: int(InfoMode.TRUTH),
+        CHEATER_DOC: int(InfoMode.TRUTH),
+        ORACLE: int(InfoMode.NONE),
+        ORACLE_UNIFORM: int(InfoMode.NONE),
+        SUITS: int(InfoMode.SUITS),
+    }
+
+    assert set(expected) == set(registered_ids()), (
+        "a registered strategy has no explicit mode here, so its mode would be an accident "
+        "of the fallback"
+    )
+    for strategy_id, mode in expected.items():
+        as_p0 = Pairing(0, strategy_id, RANDOM, 36, RULE_DERIVED)
+        as_p1 = Pairing(0, RANDOM, strategy_id, 36, RULE_DERIVED)
+        assert info_modes_for(as_p0) == (mode, int(InfoMode.NONE))
+        assert info_modes_for(as_p1) == (int(InfoMode.NONE), mode)
 
 
 # --- seeds -------------------------------------------------------------------

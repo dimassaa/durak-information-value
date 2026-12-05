@@ -59,6 +59,9 @@ class StrategyId(IntEnum):
     #: The uninformed arm of the same deep pair, over the uniform prior. Bounding a *difference*
     #: needs both of its arms at the depth being bounded.
     ORACLE_UNIFORM = 9
+    #: Knows the exact suit multiset of the opponent's hand, not the ranks. The prior is uniform
+    #: over every hand consistent with those counts -- see `durak.opponent._suit_particles`.
+    SUITS = 10
 
 
 class InfoMode(IntEnum):
@@ -75,6 +78,10 @@ class InfoMode(IntEnum):
     PARTICLES = 1
     #: The opponent's real hand, one particle.
     TRUTH = 2
+    #: The exact suit multiset of the opponent's hand, and nothing about the ranks. The posterior
+    #: is uniform over the hands consistent with those counts, so this is a genuine observation
+    #: that stops short of the truth.
+    SUITS = 3
 
 
 # A policy takes the acting player -- not the attacker. Deriving the role from `player`

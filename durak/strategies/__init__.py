@@ -29,7 +29,7 @@ from durak.strategies.registry import get_policy, policy_names, registered_ids
 from durak.strategies.cheater_doc import policy_cheater_doc
 from durak.strategies.conservative import policy_conservative
 from durak.strategies.oracle import ORACLE_DEPTH, policy_oracle, policy_oracle_uniform
-from durak.strategies.search_policy import INFO_PARTICLES, INFO_TRUTH, policy_search
+from durak.strategies.search_policy import INFO_PARTICLES, INFO_SUITS, INFO_TRUTH, policy_search
 
 # The pinned spellings, re-exported so callers write `from durak.strategies import GREEDY`
 # rather than reaching through two modules for an enum member.
@@ -43,6 +43,7 @@ SEARCH_INFORMED = int(StrategyId.SEARCH_INFORMED)
 CHEATER_DOC = int(StrategyId.CHEATER_DOC)
 ORACLE = int(StrategyId.ORACLE)
 ORACLE_UNIFORM = int(StrategyId.ORACLE_UNIFORM)
+SUITS = int(StrategyId.SUITS)
 
 #: The two information modes, pinned. `INFO_TRUTH` is the informed arm: the opponent's real hand as a
 #: single particle. Everything else is sampled from the prior. These are re-exported from the search policy
@@ -50,6 +51,9 @@ ORACLE_UNIFORM = int(StrategyId.ORACLE_UNIFORM)
 #: place in the source.
 INFO_TRUTH = INFO_TRUTH
 INFO_PARTICLES = INFO_PARTICLES
+#: The suit-only information mode. Exported for the same reason as the other two: a caller says
+#: which information source it wants without importing the search module.
+INFO_SUITS = INFO_SUITS
 
 #: The depth the oracle pair searches to, re-exported for the same reason: the depth is a research
 #: parameter and a published oracle number is meaningless without it, so it has to be readable from
@@ -69,7 +73,9 @@ __all__ = [
     "ORACLE_DEPTH",
     "SEARCH_INFORMED",
     "SEARCH_UNIFORM",
+    "SUITS",
     "INFO_PARTICLES",
+    "INFO_SUITS",
     "INFO_TRUTH",
     "InfoMode",
     "Policy",
