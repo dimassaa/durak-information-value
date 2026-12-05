@@ -103,7 +103,7 @@ tbody tr:hover { background: var(--bg-header); }
 </style>
 </head>
 <body>
-<header class="page-header"><h1 class="title">Rules, dealing, and rule sensitivity</h1><p class="subtitle">36-card deck, regime RULE_DERIVED</p><div class="meta"><span class="meta-item"><b>build date</b> recorded in meta.json</span><span class="meta-item"><b>deck</b> 36</span><span class="meta-item"><b>engine/rules/schema</b> 2/2/4</span><span class="meta-item"><b>games</b> 1140016</span><span class="meta-item"><b>seed</b> 0</span></div></header><div class="kpi-row"><div class="kpi"><div class="kpi-label">Games</div><div class="kpi-value">1140016</div></div><div class="kpi"><div class="kpi-label">Ended by a last-card attack</div><div class="kpi-value">84.8%</div></div><div class="kpi"><div class="kpi-label">Loser&#x27;s median hand</div><div class="kpi-value">7</div></div><div class="kpi"><div class="kpi-label">Empirical max table attacks</div><div class="kpi-value">6</div></div><div class="kpi"><div class="kpi-label">Rule cap (THROWIN_CAP)</div><div class="kpi-value">6</div></div><div class="kpi"><div class="kpi-label">Deals where at least one player holds no trump</div><div class="kpi-value">0.343036</div></div></div><section class="note"><h2>The endgame rule, and why it distorts every rate here</h2><p>The win check runs the moment a card leaves the hand, so an attacker playing a last card wins outright and the defender never gets to answer. On this dataset most games end that way. This is spec 3.4&#x27;s documented rule set rather than a defect, but it compresses the endgame: a &#x27;close&#x27; game here is closer than a reader of the number would assume.</p></section><figure class="chart-block full-width"><svg viewBox="0 0 880 340" role="img" class="chart" aria-label="About 85% of games are decided by an attack the defender never answered">
+<header class="page-header"><h1 class="title">Rules, dealing, and rule sensitivity</h1><p class="subtitle">36-card deck, regime RULE_DERIVED</p><div class="meta"><span class="meta-item"><b>build date</b> recorded in meta.json</span><span class="meta-item"><b>deck</b> 36</span><span class="meta-item"><b>engine/rules/schema</b> 3/2/4</span><span class="meta-item"><b>games</b> 1140016</span><span class="meta-item"><b>seed</b> 1</span></div></header><div class="kpi-row"><div class="kpi"><div class="kpi-label">Games</div><div class="kpi-value">1140016</div></div><div class="kpi"><div class="kpi-label">Ended by a last-card attack</div><div class="kpi-value">84.7%</div></div><div class="kpi"><div class="kpi-label">Loser&#x27;s median hand</div><div class="kpi-value">7</div></div><div class="kpi"><div class="kpi-label">Empirical max table attacks</div><div class="kpi-value">6</div></div><div class="kpi"><div class="kpi-label">Rule cap (THROWIN_CAP)</div><div class="kpi-value">6</div></div><div class="kpi"><div class="kpi-label">Deals where at least one player holds no trump</div><div class="kpi-value">0.343036</div></div></div><section class="note"><h2>The endgame rule, and why it distorts every rate here</h2><p>The win check runs the moment a card leaves the hand, so an attacker playing a last card wins outright and the defender never gets to answer. On this dataset most games end that way. This is spec 3.4&#x27;s documented rule set rather than a defect, but it compresses the endgame: a &#x27;close&#x27; game here is closer than a reader of the number would assume.</p></section><figure class="chart-block full-width"><svg viewBox="0 0 880 340" role="img" class="chart" aria-label="About 85% of games are decided by an attack the defender never answered">
 <text x="0" y="0" class="c-title">About 85% of games are decided by an attack the defender never answered</text>
 <text x="0" y="18" class="c-sub">Wins from a single-card attack</text>
 <line x1="68" y1="278.0" x2="762" y2="278.0" class="c-grid"/>
@@ -118,100 +118,100 @@ tbody tr:hover { background: var(--bg-header); }
 <text x="60" y="86.3" class="c-tick" text-anchor="end">0.81</text>
 <line x1="68" y1="34.0" x2="762" y2="34.0" class="c-grid"/>
 <text x="60" y="37.5" class="c-tick" text-anchor="end">1.02</text>
-<rect x="93.6" y="174.2" width="41.7" height="103.8" fill="#f5222d" rx="1"/>
-<text x="114.4" y="169.2" class="c-value" text-anchor="middle">0.422</text>
+<rect x="93.6" y="178.9" width="41.7" height="99.1" fill="#f5222d" rx="1"/>
+<text x="114.4" y="173.9" class="c-value" text-anchor="middle">0.402</text>
 <text x="117.6" y="295" class="c-cat" text-anchor="middle">AUTO_DEFEND</text>
-<rect x="192.7" y="237.7" width="41.7" height="40.3" fill="#f5222d" rx="1"/>
-<text x="213.6" y="232.7" class="c-value" text-anchor="middle">0.152</text>
+<rect x="192.7" y="238.2" width="41.7" height="39.8" fill="#f5222d" rx="1"/>
+<text x="213.6" y="233.2" class="c-value" text-anchor="middle">0.150</text>
 <text x="216.7" y="295" class="c-cat" text-anchor="middle">RANDOM</text>
-<rect x="291.9" y="141.7" width="41.7" height="136.3" fill="#f5222d" rx="1"/>
-<text x="312.7" y="136.7" class="c-value" text-anchor="middle">0.561</text>
+<rect x="291.9" y="151.6" width="41.7" height="126.4" fill="#f5222d" rx="1"/>
+<text x="312.7" y="146.6" class="c-value" text-anchor="middle">0.519</text>
 <text x="315.9" y="295" class="c-cat" text-anchor="middle">GREEDY</text>
-<rect x="391.0" y="236.7" width="41.7" height="41.3" fill="#f5222d" rx="1"/>
-<text x="411.8" y="231.7" class="c-value" text-anchor="middle">0.156</text>
+<rect x="391.0" y="240.1" width="41.7" height="37.9" fill="#f5222d" rx="1"/>
+<text x="411.8" y="235.1" class="c-value" text-anchor="middle">0.142</text>
 <text x="415.0" y="295" class="c-cat" text-anchor="middle">CONSERVATIVE</text>
-<rect x="490.2" y="166.5" width="41.7" height="111.5" fill="#f5222d" rx="1"/>
-<text x="511.0" y="161.5" class="c-value" text-anchor="middle">0.455</text>
+<rect x="490.2" y="155.0" width="41.7" height="123.0" fill="#f5222d" rx="1"/>
+<text x="511.0" y="150.0" class="c-value" text-anchor="middle">0.504</text>
 <text x="514.1" y="295" class="c-cat" text-anchor="middle">SEARCH_UNIFORM</text>
-<rect x="589.3" y="163.1" width="41.7" height="114.9" fill="#f5222d" rx="1"/>
-<text x="610.1" y="158.1" class="c-value" text-anchor="middle">0.470</text>
+<rect x="589.3" y="151.2" width="41.7" height="126.8" fill="#f5222d" rx="1"/>
+<text x="610.1" y="146.2" class="c-value" text-anchor="middle">0.521</text>
 <text x="613.3" y="295" class="c-cat" text-anchor="middle">SEARCH_INFORMED</text>
-<rect x="688.4" y="86.6" width="41.7" height="191.4" fill="#f5222d" rx="1"/>
-<text x="709.3" y="81.6" class="c-value" text-anchor="middle">0.796</text>
+<rect x="688.4" y="92.1" width="41.7" height="185.9" fill="#f5222d" rx="1"/>
+<text x="709.3" y="87.1" class="c-value" text-anchor="middle">0.772</text>
 <text x="712.4" y="295" class="c-cat" text-anchor="middle">CHEATER_DOC</text>
 </svg></figure><figure class="chart-block full-width"><svg viewBox="0 0 880 340" role="img" class="chart" aria-label="Most games end with the loser still holding cards, so the endgame is decided by the attacker&#x27;s empty hand rather than by exhaustion">
 <text x="0" y="0" class="c-title">Most games end with the loser still holding cards, so the endgame is decided by the attacker&#x27;s empty hand rather than by exhaustion</text>
 <text x="0" y="18" class="c-sub">Games by loser&#x27;s final hand size (binned)</text>
 <line x1="68" y1="278.0" x2="762" y2="278.0" class="c-grid"/>
-<text x="60" y="281.5" class="c-tick" text-anchor="end">-36013.980</text>
+<text x="60" y="281.5" class="c-tick" text-anchor="end">-36390.020</text>
 <line x1="68" y1="229.2" x2="762" y2="229.2" class="c-grid"/>
-<text x="60" y="232.7" class="c-tick" text-anchor="end">+18525.012</text>
+<text x="60" y="232.7" class="c-tick" text-anchor="end">+18632.588</text>
 <line x1="68" y1="180.4" x2="762" y2="180.4" class="c-grid"/>
-<text x="60" y="183.9" class="c-tick" text-anchor="end">+73064.004</text>
+<text x="60" y="183.9" class="c-tick" text-anchor="end">+73655.196</text>
 <line x1="68" y1="131.6" x2="762" y2="131.6" class="c-grid"/>
-<text x="60" y="135.1" class="c-tick" text-anchor="end">+127602.996</text>
+<text x="60" y="135.1" class="c-tick" text-anchor="end">+128677.804</text>
 <line x1="68" y1="82.8" x2="762" y2="82.8" class="c-grid"/>
-<text x="60" y="86.3" class="c-tick" text-anchor="end">+182141.988</text>
+<text x="60" y="86.3" class="c-tick" text-anchor="end">+183700.412</text>
 <line x1="68" y1="34.0" x2="762" y2="34.0" class="c-grid"/>
-<text x="60" y="37.5" class="c-tick" text-anchor="end">+236680.980</text>
-<rect x="77.9" y="179.0" width="16.1" height="99.0" fill="#4f9cf9" rx="1"/>
-<text x="86.0" y="174.0" class="c-value" text-anchor="middle">74660.000</text>
+<text x="60" y="37.5" class="c-tick" text-anchor="end">+238723.020</text>
+<rect x="77.9" y="178.3" width="16.1" height="99.7" fill="#4f9cf9" rx="1"/>
+<text x="86.0" y="173.3" class="c-value" text-anchor="middle">75974.000</text>
 <text x="87.3" y="294" class="c-cat" text-anchor="middle">0-1</text>
-<rect x="116.5" y="66.3" width="16.1" height="211.7" fill="#4f9cf9" rx="1"/>
-<text x="124.5" y="61.3" class="c-value" text-anchor="middle">200589.000</text>
+<rect x="116.5" y="81.2" width="16.1" height="196.8" fill="#4f9cf9" rx="1"/>
+<text x="124.5" y="76.2" class="c-value" text-anchor="middle">185520.000</text>
 <text x="125.8" y="294" class="c-cat" text-anchor="middle">2-3</text>
-<rect x="155.0" y="68.2" width="16.1" height="209.8" fill="#4f9cf9" rx="1"/>
-<text x="163.1" y="63.2" class="c-value" text-anchor="middle">198479.000</text>
+<rect x="155.0" y="66.3" width="16.1" height="211.7" fill="#4f9cf9" rx="1"/>
+<text x="163.1" y="61.3" class="c-value" text-anchor="middle">202311.000</text>
 <text x="164.4" y="294" class="c-cat" text-anchor="middle">4-5</text>
-<rect x="193.6" y="73.8" width="16.1" height="204.2" fill="#4f9cf9" rx="1"/>
-<text x="201.6" y="68.8" class="c-value" text-anchor="middle">192223.000</text>
+<rect x="193.6" y="71.2" width="16.1" height="206.8" fill="#4f9cf9" rx="1"/>
+<text x="201.6" y="66.2" class="c-value" text-anchor="middle">196805.000</text>
 <text x="202.9" y="294" class="c-cat" text-anchor="middle">6-7</text>
-<rect x="232.1" y="112.8" width="16.1" height="165.2" fill="#4f9cf9" rx="1"/>
-<text x="240.2" y="107.8" class="c-value" text-anchor="middle">148630.000</text>
+<rect x="232.1" y="112.3" width="16.1" height="165.7" fill="#4f9cf9" rx="1"/>
+<text x="240.2" y="107.3" class="c-value" text-anchor="middle">150471.000</text>
 <text x="241.5" y="294" class="c-cat" text-anchor="middle">8-9</text>
-<rect x="270.7" y="133.6" width="16.1" height="144.4" fill="#4f9cf9" rx="1"/>
-<text x="278.7" y="128.6" class="c-value" text-anchor="middle">125370.000</text>
+<rect x="270.7" y="134.6" width="16.1" height="143.4" fill="#4f9cf9" rx="1"/>
+<text x="278.7" y="129.6" class="c-value" text-anchor="middle">125277.000</text>
 <text x="280.1" y="294" class="c-cat" text-anchor="middle">10-11</text>
-<rect x="309.2" y="171.1" width="16.1" height="106.9" fill="#4f9cf9" rx="1"/>
-<text x="317.3" y="166.1" class="c-value" text-anchor="middle">83411.000</text>
+<rect x="309.2" y="170.9" width="16.1" height="107.1" fill="#4f9cf9" rx="1"/>
+<text x="317.3" y="165.9" class="c-value" text-anchor="middle">84349.000</text>
 <text x="318.6" y="294" class="c-cat" text-anchor="middle">12-13</text>
-<rect x="347.8" y="200.2" width="16.1" height="77.8" fill="#4f9cf9" rx="1"/>
-<text x="355.9" y="195.2" class="c-value" text-anchor="middle">50973.000</text>
+<rect x="347.8" y="199.2" width="16.1" height="78.8" fill="#4f9cf9" rx="1"/>
+<text x="355.9" y="194.2" class="c-value" text-anchor="middle">52505.000</text>
 <text x="357.2" y="294" class="c-cat" text-anchor="middle">14-15</text>
-<rect x="386.4" y="219.3" width="16.1" height="58.7" fill="#4f9cf9" rx="1"/>
-<text x="394.4" y="214.3" class="c-value" text-anchor="middle">29592.000</text>
+<rect x="386.4" y="218.6" width="16.1" height="59.4" fill="#4f9cf9" rx="1"/>
+<text x="394.4" y="213.6" class="c-value" text-anchor="middle">30626.000</text>
 <text x="395.7" y="294" class="c-cat" text-anchor="middle">16-17</text>
-<rect x="424.9" y="230.7" width="16.1" height="47.3" fill="#4f9cf9" rx="1"/>
-<text x="433.0" y="225.7" class="c-value" text-anchor="middle">16809.000</text>
+<rect x="424.9" y="230.3" width="16.1" height="47.7" fill="#4f9cf9" rx="1"/>
+<text x="433.0" y="225.3" class="c-value" text-anchor="middle">17444.000</text>
 <text x="434.3" y="294" class="c-cat" text-anchor="middle">18-19</text>
-<rect x="463.5" y="237.5" width="16.1" height="40.5" fill="#4f9cf9" rx="1"/>
-<text x="471.5" y="232.5" class="c-value" text-anchor="middle">9261.000</text>
+<rect x="463.5" y="237.3" width="16.1" height="40.7" fill="#4f9cf9" rx="1"/>
+<text x="471.5" y="232.3" class="c-value" text-anchor="middle">9448.000</text>
 <text x="472.8" y="294" class="c-cat" text-anchor="middle">20-21</text>
-<rect x="502.0" y="241.3" width="16.1" height="36.7" fill="#4f9cf9" rx="1"/>
-<text x="510.1" y="236.3" class="c-value" text-anchor="middle">4991.000</text>
+<rect x="502.0" y="241.2" width="16.1" height="36.8" fill="#4f9cf9" rx="1"/>
+<text x="510.1" y="236.2" class="c-value" text-anchor="middle">5075.000</text>
 <text x="511.4" y="294" class="c-cat" text-anchor="middle">22-23</text>
-<rect x="540.6" y="243.4" width="16.1" height="34.6" fill="#4f9cf9" rx="1"/>
-<text x="548.6" y="238.4" class="c-value" text-anchor="middle">2709.000</text>
+<rect x="540.6" y="243.6" width="16.1" height="34.4" fill="#4f9cf9" rx="1"/>
+<text x="548.6" y="238.6" class="c-value" text-anchor="middle">2368.000</text>
 <text x="549.9" y="294" class="c-cat" text-anchor="middle">24-25</text>
-<rect x="579.1" y="244.6" width="16.1" height="33.4" fill="#4f9cf9" rx="1"/>
-<text x="587.2" y="239.6" class="c-value" text-anchor="middle">1357.000</text>
+<rect x="579.1" y="244.7" width="16.1" height="33.3" fill="#4f9cf9" rx="1"/>
+<text x="587.2" y="239.7" class="c-value" text-anchor="middle">1108.000</text>
 <text x="588.5" y="294" class="c-cat" text-anchor="middle">26-27</text>
 <rect x="617.7" y="245.3" width="16.1" height="32.7" fill="#4f9cf9" rx="1"/>
-<text x="625.7" y="240.3" class="c-value" text-anchor="middle">557.000</text>
+<text x="625.7" y="240.3" class="c-value" text-anchor="middle">465.000</text>
 <text x="627.1" y="294" class="c-cat" text-anchor="middle">28-29</text>
 <rect x="656.2" y="245.6" width="16.1" height="32.4" fill="#4f9cf9" rx="1"/>
-<text x="664.3" y="240.6" class="c-value" text-anchor="middle">198.000</text>
+<text x="664.3" y="240.6" class="c-value" text-anchor="middle">169.000</text>
 <text x="665.6" y="294" class="c-cat" text-anchor="middle">30-31</text>
 <rect x="694.8" y="245.7" width="16.1" height="32.3" fill="#4f9cf9" rx="1"/>
-<text x="702.9" y="240.7" class="c-value" text-anchor="middle">129.000</text>
+<text x="702.9" y="240.7" class="c-value" text-anchor="middle">79.000</text>
 <text x="704.2" y="294" class="c-cat" text-anchor="middle">32-33</text>
 <rect x="733.4" y="245.7" width="16.1" height="32.3" fill="#4f9cf9" rx="1"/>
-<text x="741.4" y="240.7" class="c-value" text-anchor="middle">78.000</text>
+<text x="741.4" y="240.7" class="c-value" text-anchor="middle">22.000</text>
 <text x="742.7" y="294" class="c-cat" text-anchor="middle">34-35</text>
 <text x="14" y="38" class="c-axis" transform="rotate(-90 14 38)" text-anchor="end">value</text>
 <rect x="768" y="26" width="10" height="10" rx="1" fill="#4f9cf9"/>
 <text x="783" y="35" class="c-legend">Games by loser&#x27;s final hand size (binned)</text>
-</svg></figure><div class="table-wrap"><table><thead><tr><th>Loser&#x27;s final hand</th><th>Games</th></tr></thead><tbody><tr><td>1</td><td>74660</td></tr><tr><td>2</td><td>20118</td></tr><tr><td>3</td><td>180471</td></tr><tr><td>4</td><td>23781</td></tr><tr><td>5</td><td>174698</td></tr><tr><td>6</td><td>22964</td></tr><tr><td>7</td><td>169259</td></tr><tr><td>8</td><td>21043</td></tr><tr><td>9</td><td>127587</td></tr><tr><td>10</td><td>15988</td></tr><tr><td>11</td><td>109382</td></tr><tr><td>12</td><td>11016</td></tr><tr><td>13</td><td>72395</td></tr><tr><td>14</td><td>7410</td></tr><tr><td>15</td><td>43563</td></tr><tr><td>16</td><td>4874</td></tr><tr><td>17</td><td>24718</td></tr><tr><td>18</td><td>3002</td></tr><tr><td>19</td><td>13807</td></tr><tr><td>20</td><td>1773</td></tr><tr><td>21</td><td>7488</td></tr><tr><td>22</td><td>1029</td></tr><tr><td>23</td><td>3962</td></tr><tr><td>24</td><td>621</td></tr><tr><td>25</td><td>2088</td></tr><tr><td>26</td><td>232</td></tr><tr><td>27</td><td>1125</td></tr><tr><td>28</td><td>83</td></tr><tr><td>29</td><td>474</td></tr><tr><td>30</td><td>47</td></tr><tr><td>31</td><td>151</td></tr><tr><td>32</td><td>47</td></tr><tr><td>33</td><td>82</td></tr><tr><td>35</td><td>78</td></tr></tbody></table></div><figure class="chart-block"><svg viewBox="0 0 880 340" role="img" class="chart" aria-label="About 34.3% of deals leave at least one player without a trump">
+</svg></figure><div class="table-wrap"><table><thead><tr><th>Loser&#x27;s final hand</th><th>Games</th></tr></thead><tbody><tr><td>1</td><td>75974</td></tr><tr><td>2</td><td>18573</td></tr><tr><td>3</td><td>166947</td></tr><tr><td>4</td><td>22187</td></tr><tr><td>5</td><td>180124</td></tr><tr><td>6</td><td>24341</td></tr><tr><td>7</td><td>172464</td></tr><tr><td>8</td><td>20104</td></tr><tr><td>9</td><td>130367</td></tr><tr><td>10</td><td>15026</td></tr><tr><td>11</td><td>110251</td></tr><tr><td>12</td><td>10369</td></tr><tr><td>13</td><td>73980</td></tr><tr><td>14</td><td>7105</td></tr><tr><td>15</td><td>45400</td></tr><tr><td>16</td><td>4609</td></tr><tr><td>17</td><td>26017</td></tr><tr><td>18</td><td>2886</td></tr><tr><td>19</td><td>14558</td></tr><tr><td>20</td><td>1648</td></tr><tr><td>21</td><td>7800</td></tr><tr><td>22</td><td>1005</td></tr><tr><td>23</td><td>4070</td></tr><tr><td>24</td><td>543</td></tr><tr><td>25</td><td>1825</td></tr><tr><td>26</td><td>216</td></tr><tr><td>27</td><td>892</td></tr><tr><td>28</td><td>68</td></tr><tr><td>29</td><td>397</td></tr><tr><td>30</td><td>36</td></tr><tr><td>31</td><td>133</td></tr><tr><td>32</td><td>29</td></tr><tr><td>33</td><td>50</td></tr><tr><td>35</td><td>22</td></tr></tbody></table></div><figure class="chart-block"><svg viewBox="0 0 880 340" role="img" class="chart" aria-label="About 34.3% of deals leave at least one player without a trump">
 <text x="0" y="0" class="c-title">About 34.3% of deals leave at least one player without a trump</text>
 <text x="0" y="18" class="c-sub">Deals</text>
 <line x1="68" y1="278.0" x2="762" y2="278.0" class="c-grid"/>
@@ -232,42 +232,42 @@ tbody tr:hover { background: var(--bg-header); }
 <rect x="504.5" y="34.0" width="145.9" height="244.0" fill="#52c41a" rx="1"/>
 <text x="577.5" y="29.0" class="c-value" text-anchor="middle">1.020</text>
 <text x="588.5" y="295" class="c-cat" text-anchor="middle">At least one player has none</text>
-</svg></figure><div class="table-wrap"><table><thead><tr><th>Dealing and position</th><th>Value</th></tr></thead><tbody><tr><td>Deck sizes played</td><td>36</td></tr><tr><td>Regimes</td><td>RULE_DERIVED</td></tr><tr><td>Both players hold a trump</td><td>748949</td></tr><tr><td>Deals where at least one player holds no trump</td><td>0.343036</td></tr><tr><td>Seat 0 wins</td><td>570431</td></tr><tr><td>Seat 1 wins</td><td>569585</td></tr></tbody></table></div><section class="note"><h2>A positional effect can be told from a dealing effect here</h2><p>The two seat counts are near-equal, so a rate difference between two strategies is about the strategies and not about which seat they were dealt into. The field that answers the positional question is &lt;b&gt;first_attacker_wins&lt;/b&gt;, which counts whoever attacked first: under RULE_DERIVED the first attacker is chosen by the rules and is not seat 0, so it cannot be recovered from the seat counts. It reads 0.48 on the primary dataset -- the first attacker loses about half again as often as it wins, which a clean 50/50 seat split cannot show.</p></section><figure class="chart-block full-width"><svg viewBox="0 0 880 340" role="img" class="chart" aria-label="Play reaches the 6-card cap in 1103 games and never exceeds it">
-<text x="0" y="0" class="c-title">Play reaches the 6-card cap in 1103 games and never exceeds it</text>
+</svg></figure><div class="table-wrap"><table><thead><tr><th>Dealing and position</th><th>Value</th></tr></thead><tbody><tr><td>Deck sizes played</td><td>36</td></tr><tr><td>Regimes</td><td>RULE_DERIVED</td></tr><tr><td>Both players hold a trump</td><td>748949</td></tr><tr><td>Deals where at least one player holds no trump</td><td>0.343036</td></tr><tr><td>Seat 0 wins</td><td>570118</td></tr><tr><td>Seat 1 wins</td><td>569898</td></tr></tbody></table></div><section class="note"><h2>A positional effect can be told from a dealing effect here</h2><p>The two seat counts are near-equal, so a rate difference between two strategies is about the strategies and not about which seat they were dealt into. The field that answers the positional question is &lt;b&gt;first_attacker_wins&lt;/b&gt;, which counts whoever attacked first: under RULE_DERIVED the first attacker is chosen by the rules and is not seat 0, so it cannot be recovered from the seat counts. It reads 0.48 on the primary dataset -- the first attacker loses about half again as often as it wins, which a clean 50/50 seat split cannot show.</p></section><figure class="chart-block full-width"><svg viewBox="0 0 880 340" role="img" class="chart" aria-label="Play reaches the 6-card cap in 1109 games and never exceeds it">
+<text x="0" y="0" class="c-title">Play reaches the 6-card cap in 1109 games and never exceeds it</text>
 <text x="0" y="18" class="c-sub">Games by maximum attacks on the table in a round</text>
 <line x1="68" y1="278.0" x2="762" y2="278.0" class="c-grid"/>
-<text x="60" y="281.5" class="c-tick" text-anchor="end">-127213.060</text>
+<text x="60" y="281.5" class="c-tick" text-anchor="end">-127879.360</text>
 <line x1="68" y1="229.2" x2="762" y2="229.2" class="c-grid"/>
-<text x="60" y="232.7" class="c-tick" text-anchor="end">+66686.764</text>
+<text x="60" y="232.7" class="c-tick" text-anchor="end">+67036.384</text>
 <line x1="68" y1="180.4" x2="762" y2="180.4" class="c-grid"/>
-<text x="60" y="183.9" class="c-tick" text-anchor="end">+260586.588</text>
+<text x="60" y="183.9" class="c-tick" text-anchor="end">+261952.128</text>
 <line x1="68" y1="131.6" x2="762" y2="131.6" class="c-grid"/>
-<text x="60" y="135.1" class="c-tick" text-anchor="end">+454486.412</text>
+<text x="60" y="135.1" class="c-tick" text-anchor="end">+456867.872</text>
 <line x1="68" y1="82.8" x2="762" y2="82.8" class="c-grid"/>
-<text x="60" y="86.3" class="c-tick" text-anchor="end">+648386.236</text>
+<text x="60" y="86.3" class="c-tick" text-anchor="end">+651783.616</text>
 <line x1="68" y1="34.0" x2="762" y2="34.0" class="c-grid"/>
-<text x="60" y="37.5" class="c-tick" text-anchor="end">+842286.060</text>
+<text x="60" y="37.5" class="c-tick" text-anchor="end">+846699.360</text>
 <rect x="97.7" y="243.0" width="48.3" height="35.0" fill="#4f9cf9" rx="1"/>
-<text x="121.9" y="238.0" class="c-value" text-anchor="middle">12035.000</text>
+<text x="121.9" y="238.0" class="c-value" text-anchor="middle">12034.000</text>
 <text x="125.8" y="294" class="c-cat" text-anchor="middle">1</text>
 <rect x="213.4" y="186.1" width="48.3" height="91.9" fill="#4f9cf9" rx="1"/>
-<text x="237.6" y="181.1" class="c-value" text-anchor="middle">237913.000</text>
+<text x="237.6" y="181.1" class="c-value" text-anchor="middle">239240.000</text>
 <text x="241.5" y="294" class="c-cat" text-anchor="middle">2</text>
 <rect x="329.1" y="66.3" width="48.3" height="211.7" fill="#4f9cf9" rx="1"/>
-<text x="353.2" y="61.3" class="c-value" text-anchor="middle">713970.000</text>
+<text x="353.2" y="61.3" class="c-value" text-anchor="middle">717711.000</text>
 <text x="357.2" y="294" class="c-cat" text-anchor="middle">3</text>
-<rect x="444.7" y="206.8" width="48.3" height="71.2" fill="#4f9cf9" rx="1"/>
-<text x="468.9" y="201.8" class="c-value" text-anchor="middle">155865.000</text>
+<rect x="444.7" y="208.0" width="48.3" height="70.0" fill="#4f9cf9" rx="1"/>
+<text x="468.9" y="203.0" class="c-value" text-anchor="middle">151530.000</text>
 <text x="472.8" y="294" class="c-cat" text-anchor="middle">4</text>
-<rect x="560.4" y="241.2" width="48.3" height="36.8" fill="#4f9cf9" rx="1"/>
-<text x="584.6" y="236.2" class="c-value" text-anchor="middle">19130.000</text>
+<rect x="560.4" y="241.4" width="48.3" height="36.6" fill="#4f9cf9" rx="1"/>
+<text x="584.6" y="236.4" class="c-value" text-anchor="middle">18392.000</text>
 <text x="588.5" y="294" class="c-cat" text-anchor="middle">5</text>
 <rect x="676.1" y="245.7" width="48.3" height="32.3" fill="#4f9cf9" rx="1"/>
-<text x="700.2" y="240.7" class="c-value" text-anchor="middle">1103.000</text>
+<text x="700.2" y="240.7" class="c-value" text-anchor="middle">1109.000</text>
 <text x="704.2" y="294" class="c-cat" text-anchor="middle">6</text>
 <text x="14" y="38" class="c-axis" transform="rotate(-90 14 38)" text-anchor="end">value</text>
 <rect x="768" y="26" width="10" height="10" rx="1" fill="#4f9cf9"/>
 <text x="783" y="35" class="c-legend">Games by maximum attacks on the table in a round</text>
-</svg></figure><div class="table-wrap"><table><thead><tr><th>Throw-in limit</th><th>Value</th></tr></thead><tbody><tr><td>Rule</td><td>min(defender&#x27;s current hand, THROWIN_CAP)</td></tr><tr><td>THROWIN_CAP</td><td>6</td></tr><tr><td>Observed maximum</td><td>6</td></tr><tr><td>Games reaching the cap</td><td>1103</td></tr><tr><td>Observed within the rule</td><td>True</td></tr></tbody></table></div><section class="note"><h2>The throw-in rule sensitivity is unmeasured</h2><p>The throwin_defense_ranks sweep was NOT run for this dataset, so how much the result depends on that reading of the throw-in rule is UNMEASURED. No rate is shown for it: a zero would read as &#x27;measured, and it is zero&#x27;.</p></section><section class="note"><h2>The 36 vs 52 deck check was not run</h2><p>The 36 vs 52 deck sensitivity check was NOT run: this dataset played only the 36-card deck, so deck 52 is UNMEASURED. No rate is reported for it -- a zero would read as &#x27;measured, and it is zero&#x27;, which is a different and false claim.</p></section><section class="quality"><h2>Data quality</h2><div><span class="quality-item"><b>anomalies</b> 0</span><span class="quality-item"><b>clean</b> True</span><span class="quality-item"><b>flag_redeals_exceeded</b> 0</span><span class="quality-item"><b>games</b> 1140016</span><span class="quality-item"><b>undecided_games</b> 0</span></div></section><section class="band provenance"><h2>Sources and method</h2><div class="prov-grid"><div class="prov-row"><span class="prov-key">games</span><span class="prov-val">1,140,016</span></div><div class="prov-row"><span class="prov-key">deck</span><span class="prov-val">36 cards</span></div><div class="prov-row"><span class="prov-key">seed</span><span class="prov-val">0</span></div><div class="prov-row"><span class="prov-key">evaluation weights</span><span class="prov-val">3.0, 2.0, 0.5, 0.3, 1.5</span></div><div class="prov-row"><span class="prov-key">search depth</span><span class="prov-val">2</span></div><div class="prov-row"><span class="prov-key">memory horizon</span><span class="prov-val">unbounded</span></div><div class="prov-row"><span class="prov-key">particle budget</span><span class="prov-val">100</span></div><div class="prov-row"><span class="prov-key">engine / rules / schema</span><span class="prov-val">2 / 2 / 4</span></div></div></section>
+</svg></figure><div class="table-wrap"><table><thead><tr><th>Throw-in limit</th><th>Value</th></tr></thead><tbody><tr><td>Rule</td><td>min(defender&#x27;s current hand, THROWIN_CAP)</td></tr><tr><td>THROWIN_CAP</td><td>6</td></tr><tr><td>Observed maximum</td><td>6</td></tr><tr><td>Games reaching the cap</td><td>1109</td></tr><tr><td>Observed within the rule</td><td>True</td></tr></tbody></table></div><section class="note"><h2>The throw-in rule sensitivity is unmeasured</h2><p>The throwin_defense_ranks sweep was NOT run for this dataset, so how much the result depends on that reading of the throw-in rule is UNMEASURED. No rate is shown for it: a zero would read as &#x27;measured, and it is zero&#x27;.</p></section><section class="quality"><h2>Data quality</h2><div><span class="quality-item"><b>anomalies</b> 0</span><span class="quality-item"><b>clean</b> True</span><span class="quality-item"><b>flag_redeals_exceeded</b> 0</span><span class="quality-item"><b>games</b> 1140016</span><span class="quality-item"><b>undecided_games</b> 0</span></div></section><section class="band provenance"><h2>Sources and method</h2><div class="prov-grid"><div class="prov-row"><span class="prov-key">games</span><span class="prov-val">1,140,016</span></div><div class="prov-row"><span class="prov-key">deck</span><span class="prov-val">36 cards</span></div><div class="prov-row"><span class="prov-key">seed</span><span class="prov-val">1</span></div><div class="prov-row"><span class="prov-key">evaluation weights</span><span class="prov-val">3.0, 2.0, 0.5, 0.3, 0.5</span></div><div class="prov-row"><span class="prov-key">search depth</span><span class="prov-val">2</span></div><div class="prov-row"><span class="prov-key">memory horizon</span><span class="prov-val">unbounded</span></div><div class="prov-row"><span class="prov-key">particle budget</span><span class="prov-val">100</span></div><div class="prov-row"><span class="prov-key">engine / rules / schema</span><span class="prov-val">3 / 2 / 4</span></div></div></section>
 </body>
 </html>

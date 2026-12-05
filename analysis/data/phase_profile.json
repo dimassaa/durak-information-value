@@ -37,15 +37,15 @@
   "deck_size": 36,
   "games_ending_in_phase": [
     {
-      "games": 44,
+      "games": 22,
       "phase": 0
     },
     {
-      "games": 1090,
+      "games": 545,
       "phase": 1
     },
     {
-      "games": 2278898,
+      "games": 1139449,
       "phase": 2
     }
   ],
@@ -53,5 +53,6 @@
   "per_phase_delta": null,
   "per_phase_delta_admissible": false,
   "phase_definition": "cut on the draw pile: early, mid, late",
+  "total_games": 1140016,
   "why_not": "every phase variable is produced by the arms' own actions, so conditioning the delta on it selects on the treatment -- the error that made this project retract a curve. The one stratifier fixed before the first card is played is the opening deal's trump count, which is reported in `trump_stratification`."
 }

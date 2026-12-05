@@ -25,14 +25,15 @@ from durak.evaluation import SELECTED_WEIGHTS
 # rather than fail at configuration time.
 MAX_SEED = 2**31 - 1
 
-# Hand-justified leaf-evaluation weights, in the order the evaluation function
-# consumes them: card-count differential, trump differential, high-card
-# differential (rank >= 10), attacker-role term, deck-exhausted term.
+# Leaf-evaluation weights, in the order the evaluation function consumes them:
+# card-count differential, trump differential, high-card differential (rank >= 10),
+# attacker-role term, deck-exhausted term.
 #
-# These are deliberately NOT tuned against opponents. Tuning them would confound
-# algorithm quality with tuning budget and would risk giving the informed and
-# uninformed arms different budgets, which would corrupt the primary metric. The
-# grid in analysis/sweeps.py perturbs these to show how much the result moves.
+# The default is the PANEL-SELECTED and frozen vector, not hand-justified and not the
+# original incumbent. It was chosen on absolute strength against a fixed five-opponent
+# panel, never on the measured delta; `evaluation.SELECTED_WEIGHTS` carries the rule and
+# the per-opponent intervals. Both search arms share it, which is what keeps the primary
+# metric a comparison of beliefs rather than of tuning budgets.
 #: The project's frozen instrument, not the original incumbent. See `evaluation.SELECTED_WEIGHTS` for
 #: how it was chosen and why selection on the delta was forbidden. One definition, imported: two
 #: literals that must agree is a pair of literals that will disagree.

@@ -75,7 +75,9 @@ SEARCH_DEPTH = int(os.environ.get("DURAK_SEARCH_DEPTH", "2"))
 #: same policy twelve times. That is not a hypothetical -- it is exactly what flattened the depth sweep.
 #:
 #: Comma-separated, five terms, in `durak.evaluation.EVAL_WEIGHTS` order: card count, trumps, high cards,
-#: role, deck exhausted. The default is the incumbent, so an unset variable changes nothing.
+#: role, deck exhausted. The default is the PANEL-SELECTED frozen vector (`SELECTED_WEIGHTS`), chosen on
+#: strength against a fixed five-opponent panel and never on the measured delta; see `evaluation.py` for
+#: the rule and the per-opponent intervals. An unset variable therefore changes nothing.
 _DEFAULT_WEIGHTS = ",".join(str(v) for v in SELECTED_WEIGHTS)
 WEIGHTS = tuple(float(x) for x in os.environ.get("DURAK_EVAL_WEIGHTS", _DEFAULT_WEIGHTS).split(","))
 

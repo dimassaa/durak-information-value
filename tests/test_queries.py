@@ -25,10 +25,12 @@ from analysis.queries import (
     build_all,
     data_quality,
     deck_split,
+    effective_resolution,
     endgame_degeneracy,
     game_length,
     opponent_independent_strength,
     pairwise_matchups,
+    phase_profile,
     price_of_information,
     rule_variant_comparison,
     rules_and_dealing,
@@ -765,3 +767,124 @@ def _single_cell_dataset(target, games: int, wins: int, strategies) -> None:
     for level, dtype, name in ((2, "ROUND_DTYPE", "rounds"), (3, "MOVE_DTYPE", "moves")):
         write_parquet(np.zeros(0, dtype=getattr(engine_module, dtype)), target / name,
                       level=level, run_id=0, ensure_empty=True)
+
+
+# --- effective resolution and the phase-total invariant -------------------------------
+
+
+def _resolution_dataset(target) -> None:
+    """Four games; one search arm per game except a search-vs-search row that must be excluded."""
+    import numpy as np
+
+    from durak import engine as engine_module
+    from durak.engine import GAME_DTYPE
+    from durak.telemetry import write_parquet
+    from durak.versions import ENGINE_VERSION, RULES_VERSION, SCHEMA_VERSION
+
+    # (p0, p1, distinct hypotheses summed, search decisions): the uniform arm's 200/4 and 300/5 must
+    # average to 55.56, the informed arm must read 1.0, and the (5, 6) game must not contribute.
+    cells = [
+        (SEARCH_UNIFORM, RANDOM, 200, 4),
+        (RANDOM, SEARCH_UNIFORM, 300, 5),
+        (SEARCH_INFORMED, RANDOM, 3, 3),
+        (SEARCH_UNIFORM, SEARCH_INFORMED, 999, 9),
+    ]
+    records = np.zeros(len(cells),
+                       dtype=np.dtype(GAME_DTYPE.descr + [("first_attacker_regime", "U32")]))
+    for i, (p0, p1, hypotheses, decisions) in enumerate(cells):
+        records[i]["run_id"] = 0
+        records[i]["game_index"] = i
+        records[i]["pairing_index"] = i
+        records[i]["deck_size"] = 36
+        records[i]["strategy_p0"] = p0
+        records[i]["strategy_p1"] = p1
+        records[i]["engine_version"] = ENGINE_VERSION
+        records[i]["rules_version"] = RULES_VERSION
+        records[i]["schema_version"] = SCHEMA_VERSION
+        records[i]["winner"] = 0
+        records[i]["rounds"] = 3
+        records[i]["first_attacker_regime"] = "RULE_DERIVED"
+        records[i]["distinct_hypotheses_sum"] = hypotheses
+        records[i]["search_decisions"] = decisions
+    write_parquet(records, target / "games", level=1)
+    for level, dtype, name in ((2, "ROUND_DTYPE", "rounds"), (3, "MOVE_DTYPE", "moves")):
+        write_parquet(np.zeros(0, dtype=getattr(engine_module, dtype)), target / name,
+                      level=level, run_id=0, ensure_empty=True)
+
+
+def test_effective_resolution_attributes_each_game_to_one_arm(tmp_path):
+    """The counters cover both seats, so a search-vs-search game cannot be split and must be excluded.
+
+    Uniform is 500 distinct over 9 decisions (200 + 300, not the 999/9 that belongs to both arms); the
+    informed arm reads exactly 1.0, which is also the internal check that the arms were not mixed.
+    """
+    root = tmp_path / "resolution"
+    _resolution_dataset(root)
+
+    result = effective_resolution(root)
+
+    rows = {r["strategy_id"]: r for r in result["rows"]}
+    assert rows[SEARCH_UNIFORM]["decisions"] == 9
+    assert rows[SEARCH_UNIFORM]["mean_hypotheses"] == pytest.approx(500 / 9)
+    assert rows[SEARCH_INFORMED]["mean_hypotheses"] == pytest.approx(1.0)
+    assert result["nominal_particle_count"] == 100
+    assert result["informed_is_single_hypothesis"] is True
+
+
+def _phase_dataset(target) -> None:
+    """Two games whose final round carries TWO level-2 rows, the shape that double-counted endings."""
+    import numpy as np
+
+    from durak import engine as engine_module
+    from durak.engine import GAME_DTYPE, ROUND_DTYPE
+    from durak.telemetry import write_parquet
+    from durak.versions import ENGINE_VERSION, RULES_VERSION, SCHEMA_VERSION
+
+    games = np.zeros(2, dtype=np.dtype(GAME_DTYPE.descr + [("first_attacker_regime", "U32")]))
+    for i in range(2):
+        games[i]["run_id"] = 0
+        games[i]["game_index"] = i
+        games[i]["pairing_index"] = 0
+        games[i]["deck_size"] = 36
+        games[i]["strategy_p0"] = SEARCH_UNIFORM
+        games[i]["strategy_p1"] = RANDOM
+        games[i]["engine_version"] = ENGINE_VERSION
+        games[i]["rules_version"] = RULES_VERSION
+        games[i]["schema_version"] = SCHEMA_VERSION
+        games[i]["winner"] = 0
+        games[i]["rounds"] = 3
+        games[i]["first_attacker_regime"] = "RULE_DERIVED"
+    write_parquet(games, target / "games", level=1)
+
+    rounds = np.zeros(8, dtype=ROUND_DTYPE)
+    row = 0
+    for game in range(2):
+        for round_idx, phase in ((0, 0), (1, 1), (2, 2), (2, 2)):
+            rounds[row]["run_id"] = 0
+            rounds[row]["game_index"] = game
+            rounds[row]["pairing_index"] = 0
+            rounds[row]["round_idx"] = round_idx
+            rounds[row]["phase"] = phase
+            rounds[row]["deck_remaining"] = 10 - round_idx
+            rounds[row]["hand_p0"] = 3
+            rounds[row]["hand_p1"] = 3
+            row += 1
+    write_parquet(rounds, target / "rounds", level=2, run_id=0)
+    write_parquet(np.zeros(0, dtype=engine_module.MOVE_DTYPE), target / "moves",
+                  level=3, run_id=0, ensure_empty=True)
+
+
+def test_phase_endings_count_each_game_once(tmp_path):
+    """A game ends exactly once, even though its final round has one level-2 row per player.
+
+    The old `COUNT(*)` produced two endings per game (2,280,032 against 1,140,016), so the
+    "99.95% of games end late" claim was computed over a doubled denominator.
+    """
+    root = tmp_path / "phase"
+    _phase_dataset(root)
+
+    result = phase_profile(root)
+
+    total = sum(e["games"] for e in result["games_ending_in_phase"])
+    assert total == result["total_games"] == 2
+    assert {e["phase"]: e["games"] for e in result["games_ending_in_phase"]}[2] == 2

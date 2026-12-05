@@ -1,0 +1,24 @@
+{
+  "deck_size": 52,
+  "informed_is_single_hypothesis": true,
+  "method": "only games in which exactly one seat is a search arm, so every search decision in the game belongs to that arm; games with both seats searching are excluded",
+  "metric": "effective_resolution",
+  "nominal_particle_count": 100,
+  "note": "the nominal particle budget is not the search's resolution. Drawn hands collide once the candidate set shrinks, so the uniform arm averages over the number reported here.",
+  "rows": [
+    {
+      "decisions": 12687688,
+      "distinct_hypotheses": 1070580160,
+      "mean_hypotheses": 84.3795,
+      "share_of_nominal": 0.843795,
+      "strategy_id": 5
+    },
+    {
+      "decisions": 12758133,
+      "distinct_hypotheses": 12758133,
+      "mean_hypotheses": 1.0,
+      "share_of_nominal": 0.01,
+      "strategy_id": 6
+    }
+  ]
+}

@@ -19,27 +19,27 @@ from reports.dashboard import Document
 
 #: Shown next to the headline number. Not a disclaimer for its own sake: the informed search is
 #: depth-limited, so it does not exploit everything it knows. The measured effect is therefore a floor
-#: on the price of perfect knowledge, and a reader who sees "+0.082" without that word will quote it as
-#: the price. It belongs on the page, not only in the README.
+#: on the price of perfect knowledge, and a reader who sees "+7.48 points" without that word will quote
+#: it as the price. It belongs on the page, not only in the README.
 LOWER_BOUND_CAVEAT = (
     "This is a lower bound on the price of perfect knowledge, not an estimate of it. The informed "
-    "search is depth-limited and evaluates positions one ply ahead, so it does not exploit everything "
-    "it learns. A stronger player with the same information would convert more of it into wins."
+    "search is depth-limited, so it does not exploit everything it learns. A stronger player with the "
+    "same information would convert more of it into wins."
 )
 
 #: Report 2's most important sentence, and the reason it is a constant rather than a computed string.
 #:
-#: Both search arms lose essentially every game to the plain `GREEDY` heuristic. That is a fact about
-#: the POLICIES -- the search is depth-limited and its evaluation is misweighted -- and not about the
-#: engine or about information. A tournament page that ranked strategies and stopped there would let
-#: a reader conclude the search is competitive. It is not. The exact rates are on the page as numbers;
-#: this is the sentence that stops them being read as a strength ranking.
-SEARCH_WEAKNESS_CAVEAT = (
-    "Both search arms are markedly WEAKER than the plain GREEDY heuristic: on this dataset each "
-    "loses essentially every game to it. That is a finding about the policies -- the search is "
-    "depth-limited and its evaluation is misweighted -- and not about the engine or about "
-    "information. Report 1's price of information is measured between the two arms and is unaffected, "
-    "because a weakness shared by both cancels out of that comparison."
+#: The corrected data reverses the pre-fix finding. On this dataset the search arms are the strongest
+#: policies behind CHEATER_DOC -- which is given the opponent's hand outright -- so a page that showed
+#: the matrix without saying so would leave a reader to read the search as weak. The sentence also
+#: keeps the two claims apart: being strong against the field and being worth information to are
+#: different measurements, and the primary result is the difference between the two search arms.
+SEARCH_STRENGTH_CAVEAT = (
+    "Both search arms lead the field behind CHEATER_DOC: SEARCH_INFORMED wins 71.5% of its games and "
+    "SEARCH_UNIFORM 69.2%, against 62.1% for GREEDY and 41.6% for AUTO_DEFEND. That is a finding "
+    "about the policies, not about the engine or about information. Report 1's price of information "
+    "is measured between the two arms and is unaffected by a strength they share, because it cancels "
+    "out of the comparison."
 )
 
 #: Why the two rates on report 2 cannot be quoted interchangeably. A reader comparing this tournament
@@ -133,19 +133,24 @@ def _provenance_items(aggregate_dir) -> list:
     return [(k, v) for k, v in items if v not in ("", None)]
 
 
-def build_report_one(aggregate_dir, out_path) -> Path:
+def build_report_one(aggregate_dir, out_path, deck52_dir=None) -> Path:
     """Report 1: the price of information.
 
     Order is the argument the report makes. The headline number and its lower-bound caveat come first,
     because a reader who stops after the first screen must still have both. The supporting structure --
     how the value moves as the game progresses and as the opponent varies -- comes after, for a reader
     who wants to know whether to believe it.
+
+    `deck52_dir` is optional: when supplied, the deck-52 delta and interval are shown beside the
+    headline instead of the page silently describing one deck while the README cites two.
     """
     aggregate_dir = Path(aggregate_dir)
     out_path = Path(out_path)
+    deck52 = Path(deck52_dir) if deck52_dir is not None else None
 
     meta = _load(aggregate_dir, "meta")
     poi = _load(aggregate_dir, "price_of_information")
+    poi_52 = _load(deck52, "price_of_information") if deck52 is not None else {}
     quality = _load(aggregate_dir, "data_quality")
     dealing = _load(aggregate_dir, "rules_and_dealing")
 
@@ -184,12 +189,11 @@ def build_report_one(aggregate_dir, out_path) -> Path:
     # will read it as "information is worth eight points", which is the claim the project withdrew.
     doc.note_block(
         "This number is a measurement, not a property of information",
-        "It is the delta at one search depth, one evaluation-weight vector, one reading of the throw-in "
-        "rule, and one distribution of dealt trumps. The project's own depth curve moves it by more than "
-        "the width of this interval, and the throw-in rule reading alone moves the win rate by 7.9 points. "
-        "Treat it as one cell of a range. An earlier headline of +0.0799 was withdrawn: it was measured on "
-        "a dataset that predates both the leaf fix and the deck-hiding change, and it did not reproduce "
-        "with the code that replaced it.",
+        "It is the delta at one search depth, one evaluation-weight vector, and one distribution of "
+        "dealt trumps. The project's own depth curve moves it by more than the width of this interval: "
+        "+0.1026 at depth 1 against +0.0730 at depth 4. Treat it as one cell of a range. Earlier "
+        "headlines measured before the leaf fix and the deck-hiding change were withdrawn: they did not "
+        "reproduce with the code that replaced them.",
     )
 
     doc.table(
@@ -204,6 +208,15 @@ def build_report_one(aggregate_dir, out_path) -> Path:
         ],
         sort_keys=[],
     )
+
+    deck_records = _deck_price_records(poi, poi_52)
+    if len(deck_records) > 1:
+        doc.table(
+            ["Deck", "Delta", "95% paired interval", "Paired games"],
+            [[f"deck {r['deck_size']}", r["point"], _interval(r["ci"]), r["n"]]
+             for r in deck_records],
+            sort_keys=[],
+        )
 
     # The caveat sits immediately after the number it qualifies, in its own block, not in a footnote.
     doc.note_block("This is a lower bound", LOWER_BOUND_CAVEAT)
@@ -350,16 +363,60 @@ def _missing_decks_note(deck: dict) -> str:
     )
 
 
-def build_report_two(aggregate_dir, out_path) -> Path:
+def _merged_deck_split(deck: dict, other: dict | None) -> dict:
+    """The deck-split document with the second deck folded in.
+
+    Each aggregate directory is pinned to one deck, so one directory's `deck_split.json` records the
+    other deck as missing. Reading only that file made the report print "not run" beside a README
+    that quotes a deck-52 rate. Merging here is the fix: a deck is missing only when NEITHER
+    directory measured it, and its row is the second directory's own row -- no rate is recomputed.
+    """
+    rows = list(deck.get("rows") or [])
+    if other:
+        seen = {row["deck_size"] for row in rows}
+        rows += [row for row in (other.get("rows") or []) if row["deck_size"] not in seen]
+    rows.sort(key=lambda row: row["deck_size"])
+    present = {row["deck_size"] for row in rows}
+    return {
+        "metric": "deck_split",
+        "rows": rows,
+        "missing_decks": [d for d in (36, 52) if d not in present],
+        "note": "Marginal rates within a deck; they depend on that deck's field.",
+    }
+
+
+def _deck_price_records(primary: dict, other: dict | None) -> list:
+    """The headline delta and interval on each deck that was measured."""
+    records = []
+    for doc in (primary, other):
+        if not doc:
+            continue
+        delta = doc.get("delta") or {}
+        if delta.get("point") is None:
+            continue
+        records.append({
+            "deck_size": doc.get("deck_size"),
+            "point": delta["point"],
+            "ci": delta.get("ci"),
+            "n": (doc.get("informed") or {}).get("n"),
+        })
+    return sorted(records, key=lambda r: r["deck_size"])
+
+
+def build_report_two(aggregate_dir, out_path, deck52_dir=None) -> Path:
     """Report 2: the tournament as a whole.
 
     Order is the argument. The matchup matrix leads because it is the only view on the page whose
     rates do not move with the field, so it is the only one a reader can carry to another study. The
     two weaker views -- the marginal rates and the game-length and throw-in profiles -- follow as
     context, each labelled for what it can and cannot support.
+
+    `deck52_dir` supplies the second deck's split; without it the page can only report the deck the
+    primary aggregate played.
     """
     aggregate_dir = Path(aggregate_dir)
     out_path = Path(out_path)
+    deck52 = Path(deck52_dir) if deck52_dir is not None else None
 
     meta = _load(aggregate_dir, "meta")
     quality = _load(aggregate_dir, "data_quality")
@@ -369,7 +426,10 @@ def build_report_two(aggregate_dir, out_path) -> Path:
     length = _load(aggregate_dir, "game_length") or {}
     throwins = _load(aggregate_dir, "throw_in_efficiency") or {}
     takes = _load(aggregate_dir, "take_behaviour") or {}
-    deck = _load(aggregate_dir, "deck_split") or {}
+    deck = _merged_deck_split(
+        _load(aggregate_dir, "deck_split") or {},
+        _load(deck52, "deck_split") if deck52 is not None else None,
+    )
 
     names = _strategy_names()
     matchup_rows = matchups.get("rows") or []
@@ -382,9 +442,9 @@ def build_report_two(aggregate_dir, out_path) -> Path:
         _meta_items(meta),
     )
 
-    # The weakness caveat goes in the quality block near the top, not in a footnote: it is the
+    # The strength caveat goes in the quality block near the top, not in a footnote: it is the
     # sentence that decides how every ranking on this page should be read.
-    doc.note_block("The search arms are weaker than the heuristic", SEARCH_WEAKNESS_CAVEAT)
+    doc.note_block("The search arms lead the field behind CHEATER_DOC", SEARCH_STRENGTH_CAVEAT)
 
     weakest_rate, weakest_strategy = _weakest_against_greedy(matchup_rows, names)
     self_play = {row["strategy_id"]: row for row in (matchups.get("self_play") or [])}
@@ -425,7 +485,7 @@ def build_report_two(aggregate_dir, out_path) -> Path:
         doc.chart_block(
             "tournament-matchups",
             "The stronger side of every matchup: a bar at the top means the pairing was "
-            "one-sided, and the search arms sit at the bottom against every heuristic",
+            "one-sided, and the search arms sit near the top against every heuristic",
             {
                 # One dataset, one label. A two-series chart here would need a label per ROW,
                 # because each row names different strategies, and a Chart.js dataset carries a
@@ -578,6 +638,18 @@ def build_report_two(aggregate_dir, out_path) -> Path:
             },
         )
 
+    deck_rows = [
+        [f"deck {row['deck_size']}", _name(s["strategy_id"], names), s["games"], s["wins"],
+         s["win_rate"]]
+        for row in (deck.get("rows") or [])
+        for s in (row.get("strategies") or [])
+    ]
+    if deck_rows:
+        doc.table(
+            ["Deck", "Strategy", "Games", "Wins", "Marginal rate"],
+            deck_rows,
+            sort_keys=[],
+        )
     if deck.get("missing_decks"):
         doc.note_block("The 36 vs 52 deck check was not run", _missing_decks_note(deck))
 
@@ -598,7 +670,7 @@ def build_report_two(aggregate_dir, out_path) -> Path:
     return out_path
 
 
-def build_report_three(aggregate_dir, out_path) -> Path:
+def build_report_three(aggregate_dir, out_path, deck52_dir=None) -> Path:
     """Report 3: the rules, the dealing, and how sensitive the result is to reading them two ways.
 
     The degenerate endgame leads. Spec 3.4 makes a last-card attack win outright, and on this
@@ -609,6 +681,7 @@ def build_report_three(aggregate_dir, out_path) -> Path:
     """
     aggregate_dir = Path(aggregate_dir)
     out_path = Path(out_path)
+    deck52 = Path(deck52_dir) if deck52_dir is not None else None
 
     meta = _load(aggregate_dir, "meta")
     quality = _load(aggregate_dir, "data_quality")
@@ -616,7 +689,10 @@ def build_report_three(aggregate_dir, out_path) -> Path:
     hands = _load(aggregate_dir, "wins_by_final_hand_size") or {}
     limits = _load(aggregate_dir, "throw_in_limits") or {}
     dealing = _load(aggregate_dir, "rules_and_dealing") or {}
-    deck = _load(aggregate_dir, "deck_split") or {}
+    deck = _merged_deck_split(
+        _load(aggregate_dir, "deck_split") or {},
+        _load(deck52, "deck_split") if deck52 is not None else None,
+    )
     variants = _load(aggregate_dir, "rule_variant_comparison") or {}
 
     names = _strategy_names()
@@ -835,18 +911,26 @@ def build_report_three(aggregate_dir, out_path) -> Path:
 
 
 def main(argv=None) -> int:
-    """Build every report. Run as `python -m reports.build <aggregate_dir> <out_dir>`."""
+    """Build every report. Run as `python -m reports.build <aggregate_dir> <out_dir> [deck52_dir]`.
+
+    The third argument is the deck-52 aggregate directory. It defaults to the sibling
+    `analysis/data_deck52`, because the committed layout always produces the two decks side by side and
+    a builder that silently described one deck while the README cited two was the defect.
+    """
     import sys
 
     args = argv if argv is not None else sys.argv[1:]
     aggregate_dir = Path(args[0]) if args else Path("analysis/data")
     out_dir = Path(args[1]) if len(args) > 1 else Path("reports/out")
+    deck52_dir = Path(args[2]) if len(args) > 2 else aggregate_dir.parent / "data_deck52"
+    if not deck52_dir.exists():
+        deck52_dir = None
 
     out_dir.mkdir(parents=True, exist_ok=True)
     written = [
-        build_report_one(aggregate_dir, out_dir / "01_price_of_information.html"),
-        build_report_two(aggregate_dir, out_dir / "02_tournament_overview.html"),
-        build_report_three(aggregate_dir, out_dir / "03_rules_and_dealing.html"),
+        build_report_one(aggregate_dir, out_dir / "01_price_of_information.html", deck52_dir),
+        build_report_two(aggregate_dir, out_dir / "02_tournament_overview.html", deck52_dir),
+        build_report_three(aggregate_dir, out_dir / "03_rules_and_dealing.html", deck52_dir),
     ]
     # The figures are rendered ONCE into `assets/figures` and every page embeds those same files, so the
     # README and the reports cannot drift into two truths. `reports.verify_readme` checks the numbers; this
@@ -858,7 +942,7 @@ def main(argv=None) -> int:
     try:
         from reports.figures import build_figures
 
-        written.extend(build_figures(aggregate_dir, FIGURE_DIR))
+        written.extend(build_figures(aggregate_dir, FIGURE_DIR, deck52_dir))
     except ImportError as exc:  # pragma: no cover - exercised only without Matplotlib
         print(f"figures skipped: {exc}", file=sys.stderr)
 

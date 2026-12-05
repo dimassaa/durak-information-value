@@ -272,8 +272,9 @@ def advantage_against_each(agg: Path, out: Path) -> Path:
     ax.set_ylabel("win rate")
     _axes(ax)
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.20), ncols=2)
-    ax.set_title("Knowing the hand pays against every opponent, and pays most against the one\n"
-                 "who does not know yours", loc="left", color=T["--text-primary"], pad=10)
+    ax.set_title("The edge is positive against all six opponents; largest against SEARCH_UNIFORM,\n"
+                 "whose prior cannot see the hand the informed arm reads", loc="left",
+                 color=T["--text-primary"], pad=10)
     return _save(fig, out)
 
 
@@ -322,8 +323,8 @@ def depth_curve(agg: Path, out: Path) -> Path:
     ax.set_ylabel("win-rate delta, informed minus uninformed")
     _axes(ax)
     ax.legend(loc="upper right")
-    ax.set_title("The value of knowing the hand falls as the search gets deeper", loc="left",
-                 color=T["--text-primary"], pad=10)
+    ax.set_title("The value of knowing the hand falls sharply from depth 1 to 2, then flattens",
+                 loc="left", color=T["--text-primary"], pad=10)
     return _save(fig, out)
 
 
@@ -359,7 +360,7 @@ def measured_against_ceiling(agg: Path, out: Path) -> Path:
     ax.set_ylim(min(0, min(measured + ceiling) - 0.01), max(measured + ceiling) + 0.014)
     _axes(ax)
     ax.legend(loc="upper right")
-    ax.set_title("The measured effect reaches the ceiling: there is no headroom left", loc="left",
+    ax.set_title("The measured effect sits at the oracle's ceiling at both depths", loc="left",
                  color=T["--text-primary"], pad=10)
     return _save(fig, out)
 
@@ -404,7 +405,8 @@ def phase_profile(agg: Path, out: Path) -> Path:
     rows = sorted(d["by_phase"], key=lambda r: r["phase"])
     rounds_share = [r["share_of_rounds"] for r in rows]
     ends = {e["phase"]: e["games"] for e in d["games_ending_in_phase"]}
-    end_share = [ends.get(r["phase"], 0) / sum(ends.values()) for r in rows]
+    total_endings = sum(ends.values()) or 1
+    end_share = [ends.get(r["phase"], 0) / total_endings for r in rows]
 
     x = range(len(rows))
     w = 0.36
@@ -458,7 +460,7 @@ def single_card_endgame(agg: Path, out: Path) -> Path:
     ax.set_xlim(0, 1.12)
     ax.set_xlabel("share of wins that are an unopposed last card")
     _axes(ax, xgrid=True, ygrid=False)
-    ax.set_title("Five games in seven end on a card the defender never sees", loc="left",
+    ax.set_title("Most games end on a card the defender never answered", loc="left",
                  color=T["--text-primary"], pad=10)
     return _save(fig, out)
 
@@ -624,6 +626,17 @@ def rules_and_dealing(agg: Path, out: Path) -> Path:
 
 
 # --- the sweeps and the instrument ------------------------------------------------------------------
+def _frozen_label(doc: dict) -> str | None:
+    """The vector the code actually plays, not the top of whichever screen this document holds.
+
+    `weight_sweep.json["selected"]` used to mean the raw top of the ray screen (`cards_3x`), which the
+    surface then superseded with `grid_deck_0.5`. Marking the ray top as frozen presented a discarded
+    instrument as the chosen one, so the figures read `frozen_label` from the selection block instead.
+    """
+    raw_top = ((doc.get("selection") or {}).get("raw_top") or {})
+    return doc.get("frozen_label") or raw_top.get("label") or doc.get("selected")
+
+
 def weight_sweep(agg: Path, out: Path) -> Path:
     """Twelve vectors: strength is the criterion, the delta is recorded but never chosen on."""
     d = _load(agg, "weight_sweep", "by_panel_strength")
@@ -633,23 +646,32 @@ def weight_sweep(agg: Path, out: Path) -> Path:
     rows = list(reversed(d["by_panel_strength"]))
     names = [r["label"] for r in rows]
     strength = [r["panel_mean"] for r in rows]
-    delta = [r["delta"] for r in rows]
+    frozen = _frozen_label(d)
+    present = any(r["label"] == frozen for r in rows)
 
     fig, ax = plt.subplots(figsize=(8.8, 4.2))
     y = range(len(rows))
-    colours = [T["--warning"] if r["label"] == d["selected"] else T["--series-1"] for r in rows]
+    colours = [T["--warning"] if r["label"] == frozen else T["--series-1"] for r in rows]
     ax.barh(y, strength, color=colours, height=0.62, zorder=3)
     for i, (s, r) in enumerate(zip(strength, rows)):
-        mark = "  ← frozen" if r["label"] == d["selected"] else ""
+        mark = "  ← frozen" if r["label"] == frozen else ""
         ax.text(s + 0.008, i, f"{s:.4f}   delta {r['delta']:+.4f}{mark}", va="center",
                 fontsize=8.2, color=T["--text-secondary"])
     ax.set_yticks(list(y))
     ax.set_yticklabels(names, fontsize=8)
     ax.set_xlabel("panel strength — the selection criterion")
-    ax.set_xlim(0, max(strength) * 1.42)
+    ax.set_xlim(0, max(strength) * 1.55)
     _axes(ax, xgrid=True, ygrid=False)
-    ax.set_title("A 4.7× spread in policy strength from the evaluation weights alone", loc="left",
-                 color=T["--text-primary"], pad=10)
+    spread = max(strength) / min(strength) if min(strength) > 0 else float("nan")
+    # The adopted vector was measured on the surface, not in this ray screen. Saying so here stops a
+    # reader from taking the top bar as the instrument the project plays.
+    if not present and frozen:
+        ax.text(max(strength) * 1.03, len(rows) / 2,
+                f"adopted after the surface:\n{frozen}\n"
+                f"weights {', '.join(str(v) for v in (d.get('frozen_weights') or []))}",
+                fontsize=8.2, color=T["--warning"], va="center")
+    ax.set_title(f"A {spread:.1f}× spread in policy strength from the evaluation weights alone",
+                 loc="left", color=T["--text-primary"], pad=10)
     return _save(fig, out)
 
 
@@ -787,58 +809,36 @@ def deck_split(agg: Path, out: Path, other_agg: Path | None = None) -> Path:
 def effective_hypotheses(agg: Path, out: Path) -> Path:
     """How much resolution the search actually had, against the nominal budget.
 
-    Reads the level-1 column directly, because the number is a property of the games rather than of any
-    aggregate: the total distinct hypotheses over all decisions, divided by the decisions.
-
-    Prefers the deck-36 primary dataset and FALLS BACK to the 52-card one, saying which deck it read. The
-    column is recorded per game under the same instrument on both, so the fallback is a measurement rather
-    than an estimate -- but a figure whose caption does not name its deck is a figure whose provenance
-    cannot be checked.
+    Drawn from the committed `effective_resolution` aggregate rather than from the Parquet tree: the
+    attribution rule (only games with exactly one search arm) is a property of the measurement, and a
+    figure re-deriving it here would be a second place for the same number to live -- and the old
+    version read a single parquet file and grouped by seat, which blended the two arms and reported a
+    number that described neither.
     """
-    import duckdb
-
-    root = Path(agg).parent.parent / "datasets"
-    source = None
-    for name in ("primary", "deck52"):
-        files = sorted((root / name).glob("games/deck_size=*/run_id=*/data.parquet"))
-        if files:
-            source = (name, files)
-            break
-    if not source:
+    d = _load(agg, "effective_resolution", "rows")
+    if not d or not d["rows"]:
         return None
-    deck_name, files = source
-
-    con = duckdb.connect()
-    rows = con.execute(f"""
-        SELECT strategy_p0 AS arm,
-               SUM(distinct_hypotheses_sum) AS total,
-               SUM(search_decisions) AS decisions
-        FROM read_parquet('{files[0]}')
-        WHERE search_decisions > 0
-        GROUP BY 1 ORDER BY 1
-    """).fetchall()
-    con.close()
-    if not rows:
-        return None
+    rows = d["rows"]
+    nominal = d.get("nominal_particle_count") or 100
 
     plt = _plt()
-    names = [NAMES.get(r[0], str(r[0])) for r in rows]
-    effective = [r[1] / r[2] for r in rows]
-    nominal = 100
+    names = [NAMES.get(r["strategy_id"], str(r["strategy_id"])) for r in rows]
+    effective = [r["mean_hypotheses"] for r in rows]
+    decisions = sum(r["decisions"] for r in rows)
 
     fig, ax = plt.subplots(figsize=(8.0, 3.4))
     y = range(len(rows))
     ax.barh(y, effective, color=T["--series-1"], height=0.55, zorder=3)
     for i, (v, r) in enumerate(zip(effective, rows)):
-        ax.text(v + 1.2, i, f"{v:.1f} of {nominal}  ({r[2]:,} decisions)", va="center",
+        ax.text(v + 1.2, i, f"{v:.1f} of {nominal}  ({r['decisions']:,} decisions)", va="center",
                 fontsize=8.4, color=T["--text-secondary"])
     ax.set_yticks(list(y))
     ax.set_yticklabels(names, fontsize=8.4)
     ax.set_xlabel("distinct opponent-hand hypotheses per decision")
-    ax.set_xlim(0, 128)
+    ax.set_xlim(0, max(nominal * 1.28, max(effective) * 1.3))
     _axes(ax, xgrid=True, ygrid=False)
-    ax.set_title("The nominal budget of 100 overstates the search's real resolution\n"
-                 f"(deck {deck_name}, {rows[0][2] + rows[-1][2]:,} decisions across the arms shown)",
+    ax.set_title("The nominal budget of 100 overstates the uniform search's real resolution\n"
+                 f"(deck {d.get('deck_size', 36)}, {decisions:,} decisions across the arms shown)",
                  loc="left", color=T["--text-primary"], pad=10)
     return _save(fig, out)
 
@@ -879,13 +879,13 @@ def _variants_by_strength(agg_dir, metric):
     names = [r["label"] for r in rows]
     strength = [r["panel_mean"] for r in rows]
 
+    frozen = _frozen_label(d)
     fig, ax = plt.subplots(figsize=(8.8, 0.42 * len(rows) + 1.6))
     y = range(len(rows))
-    colours = [T["--warning"] if r["label"] == d.get("selected") else T["--series-1"]
-               for r in rows]
+    colours = [T["--warning"] if r["label"] == frozen else T["--series-1"] for r in rows]
     ax.barh(y, strength, color=colours, height=0.62, zorder=3)
     for i, (s, r) in enumerate(zip(strength, rows)):
-        mark = "  ← selected" if r["label"] == d.get("selected") else ""
+        mark = "  ← frozen" if r["label"] == frozen else ""
         ax.text(s + 0.008, i, f"{s:.4f}   delta {r['delta']:+.4f}{mark}", va="center",
                 fontsize=8.2, color=T["--text-secondary"])
     ax.set_yticks(list(y))
@@ -893,8 +893,9 @@ def _variants_by_strength(agg_dir, metric):
     ax.set_xlabel("panel strength")
     ax.set_xlim(0, max(strength) * 1.42)
     _axes(ax, xgrid=True, ygrid=False)
-    title = ("A stronger vector exists: the surface found one this pass" if metric == "weight_surface"
-             else "A 4.7x spread in policy strength from the evaluation weights alone")
+    title = ("The adopted vector is the strongest cell on the surface, not merely a top ray"
+             if metric == "weight_surface"
+             else "The evaluation weights span the whole strength range of the field")
     ax.set_title(title, loc="left", color=T["--text-primary"], pad=10)
     return fig
 
@@ -931,7 +932,7 @@ ALL_FIGURES = {
     "phase_profile": phase_profile,
 }
 
-def build_figures(aggregate_dir: Path, out_dir: Path) -> list:
+def build_figures(aggregate_dir: Path, out_dir: Path, deck52_dir: Path | None = None) -> list:
     """Render every figure the aggregates can supply, and return the paths.
 
     Kept as one entry point because the tests hold two properties of the whole set: the bytes must be
@@ -939,12 +940,20 @@ def build_figures(aggregate_dir: Path, out_dir: Path) -> list:
     every build is a diff nobody reads), and a perturbed JSON must move the PNG (a figure that does not
     follow its data is a picture of something else).
 
+    `deck52_dir` is the second aggregate directory. The deck split is the one figure that needs two
+    instruments, and the builder passes it explicitly so the README's two-deck claim is drawn from a
+    measurement rather than a "not run" note.
+
     DPI is pinned and no timestamp reaches the PNG, which is what makes the first property hold.
     """
     out_dir = Path(out_dir)
+    deck52_dir = Path(deck52_dir) if deck52_dir is not None else Path(aggregate_dir).parent / "data_deck52"
     written = []
     for name, fn in ALL_FIGURES.items():
-        path = fn(Path(aggregate_dir), out_dir / f"{name}.png")
+        if name == "deck_split":
+            path = fn(Path(aggregate_dir), out_dir / f"{name}.png", deck52_dir)
+        else:
+            path = fn(Path(aggregate_dir), out_dir / f"{name}.png")
         if path is not None:
             written.append(path)
     return written

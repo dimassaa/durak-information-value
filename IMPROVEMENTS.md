@@ -21,6 +21,68 @@ message or a report still resolves.
 `_filter_particles` are dead code in the live path, and deleting them or wiring them in as a measurable
 alternative arm is the owner's call.
 
+## Model-defect correction (2026-12-01, engine v3)
+
+Two model defects were found after the v2 publication. **All v2 search and CONSERVATIVE numbers are
+withdrawn**; the engine-v3 aggregates replace them. The pre-fix numbers remain in git history and in
+`results/probe/`, and are cited nowhere else.
+
+### Zero-padded deck hypotheses
+
+`_deck_hypotheses` allocated `(k, n_unseen)` and filled only `n_unseen - hand_size` columns, leaving a
+trailing run of zeros. Card id 0 is a real card, so the search read every unfilled slot as the same
+physical card: the hypothesis set was malformed, and the two arms' beliefs were built over a deck wider
+than the one being played. The fix allocates `(k, n_unseen - width)` and returns `(k, 0)` when no
+non-hand card remains. A regression test pins the compact width; the pre-fix code fails it with a
+`(k, 30)` shape against the expected `(k, 24)`.
+
+Before/after probe (`_depth_curve.py 2 4000 1`, 8,000 head-to-head games at depth 2):
+
+| probe | informed | uniform | delta | notes |
+|---|---|---|---|---|
+| before | 0.5356 | 0.4643 | +0.0713 [+0.0558, +0.0867] | pre-fix, engine v2 |
+| after | 0.5379 | 0.4622 | +0.0757 [+0.0603, +0.0912] | corrected engine v3 |
+
+The probe is the before/after evidence, not a publication number. The movement is attributable to the
+deck-hypothesis width fix; the CONSERVATIVE fix below is latent and cannot move a CONSERVATIVE action on
+its own.
+
+### CONSERVATIVE marginal indexing
+
+`policy_conservative` indexed the unseen cards by the card's POSITION in the unseen array instead of by
+the card id, so the marginal it built was attached to the wrong cards whenever the unseen set was not
+`0..n-1`. The fix indexes by card id. It is **latent on this dataset**: no reachable position changes a
+CONSERVATIVE action, and the probe attributes no movement to it. It is recorded because a wrong marginal
+is a wrong policy even when it happens not to fire.
+
+### Frozen vector and the selection evidence
+
+The evaluation vector is `(3.0, 2.0, 0.5, 0.3, 0.5)`, re-frozen on the corrected engine. Selection was on
+absolute strength against a fixed five-opponent panel (`RANDOM`, `GREEDY`, `AUTO_DEFEND`, `CONSERVATIVE`,
+`CHEATER_DOC`) at 10,000 games per opponent, never on the measured delta. The rule keeps the previous
+vector only if the candidate's and the previous vector's 95% Wilson intervals overlap on all five
+opponents; four overlap and `CHEATER_DOC` does not, so `grid_deck_0.5` was adopted at panel mean 0.7368
+against 0.7271 for `cards_3x`. The deltas (+0.0752 candidate, +0.0742 previous) are recorded in
+`analysis/data/selection.json` and were never the criterion. The weight documents now name the frozen
+vector as `selected`; the raw top of the ray screen is kept as `top_ray` so `cards_3x` is not presented
+as the instrument.
+
+### Defects found while rebuilding the reports (Task 14)
+
+- **The phase-ending total was doubled.** `phase_profile` counted level-2 ROWS at each game's final
+  round, and that round carries one row per player, so the endings summed to 2,280,032 against 1,140,016
+  games — exactly a factor of two. `COUNT(DISTINCT ...)` and an invariant against `data_quality.games`
+  now make the claim "99.95% of games end late" a per-game statement. The late count is 1,139,449.
+- **The per-opponent sign "flip" was the orientation bug returning.** A derived correction claimed
+  informed was worse than uniform against `CHEATER_DOC` by 0.0379. That value is `win_rate_b` on rows
+  where the search arm is the first-named side — i.e. the CHEATER_DOC rate, not the search arm's. The
+  committed counts are 24,243 informed wins against 22,235 uniform, both out of 53,024, so the gap is
+  **+0.0379** and the advantage is positive against all six opponents. `reports/verify_readme.py` now
+  checks the sign from the matchup matrix rather than trusting prose.
+- **The deck-52 row was invisible to the reports.** `reports.build` read one aggregate directory, so it
+  printed "not run" beside a README that quoted a deck-52 rate. The builder now takes both aggregate
+  directories and merges the second deck's own row; nothing is recomputed.
+
 ## Index
 
 | # | status | one-line statement |

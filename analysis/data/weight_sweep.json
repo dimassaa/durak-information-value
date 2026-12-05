@@ -434,10 +434,18 @@
     }
   ],
   "engine_version": 3,
+  "frozen_label": "grid_deck_0.5",
+  "frozen_weights": [
+    3.0,
+    2.0,
+    0.5,
+    0.3,
+    0.5
+  ],
   "metric": "weight_sweep",
   "note": "selection is on panel strength; the delta at every vector is recorded and published across all of them",
-  "selected": "cards_3x",
-  "selected_weights": "3.0,2.0,0.5,0.3,1.5",
+  "selected": "grid_deck_0.5",
+  "selected_weights": "3.0,2.0,0.5,0.3,0.5",
   "selection": {
     "candidate": {
       "delta": 0.0752,
@@ -563,5 +571,10 @@
     "selection_criterion": "absolute strength against the fixed panel, never the delta"
   },
   "selection_criterion": "absolute strength against a fixed panel, never the delta",
+  "top_ray": {
+    "label": "cards_3x",
+    "panel_mean": 0.7271,
+    "weights": "3.0,2.0,0.5,0.3,1.5"
+  },
   "variants_measured": 12
 }

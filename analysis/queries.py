@@ -467,6 +467,81 @@ def pairwise_matchups(dataset_dir) -> dict:
     }
 
 
+def effective_resolution(dataset_dir) -> dict:
+    """How many DISTINCT opponent-hand hypotheses the uninformed search actually averaged over.
+
+    `PARTICLE_COUNT` is the nominal budget: how many hands the uniform arm draws per decision. Drawn
+    hands collide as the candidate set shrinks, so the number of *distinct* beliefs the search averages
+    over is smaller, and a report that quotes the nominal 100 describes a budget rather than the
+    resolution that budget bought.
+
+    The attribution is the delicate part. The per-game counters `distinct_hypotheses_sum` and
+    `search_decisions` cover BOTH seats, and in a search-vs-search pairing the two arms' contributions
+    cannot be separated from level 1. So this query keeps only games in which exactly one seat is a
+    search arm: every search decision in such a game belongs to that arm, and the sum is attributable.
+    With both seats searching the mean would be a blend of 1 (the informed arm) and ~77 (the uniform
+    arm), a number that describes neither.
+
+    The informed arm is the internal check: it reads the hand as a single particle, so its mean must be
+    exactly 1. A departure means the two arms' counters have been mixed, and it raises rather than
+    publishing a blended number.
+    """
+    con = _connect(dataset_dir)
+    rows = con.execute(f"""
+        WITH participation AS (
+            SELECT strategy_p0 AS arm, strategy_p1 AS other,
+                   distinct_hypotheses_sum AS hypotheses, search_decisions AS decisions
+            FROM games
+            WHERE deck_size = {PRIMARY_DECK_SIZE}
+            UNION ALL
+            SELECT strategy_p1 AS arm, strategy_p0 AS other,
+                   distinct_hypotheses_sum AS hypotheses, search_decisions AS decisions
+            FROM games
+            WHERE deck_size = {PRIMARY_DECK_SIZE}
+        )
+        SELECT arm, SUM(hypotheses) AS hypotheses, SUM(decisions) AS decisions
+        FROM participation
+        WHERE decisions > 0
+          AND arm IN ({SEARCH_UNIFORM}, {SEARCH_INFORMED})
+          AND other NOT IN ({SEARCH_UNIFORM}, {SEARCH_INFORMED})
+        GROUP BY 1 ORDER BY 1
+    """).fetchall()
+    con.close()
+
+    nominal = int(_read_manifest_settings(dataset_dir).get("particle_count", 100))
+    measured = []
+    for arm, hypotheses, decisions in rows:
+        mean = float(hypotheses) / int(decisions) if decisions else None
+        measured.append({
+            "strategy_id": int(arm),
+            "decisions": int(decisions),
+            "distinct_hypotheses": int(hypotheses),
+            "mean_hypotheses": mean,
+            "share_of_nominal": (mean / nominal) if mean is not None else None,
+        })
+
+    informed = next((r for r in measured if r["strategy_id"] == SEARCH_INFORMED), None)
+    if informed is not None and abs(informed["mean_hypotheses"] - 1.0) > 1e-9:
+        raise ValueError(
+            "the informed arm reports "
+            f"{informed['mean_hypotheses']:.6f} distinct hypotheses per decision, not 1.0; "
+            "its decisions have been mixed with the uniform arm's and the aggregate would blend two "
+            "different resolutions into one number"
+        )
+
+    return {
+        "metric": "effective_resolution",
+        "deck_size": PRIMARY_DECK_SIZE,
+        "nominal_particle_count": nominal,
+        "rows": measured,
+        "method": "only games in which exactly one seat is a search arm, so every search decision in "
+                  "the game belongs to that arm; games with both seats searching are excluded",
+        "informed_is_single_hypothesis": informed is not None,
+        "note": "the nominal particle budget is not the search's resolution. Drawn hands collide once "
+                "the candidate set shrinks, so the uniform arm averages over the number reported here.",
+    }
+
+
 def game_length(dataset_dir) -> dict:
     """How long games run, over every participation.
 
@@ -923,6 +998,7 @@ def _build_all(dataset_dir, out_dir, sweeps_dir=None) -> list:
         "rules_and_dealing": rules_and_dealing,
         "data_quality": data_quality,
         "opponent_independent_strength": opponent_independent_strength,
+        "effective_resolution": effective_resolution,
         "pairwise_matchups": pairwise_matchups,
         "game_length": game_length,
         "throw_in_efficiency": throw_in_efficiency,
@@ -1086,8 +1162,13 @@ def phase_profile(dataset_dir) -> dict:
     """).fetchall()
 
     # Where games END, which is the part of the profile that bears on the decisive phase.
+    #
+    # COUNT(DISTINCT ...), not COUNT(*): the final round of every game has more than one row in the
+    # rounds level (one per player's segment of the round), so counting rows double-counted each game
+    # and the phase totals summed to 2,280,032 against 1,140,016 games -- exactly a factor of two.
+    # The invariant below makes that mistake impossible to re-introduce silently.
     endings = con.execute(f"""
-        SELECT r.phase, COUNT(*) AS games
+        SELECT r.phase, COUNT(DISTINCT (r.run_id, r.pairing_index, r.game_index)) AS games
         FROM rounds AS r
         JOIN games AS g
           ON g.run_id = r.run_id AND g.pairing_index = r.pairing_index
@@ -1096,13 +1177,26 @@ def phase_profile(dataset_dir) -> dict:
           AND r.round_idx = g.rounds - 1
         GROUP BY 1 ORDER BY 1
     """).fetchall()
+    total_games = int(con.execute(
+        f"SELECT COUNT(*) FROM games WHERE deck_size = {PRIMARY_DECK_SIZE}").fetchone()[0])
     con.close()
+
+    # An empty level 2 is "not recorded", which is different from an inconsistent one: the fixtures
+    # that exercise the other queries write empty levels. A recorded level 2 is held to the invariant.
+    recorded_rounds = sum(int(n) for _p, n, *_ in by_phase)
+    ending_total = sum(int(n) for _p, n in endings)
+    if recorded_rounds and ending_total != total_games:
+        raise ValueError(
+            f"the phase profile accounts for {ending_total} game endings against {total_games} games. "
+            "A game ends exactly once; a mismatch means the level-2 join duplicated or dropped games."
+        )
 
     total_rounds = sum(int(n) for _p, n, *_ in by_phase) or 1
     return {
         "metric": "phase_profile",
         "deck_size": PRIMARY_DECK_SIZE,
         "phase_definition": "cut on the draw pile: early, mid, late",
+        "total_games": total_games,
         "by_phase": [{
             "phase": int(p), "rounds": int(n), "games": int(g),
             "share_of_rounds": int(n) / total_rounds,

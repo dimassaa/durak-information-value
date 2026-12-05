@@ -559,27 +559,24 @@ def test_report_two_carries_the_intervals_not_just_the_rates(tmp_path):
     assert "0.4975" in html, "an interval bound must be on the page"
 
 
-def test_report_two_says_the_search_arms_are_weaker_than_the_heuristic(tmp_path):
-    """The headline weakness is a finding about the policies and belongs on the page.
+def test_report_two_says_the_search_arms_lead_the_field_behind_cheater_doc(tmp_path):
+    """The corrected strength finding belongs on the page, not a withdrawal of the pre-fix one.
 
-    The search arms lose essentially every game to `GREEDY` on this dataset. A tournament report that
-    ranked strategies without saying so would let a reader conclude the search is competitive. It
-    is not, and the report is where that has to be visible.
-
-    The assertion is on the WORD, not on the number: the number is already pinned by the matrix
-    test, and a test that passed on the number alone would still pass if the sentence were deleted.
+    The pre-fix dataset had both search arms losing to `GREEDY`; the corrected data has them second and
+    third in the field. A report that kept the old "weaker than the heuristic" sentence would contradict
+    its own matrix. The assertion is on the claim, because the numbers are pinned elsewhere.
     """
     from reports.build import build_report_two
 
     agg = _fixture_json_reports_2_3(tmp_path)
     html = build_report_two(agg, tmp_path / "out.html").read_text(encoding="utf-8")
 
-    assert "weaker" in html.lower(), (
-        "the report must state that the search arms are weaker than the heuristic"
-    )
+    assert "lead the field" in html.lower()
+    assert "cheater_doc" in html.lower()
+    assert "weaker than the heuristic" not in html.lower()
     # It has to say what kind of finding that is, or a reader takes it as a verdict on the engine.
     assert "policies" in html.lower()
-    # And it has to say the primary result survives, or the weakness reads as disowning report 1.
+    # And it has to keep the primary result separate, or the strength reads as the headline.
     assert "unaffected" in html.lower()
 
 
@@ -674,6 +671,50 @@ def test_report_three_puts_the_empirical_throw_in_limit_beside_the_written_rule(
 
     assert "THROWIN_CAP" in html
     assert "6" in html
+
+
+def _write_deck52_split(root: Path) -> Path:
+    """The second aggregate directory, carrying only the row report 2 needs to merge."""
+    root.mkdir(parents=True, exist_ok=True)
+    (root / "deck_split.json").write_text(json.dumps({
+        "metric": "deck_split", "missing_decks": [36],
+        "rows": [{"deck_size": 52, "games": 40000, "participations": 80000,
+                  "strategies": [{"strategy_id": 5, "games": 20000, "wins": 10100,
+                                  "win_rate": 0.505},
+                                 {"strategy_id": 6, "games": 20000, "wins": 10200,
+                                  "win_rate": 0.51}]}],
+        "note": "Marginal within a deck.",
+    }), encoding="utf-8")
+    return root
+
+
+def test_report_two_merges_the_deck_52_row_when_both_aggregates_exist(tmp_path):
+    """One directory is pinned to one deck, so the second deck is only visible when merged.
+
+    The report used to read only the primary aggregate and print "not run" while the README quoted a
+    deck-52 rate. The row must come from the second directory's own document, not from arithmetic.
+    """
+    from reports.build import build_report_two
+
+    agg = _fixture_json_reports_2_3(tmp_path)
+    other = _write_deck52_split(tmp_path / "agg52")
+    html = build_report_two(agg, tmp_path / "out.html", other).read_text(encoding="utf-8")
+
+    assert "deck 52" in html, "the second deck's row must be on the page"
+    assert "0.505" in html and "0.51" in html, "the second deck's rates must be its own"
+    assert "not run" not in html.lower(), (
+        "with both aggregates supplied, the deck sensitivity check was run"
+    )
+
+
+def test_report_two_still_names_an_unmeasured_deck_from_one_aggregate(tmp_path):
+    """The merge must not turn absence into a fabricated row: one directory keeps the note."""
+    from reports.build import build_report_two
+
+    agg = _fixture_json_reports_2_3(tmp_path)
+    html = build_report_two(agg, tmp_path / "out.html").read_text(encoding="utf-8")
+
+    assert "not run" in html.lower()
 
 
 def test_report_three_names_the_unplayed_deck_rather_than_reporting_a_zero(tmp_path):

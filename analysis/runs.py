@@ -314,6 +314,54 @@ def _selection(out_dir: Path) -> dict | None:
 _WEIGHT_FAMILIES = ("weight_sweep", "weight_surface")
 
 
+def _weights_key(weights) -> tuple | None:
+    """A weight vector as comparable floats, from either the JSON list or the transcript's "a,b,c"."""
+    if weights is None:
+        return None
+    if isinstance(weights, str):
+        return tuple(float(x) for x in weights.split(","))
+    return tuple(float(x) for x in weights)
+
+
+def _apply_selection(payload: dict, selection: dict | None) -> dict:
+    """Make `selected` mean the vector the code plays, not the top of this particular screen.
+
+    The raw top of the ray sweep (`cards_3x`) was superseded by the surface's `grid_deck_0.5`; a
+    document whose `selected` still named the ray top presented the superseded vector as the chosen
+    instrument. The top of the screen is retained as `top_ray`, and `selected` resolves through the
+    committed `selection.json` -- carrying the frozen label even when that vector was measured in a
+    different family (as `grid_deck_0.5` is measured in `weight_surface`, not `weight_sweep`).
+    """
+    rows = payload.get("by_panel_strength") or []
+    top = rows[0] if rows else None
+    payload["top_ray"] = ({"label": top["label"], "weights": top["weights"],
+                           "panel_mean": top["panel_mean"]} if top else None)
+    payload["selection"] = selection
+    if not selection:
+        return payload
+
+    frozen_weights = selection.get("frozen_weights")
+    key = _weights_key(frozen_weights)
+    match = (next((v for v in rows if _weights_key(v.get("weights")) == key), None)
+             if key is not None else None)
+    label = match["label"] if match else (selection.get("candidate") or {}).get("label")
+    if label is None and selection.get("previous_frozen"):
+        label = selection["previous_frozen"].get("label")
+    if label is None and top is not None:
+        label = top["label"]
+
+    payload["frozen_label"] = label
+    payload["frozen_weights"] = frozen_weights
+    if label is not None:
+        payload["selected"] = label
+        payload["selected_weights"] = (
+            match["weights"] if match is not None
+            else ",".join(str(v) for v in frozen_weights) if frozen_weights is not None
+            else None
+        )
+    return payload
+
+
 def build_run_aggregates(results_dir, out_dir, families=None) -> list:
     """Write one JSON document per experiment family. Returns the written paths.
 
@@ -337,7 +385,7 @@ def build_run_aggregates(results_dir, out_dir, families=None) -> list:
         payload = FAMILIES[name](results_dir)
         payload["engine_version"] = ENGINE_VERSION
         if name in _WEIGHT_FAMILIES:
-            payload["selection"] = selection
+            payload = _apply_selection(payload, selection)
         path = out_dir / f"{name}.json"
         path.write_text(json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n",
                         encoding="utf-8")

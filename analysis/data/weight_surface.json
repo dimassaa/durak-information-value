@@ -326,6 +326,14 @@
     }
   ],
   "engine_version": 3,
+  "frozen_label": "grid_deck_0.5",
+  "frozen_weights": [
+    3.0,
+    2.0,
+    0.5,
+    0.3,
+    0.5
+  ],
   "metric": "weight_surface",
   "note": "measured at 3,000 games per opponent and a 1,500-game delta, against the ray sweep's 10,000/4,000; panel rates here carry wider intervals and are not directly comparable with `weight_sweep`",
   "selected": "grid_deck_0.5",
@@ -455,5 +463,10 @@
     "selection_criterion": "absolute strength against the fixed panel, never the delta"
   },
   "selection_criterion": "absolute strength against a fixed panel, never the delta",
+  "top_ray": {
+    "label": "grid_deck_0.5",
+    "panel_mean": 0.736,
+    "weights": "3.0,2.0,0.5,0.3,0.5"
+  },
   "variants_measured": 9
 }
