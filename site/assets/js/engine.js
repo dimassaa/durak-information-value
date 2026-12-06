@@ -149,6 +149,8 @@ export function viewFor(state, player) {
     trumpCard: state.trumpCard,
     attacker: state.attacker,
     roundIdx: state.roundIdx,
+    bothHaveTrumps: state.bothHaveTrumps,
+    firstAttackerRandomFallback: state.firstAttackerRandomFallback,
     winner: state.winner,
     redeals: state.redeals,
     discard: state.discard.slice(0, state.discardLen),

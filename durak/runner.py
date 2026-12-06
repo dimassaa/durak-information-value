@@ -90,9 +90,9 @@ def info_modes_for(pairing) -> tuple:
     a new search arm has to say which mode it wants or it inherits the prior.
 
     ``SEARCH_INFORMED`` reads the opponent's real hand, ``SEARCH_UNIFORM`` draws from the uniform
-    prior, and ``SUITS`` draws from the prior conditioned on the opponent's suit counts. Every other
-    strategy gets nothing. None of them draws from a stream, so the ``rng_state`` the runner threads
-    through is unused for them -- but the signature is uniform, so it is passed regardless.
+    prior, and ``SUITS`` draws from the prior conditioned on the opponent's suit counts. ``RANDOM``
+    and the search arms advance the threaded ``rng_state``; the deterministic heuristics ignore it.
+    The signature is uniform, so it is passed regardless.
     """
     def mode_for(strategy_id: int) -> int:
         if strategy_id == SEARCH_INFORMED or strategy_id == CHEATER_DOC:

@@ -8,9 +8,10 @@
  * clone, and the next decision must start where that one stopped.
  */
 
-import { viewFor } from "./engine.js";
+import { MAX_ACTIONS_PER_GAME, viewFor } from "./engine.js";
 import {
   EMPTY,
+  MAX_ROUNDS,
   actingPlayer,
   applyAction,
   legalActions,
@@ -69,6 +70,21 @@ export function createSession({
     firstAttackerOverride,
   });
 
+  let actionsTaken = 0;
+
+  /** Mirror the engine loop's hard action and round ceilings; fail loudly here. */
+  function assertWithinLimits() {
+    actionsTaken += 1;
+    if (actionsTaken > MAX_ACTIONS_PER_GAME) {
+      throw new Error(
+        `game exceeded ${MAX_ACTIONS_PER_GAME} actions; refusing to loop`,
+      );
+    }
+    if (state.roundIdx > MAX_ROUNDS) {
+      throw new Error(`game exceeded ${MAX_ROUNDS} rounds; refusing to loop`);
+    }
+  }
+
   /** Apply the model's decision after adopting its RNG streams. */
   async function playModelTurn(events) {
     const decision = await decide(structuredClone(state), 1, opponentId, infoMode);
@@ -82,6 +98,7 @@ export function createSession({
       throw new Error(`model chose illegal action ${decision.action}`);
     }
     applyAction(state, decision.action);
+    assertWithinLimits();
     events.push(eventFor(1, decision.action));
   }
 
@@ -122,6 +139,7 @@ export function createSession({
       }
 
       applyAction(state, action);
+      assertWithinLimits();
       const events = [eventFor(0, action)];
       const model = await runModelLoop();
       return { events: [...events, ...model.events], view: model.view, over: model.over };

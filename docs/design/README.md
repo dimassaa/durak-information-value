@@ -24,8 +24,7 @@ Those reference images are not a prerequisite for implementation.
   fontTools. Licence texts: `OFL-EBGaramond.txt` (The EB Garamond Project
   Authors) and `OFL-HostGrotesk.txt` (The Host Grotesk Project Authors). No font
   is fetched from a CDN at runtime.
-- **Figures** — `advantage_against_each.png`, `phase_profile.png`, and
-  `matchup_matrix.png` are copied unchanged from the study's `assets/figures/`.
+- **Figures** — `advantage_against_each.png` and `phase_profile.png` are copied unchanged from the study's `assets/figures/`.
   `site/tests/assets.test.js` compares their SHA-256 digests so the landing
   cannot drift from the published figures.
 

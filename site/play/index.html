@@ -87,6 +87,7 @@
           </div>
 
           <p class="fatal-error" id="fatal-error" role="alert" hidden></p>
+          <button class="action action--quiet" id="retry" type="button" hidden>Try again</button>
         </div>
       </section>
 
@@ -98,6 +99,7 @@
               <div>
                 <p class="eyebrow">Table</p>
                 <h2 class="board-title" id="board-title">Your game</h2>
+                <p class="opener" id="opener"></p>
               </div>
               <div class="board-meta">
                 <span>Seed <span id="board-seed">1</span></span>
@@ -135,6 +137,10 @@
                 ></div>
                 <div id="actions" class="actions"></div>
                 <p id="status" class="status" aria-live="polite"></p>
+                <p class="keyboard-help">
+                  Tab / Shift-Tab to move · Enter or Space to act · Escape closes
+                  the rules.
+                </p>
               </div>
             </div>
           </div>
@@ -200,10 +206,10 @@
         </p>
         <a
           class="rules__link"
-          href="https://github.com/dimassaa/durak-information-value#what-this-measures"
+          href="https://github.com/dimassaa/durak-information-value/blob/main/docs/superpowers/specs/2026-11-30-browser-play-design.md"
           target="_blank"
           rel="noopener"
-          >Normative rules and method on GitHub</a
+          >Normative rules in the design spec on GitHub</a
         >
       </div>
     </dialog>

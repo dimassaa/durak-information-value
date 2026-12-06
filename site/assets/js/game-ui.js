@@ -14,6 +14,7 @@ import {
   tableDescriptors,
 } from "./board-render.js";
 import { cardLabel, cardName, cardSprite } from "./cards.js";
+import { createPlayState, isCurrent, resetForSetup } from "./play-state.js";
 import { createSession } from "./session.js";
 import {
   ATTACK,
@@ -22,10 +23,10 @@ import {
   STOP,
   TAKE,
   THROW,
-  canonicalState,
   unpackAction,
 } from "./rules.js";
 import { PLAYABLE_STRATEGIES } from "./strategy-map.js";
+import { createModelWorker } from "./worker-client.js";
 
 const OPPONENTS = [
   {
@@ -88,9 +89,11 @@ const els = {
   deal: $("deal"),
   seed: $("seed"),
   fatalError: $("fatal-error"),
+  retry: $("retry"),
   board: $("board"),
   boardSeed: $("board-seed"),
   boardChange: $("board-change"),
+  opener: $("opener"),
   opponentHand: $("opponent-hand"),
   opponentCount: $("opponent-count"),
   deck: $("deck"),
@@ -114,20 +117,15 @@ const els = {
   rulesClose: $("rules-close"),
 };
 
-const state = {
-  deckSize: 36,
-  opponentId: 3,
-  seed: 1,
-  worker: null,
-  session: null,
-  view: null,
-  result: null,
-  busy: false,
-  fatal: null,
-  keyboard: false,
-};
-
 const params = new URLSearchParams(window.location.search);
+
+const state = createPlayState({
+  deckSize: initialDeck(),
+  opponentId: initialOpponent(),
+  seed: initialSeed(),
+  worker: null,
+  keyboard: false,
+});
 
 function initialSeed() {
   const raw = params.get("seed");
@@ -162,98 +160,6 @@ function initialDeck() {
 state.seed = initialSeed();
 state.opponentId = initialOpponent();
 state.deckSize = initialDeck();
-
-/** The worker client. Resolves with the action and the advanced decimal RNG. */
-function createModelWorker(onFailure) {
-  if (typeof Worker === "undefined") {
-    return {
-      error:
-        "This page needs a Web Worker. Serve the site over HTTP (python -m http.server 8000 -d site) in a modern browser.",
-    };
-  }
-
-  let worker;
-  try {
-    worker = new Worker(new URL("./model-worker.js", import.meta.url), {
-      type: "module",
-    });
-  } catch (error) {
-    return {
-      error: `The model worker could not start: ${String(error?.message ?? error)}. Serve the site over HTTP.`,
-    };
-  }
-
-  const pending = new Map();
-  let nextRequestId = 0;
-
-  const rejectAll = (message) => {
-    for (const entry of pending.values()) {
-      entry.reject(new Error(message));
-    }
-    pending.clear();
-    onFailure(message);
-  };
-
-  worker.addEventListener("message", (event) => {
-    const message = event.data;
-    const entry = pending.get(message?.requestId);
-    if (!entry) {
-      return;
-    }
-    pending.delete(message.requestId);
-
-    const endMark = `durak-model-end-${message.requestId}`;
-    performance.mark(endMark);
-    performance.measure(
-      `durak-model-decision-${message.requestId}`,
-      entry.startMark,
-      endMark,
-    );
-
-    if (message.type === "error") {
-      entry.reject(new Error(message.message));
-      return;
-    }
-    entry.resolve({
-      action: message.action,
-      rngP0: message.rngP0,
-      rngP1: message.rngP1,
-    });
-  });
-
-  worker.addEventListener("error", (event) => {
-    rejectAll(
-      `The model worker failed: ${event.message || "unknown error"}. Serve the site over HTTP.`,
-    );
-  });
-
-  return {
-    decide(stateClone, player, strategyId, infoMode) {
-      const requestId = ++nextRequestId;
-      const startMark = `durak-model-start-${requestId}`;
-      performance.mark(startMark);
-
-      return new Promise((resolve, reject) => {
-        pending.set(requestId, { resolve, reject, startMark });
-        try {
-          worker.postMessage({
-            type: "choose",
-            requestId,
-            state: canonicalState(stateClone),
-            strategyId,
-            infoMode,
-          });
-        } catch (error) {
-          pending.delete(requestId);
-          reject(error);
-        }
-      });
-    },
-    terminate() {
-      worker.terminate();
-    },
-  };
-}
 
 function renderSeed() {
   els.seed.textContent = String(state.seed);
@@ -305,11 +211,34 @@ function showFatal(message) {
   state.fatal = message;
   els.fatalError.hidden = false;
   els.fatalError.textContent = message;
+  els.retry.hidden = false;
   els.deal.disabled = true;
   if (state.view) {
     els.status.textContent = message;
     els.status.dataset.state = "error";
   }
+}
+
+function clearFatal() {
+  state.fatal = null;
+  els.fatalError.hidden = true;
+  els.fatalError.textContent = "";
+  els.retry.hidden = true;
+  els.deal.disabled = false;
+}
+
+/** Recreate the worker so recovery does not require a page reload. */
+function resetWorker() {
+  if (state.worker?.terminate) {
+    state.worker.terminate();
+  }
+  state.worker = createModelWorker({ onFailure: showFatal });
+  if (state.worker.error) {
+    showFatal(state.worker.error);
+    return false;
+  }
+  clearFatal();
+  return true;
 }
 
 function updateQuery() {
@@ -345,6 +274,20 @@ function statusText(view) {
       : "Your turn: throw in a matching card or stop.";
   }
   return "Your turn: beat the attack or take.";
+}
+
+/** Why the deal picked the opener, in the same public wording for both seats. */
+function openerText(view) {
+  const you = view.attacker === 0;
+  const who = you ? "You open" : "The model opens";
+  const holder = you ? "you hold" : "it holds";
+  if (view.firstAttackerRandomFallback) {
+    return `${who}: neither player held a trump, and the deal drew for the opener.`;
+  }
+  if (view.bothHaveTrumps) {
+    return `${who}: ${holder} the lowest trump.`;
+  }
+  return `${who}: ${holder} the only trump.`;
 }
 
 function faceCard(descriptor, tableSize = false) {
@@ -527,6 +470,9 @@ function renderBoard() {
 
   const yourTurn = view.canAct && !state.busy && view.winner === EMPTY;
   els.board.dataset.turn = yourTurn ? "you" : "model";
+  els.boardChange.disabled = state.busy;
+  els.change.disabled = state.busy;
+  els.opener.textContent = openerText(view);
   if (state.fatal) {
     els.status.textContent = state.fatal;
     els.status.dataset.state = "error";
@@ -587,20 +533,30 @@ function adopt(snapshot) {
   renderBoard();
 }
 
-async function run(operation) {
+async function run(operation, generation = state.generation) {
+  if (!isCurrent(state, generation)) {
+    return;
+  }
   state.busy = true;
   setThinking(true);
   renderBoard();
 
   try {
     const snapshot = await operation();
+    if (!isCurrent(state, generation)) {
+      return;
+    }
     adopt(snapshot);
   } catch (error) {
-    showFatal(`The game stopped: ${String(error?.message ?? error)}`);
+    if (isCurrent(state, generation)) {
+      showFatal(`The game stopped: ${String(error?.message ?? error)}`);
+    }
   } finally {
-    state.busy = false;
-    setThinking(false);
-    renderBoard();
+    if (isCurrent(state, generation)) {
+      state.busy = false;
+      setThinking(false);
+      renderBoard();
+    }
   }
 }
 
@@ -619,6 +575,8 @@ async function startGame() {
     return;
   }
 
+  state.generation += 1;
+  const generation = state.generation;
   state.result = null;
   els.log.replaceChildren();
   els.result.hidden = true;
@@ -641,7 +599,10 @@ async function startGame() {
     return;
   }
 
-  await run(() => state.session.start());
+  if (!isCurrent(state, generation)) {
+    return;
+  }
+  await run(() => state.session.start(), generation);
 }
 
 async function humanAction(action) {
@@ -651,7 +612,8 @@ async function humanAction(action) {
   if (state.view.winner !== EMPTY) {
     return;
   }
-  await run(() => state.session.humanMove(action));
+  const generation = state.generation;
+  await run(() => state.session.humanMove(action), generation);
 }
 
 function addResultHand(label, cards) {
@@ -710,15 +672,19 @@ function renderResult() {
 }
 
 function showSetup() {
-  state.session = null;
-  state.view = null;
-  state.result = null;
-  state.busy = false;
+  resetForSetup(state);
   els.result.hidden = true;
   els.board.hidden = true;
   els.setup.hidden = false;
+  els.opener.textContent = "";
   els.log.replaceChildren();
-  els.deal.focus();
+  els.boardChange.disabled = false;
+  els.change.disabled = false;
+  if (resetWorker()) {
+    els.deal.focus();
+  } else {
+    els.retry.focus();
+  }
 }
 
 function nextSeed() {
@@ -749,6 +715,12 @@ els.replay.addEventListener("click", () => {
 els.change.addEventListener("click", showSetup);
 els.boardChange.addEventListener("click", showSetup);
 
+els.retry.addEventListener("click", () => {
+  if (resetWorker()) {
+    els.deal.focus();
+  }
+});
+
 els.rulesOpen.addEventListener("click", () => {
   els.rules.showModal();
 });
@@ -775,12 +747,10 @@ document.addEventListener(
   true,
 );
 
-const worker = createModelWorker(showFatal);
+const worker = createModelWorker({ onFailure: showFatal });
+state.worker = worker;
 if (worker.error) {
-  state.worker = worker;
   showFatal(worker.error);
-} else {
-  state.worker = worker;
 }
 
 renderOpponentGrid();

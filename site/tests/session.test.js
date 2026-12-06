@@ -8,11 +8,13 @@ import { createSession } from "../assets/js/session.js";
 /** The exact public view keys before the end-of-game reveal. */
 const VIEW_KEYS = [
   "attacker",
+  "bothHaveTrumps",
   "canAct",
   "currentPlayer",
   "deckLen",
   "deckSize",
   "discard",
+  "firstAttackerRandomFallback",
   "hand",
   "initialDeck",
   "legal",

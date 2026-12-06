@@ -715,17 +715,21 @@ not change the published aggregates.
 - **SUITS `mean_hypotheses` is not publishable yet.** `opponent.distinct_hypotheses` compares only
   adjacent rows, so colliding priors inflate the SUITS arm's mean by 10–50×. Decisions are
   unaffected, but the aggregate is not a valid statistic until the counter is fixed.
-- **Worker-unavailable path is implemented but not browser-exercised.** The page
-  blocks with a "serve over HTTP" alert and disables Deal when `Worker` is
-  missing or the module worker fails. Verify in a browser with workers disabled.
-- **p95 is measured unthrottled only.** The Task 9 browser run recorded p95 2 ms
-  for GREEDY and SEARCH_INFORMED in headless Chromium. The 4× CPU-throttle p95
-  target remains unverified.
-- **APCA is not measured for the play page.** The final contrast test owns it; no
-  APCA compliance is claimed.
-- **390 hand residual risk.** The hand now wraps at ≤720 px instead of clipping
-  its last legal card. A take-heavy hand above twelve cards adds rows and page
-  height; re-check it on a long 52-card game.
+- **Worker recovery is tested, but a real browser with workers disabled is not.**
+  `showSetup()` recreates the worker, clears `fatal`, and re-enables Deal; a retry
+  control re-creates it in place. `game-ui-recovery.test.js` covers failure,
+  absence, generation invalidation, and a fresh worker deciding. The actual
+  browser-disabled path remains unexercised.
+- **p95 under 4× CPU throttling is measured for SEARCH_INFORMED only.** CDP
+  `Emulation.setCPUThrottlingRate {rate:4}` measured 29 decisions, p95 5 ms,
+  max 5 ms on the play page. Other opponents and other devices remain
+  unverified.
+- **APCA is measured for the landing/felt token pairs** in
+  `site/tests/contrast.test.js`; the play table uses those same tokens. No APCA
+  claim is made for rendered anti-aliasing or every UI state.
+- **390 hand residual risk.** The hand wraps at ≤720 px with a 150 px two-row
+  minimum at ≤430 px, so 6→5→4 card changes do not move the page. A take-heavy
+  hand above twelve cards still adds rows; re-check it on a long 52-card game.
 
 ## Deferred: browser stage (2026-12-06)
 
@@ -781,8 +785,8 @@ two engine defects fixed on 2026-12-01 are not browser behaviour the mirror must
 - `durak/engine.py` still carries a stale comment about GREEDY capping (2026-12-06). Consequence:
   a reader may infer a cap the corrected engine does not hit.
 - `viewFor`'s public field subset was not fixed by the brief; the draw-pile order is deliberately
-  omitted (2026-12-06). Consequence: Task 8 pinned the exact 16 keys, so any widening is a reviewed
-  change.
+  omitted (2026-12-06). Consequence: Task 8 pinned the exact key set, and the final wave widened it
+  to 18 reviewed keys for the first-attacker reason.
 
 **Task 5 — particles and CONSERVATIVE.**
 
@@ -830,16 +834,8 @@ two engine defects fixed on 2026-12-01 are not browser behaviour the mirror must
 
 **Task 9 — play page.**
 
-- The worker-unavailable path is implemented but not browser-exercised (2026-12-06).
-  Consequence: a browser with `Worker` disabled is untested; see `## Risks`.
-- p95 is unthrottled only; the 4× CPU-throttle target is unverified (2026-12-06). Consequence:
-  throttled latency is unknown.
-- APCA is not measured for the play page (2026-12-06). Consequence: no APCA compliance is claimed
-  for play; see `## Risks`.
 - A take-heavy hand above twelve cards is not re-checked on a long 52-card game (2026-12-06).
   Consequence: the wrapped hand can grow the page beyond the tested height.
-- The committed `play-390.png` shows a four-card hand, so the six-card wrap is covered by the
-  report and a live check, not a test (2026-12-06). Consequence: no regression test for the wrap.
 - The optional 200 ms inter-move delay was omitted (2026-12-06). Consequence: model replies appear
   at computation speed.
 
@@ -851,8 +847,6 @@ two engine defects fixed on 2026-12-01 are not browser behaviour the mirror must
 
 **Task 11 — landing page.**
 
-- The second quote anchors to `#the-headline` while the quoted sentence sits in Exploratory
-  Analysis (2026-12-06). Consequence: that link lands on the wrong section.
 - External links are allowlisted and parsed but not fetched (2026-12-06). Consequence: a dead
   external target would not be caught by the staging check.
 - The hero screenshot is cropped by `object-fit: cover` inside the approved frame (2026-12-06).

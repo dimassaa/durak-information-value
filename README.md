@@ -12,12 +12,15 @@
 
 The repository's six playable policies can be tried in the browser at
 https://dimassaa.github.io/durak-information-value/ — see [Play in the browser](#play-in-the-browser).
+The URL becomes live after the Pages workflow is enabled and the first deploy succeeds.
 The browser is a parity-tested mirror; the Python study remains the source of truth. PRs for new
 arms and new analyses are welcome.
 
 ## Play in the browser
 
 Play the repository's six policies at **https://dimassaa.github.io/durak-information-value/**.
+
+The URL becomes live after the Pages workflow is enabled and the first deploy succeeds.
 
 To run it locally, serve the site over HTTP and open the play page:
 

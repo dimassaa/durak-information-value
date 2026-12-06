@@ -23,11 +23,15 @@ no brand-kit or opening-target images were produced.
 
 ## Screenshots
 
-- `docs/design/shots/landing-1440.png` — full page at 1440×900.
-- `docs/design/shots/landing-390.png` — full page at 390×844.
+- `docs/design/shots/landing-prototype-1440.png`,
+  `landing-prototype-390.png` — the checkpoint prototype, kept as history. These
+  predate Task 11: the product area is a placeholder and the numbers are the
+  withdrawn v2 values.
+- `docs/design/shots/landing-first-1440.png` — final first screen at 1440×900.
+- `docs/design/shots/landing-first-390.png` — final first screen at 390×844.
 
-First-screen views were captured at both viewports for inspection; the two files
-above are the committed full-page evidence.
+The full-page final shots live in
+`docs/design/shots/landing-final-1440.png` and `landing-final-390.png`.
 
 ## Checks
 

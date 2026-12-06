@@ -189,7 +189,6 @@ test("base.css references only local assets that exist", () => {
 for (const figure of [
   "advantage_against_each.png",
   "phase_profile.png",
-  "matchup_matrix.png",
 ]) {
   test(`the copied figure ${figure} is byte-identical to assets/figures`, () => {
     const source = path.join(repoDir, "assets", "figures", figure);

@@ -60,7 +60,7 @@ from durak.search import _expectimax
 #: hand they can see exactly.
 PARTICLE_COUNT = 100
 
-#: Depth both search arms run at. Depth is a RESEARCH parameter, not a performance knob: measured on one
+#: Depth every search-backed arm runs at. Depth is a RESEARCH parameter, not a performance knob: measured on one
 #: harness the information effect was +0.0176 at depth 1 and -0.0527 at depth 2, so the value changes the
 #: answer. Whichever depth is used must be recorded in the run manifest and printed next to every published
 #: number, because depth 4 against depth 1 compares two different policies.
@@ -187,16 +187,16 @@ def _prior_particles(state, opponent: int, k: int, rng_state: np.uint64) -> np.n
 @njit(cache=True)
 def policy_search(state: GameState, player: int, strategy_id: int, info_mode: int,
                   rng_state: np.uint64) -> np.int32:
-    """Expectimax over the opponent's hand. One function for both search arms.
+    """Expectimax over the opponent's hand. One search function, several belief sources.
 
     `info_mode` is the whole experiment. `durak.strategies.InfoMode.TRUTH` reads the opponent's real hand
-    as one particle; anything else draws `PARTICLE_COUNT` hypotheses from the uniform prior. Every other
-    input -- depth, weights, tie-break, reply model, action ordering -- is below, read once, outside the
-    branch. That is the point of the module: a future edit cannot give one arm a different search without
-    passing through these lines.
+    as one particle; `INFO_SUITS` conditions the prior on the observed suit counts; anything else draws
+    `PARTICLE_COUNT` hypotheses from the uniform prior. Every other input -- depth, weights, tie-break,
+    reply model, action ordering -- is below, read once, outside the branch. That is the point of the
+    module: a future edit cannot give one arm a different search without passing through these lines.
 
-    `rng_state` is threaded but unused, like the other policies' -- the stream lives in the state so the
-    advance is recorded where the next call will read it.
+    `rng_state` seeds the private particle draws. Their advance is deliberately discarded, so the
+    search does not consume the game's randomness.
     """
     opponent = 1 - player
 

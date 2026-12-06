@@ -155,7 +155,6 @@ test("the copied figures are byte-identical to their sources", () => {
   for (const figure of [
     "advantage_against_each.png",
     "phase_profile.png",
-    "matchup_matrix.png",
   ]) {
     const source = path.join(repoDir, "assets", "figures", figure);
     const copy = path.join(siteDir, "assets", "figures", figure);
