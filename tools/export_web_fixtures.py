@@ -51,7 +51,11 @@ from durak.evaluation import (  # noqa: E402
     HIGH_RANK,
     SELECTED_WEIGHTS,
 )
-from durak.opponent import MEMORY_PLY  # noqa: E402
+from durak.opponent import (  # noqa: E402
+    MEMORY_PLY,
+    _draw_particles,
+    unseen_cards,
+)
 from durak.rng import (  # noqa: E402
     GameStreams,
     RngStream,
@@ -819,6 +823,153 @@ def _deal_vectors() -> list[dict]:
     return vectors
 
 
+# --- particle filter ---------------------------------------------------------
+
+# A fixed stream and particle count for the prior vectors. They are recorded in
+# the fixture, so the JS mirror never has to guess either.
+_PARTICLE_RNG_STATE = 0x123456789ABCDEF0
+_PARTICLE_COUNT_VECTOR = 20
+
+
+def _particle_positions() -> list[tuple[str, GameState, int]]:
+    """Eight states over both decks, varied hand sizes, and both observers.
+
+    One state is deliberately sparse: the observer holds cards 0..8 and the
+    discard holds every other non-trump, so the unseen set is six high trumps.
+    A slot-indexed marginal read (``marginals[i]``) would hit known cards there
+    and report zero resources, while the corrected card-indexed read reports the
+    opponent's expected trumps. That state is what makes the read testable.
+    """
+    sparse_observer = list(range(9))
+    sparse_discard = [
+        card
+        for card in range(36)
+        if card % 4 != 0 and card not in sparse_observer
+    ]
+
+    return [
+        (
+            "d36-balanced",
+            _position(
+                [_card(rank, 1) for rank in range(6)],
+                [_card(rank, 2) for rank in range(6)],
+                trump=0,
+            ),
+            1,
+        ),
+        (
+            "d36-table",
+            _position(
+                [_card(rank, 1) for rank in range(4)],
+                [_card(rank, 2) for rank in range(3)],
+                trump=0,
+                table_attacks=[_card(0, 3), _card(1, 3)],
+                table_defenses=[_card(2, 3)],
+                discard=[_card(3, 2), _card(4, 3), _card(5, 2)],
+            ),
+            1,
+        ),
+        (
+            "d36-small",
+            _position(
+                [_card(0, 0), _card(1, 0)],
+                [_card(2, 0)],
+                trump=2,
+                discard=[_card(0, suit) for suit in (1, 2, 3)]
+                + [_card(1, suit) for suit in (1, 2, 3)],
+            ),
+            0,
+        ),
+        (
+            "d36-sparse-trumps",
+            _position(
+                sparse_observer,
+                [12, 16, 20],
+                trump=0,
+                discard=sparse_discard,
+            ),
+            1,
+        ),
+        (
+            "d52-balanced",
+            _position(
+                [_card(rank, 1) for rank in range(6, 12)],
+                [_card(rank, 2) for rank in range(6, 12)],
+                trump=3,
+                deck_size=52,
+            ),
+            1,
+        ),
+        (
+            "d52-table",
+            _position(
+                [_card(rank, 3) for rank in range(5)],
+                [_card(rank, 0) for rank in range(2, 6)],
+                trump=2,
+                table_attacks=[_card(6, 0), _card(7, 0)],
+                table_defenses=[_card(6, 1)],
+                discard=[_card(8, 0), _card(8, 1)],
+                deck_size=52,
+            ),
+            0,
+        ),
+        (
+            "d52-small",
+            _position(
+                [51],
+                [0],
+                trump=1,
+                discard=list(range(1, 11)),
+                deck_size=52,
+            ),
+            1,
+        ),
+        (
+            "d52-offset",
+            _position(
+                [4, 8, 12],
+                [13, 17, 21, 25, 29],
+                trump=2,
+                discard=[0, 1, 2, 3],
+                deck_size=52,
+            ),
+            0,
+        ),
+    ]
+
+
+def build_particle_vectors() -> dict:
+    """The ``particles.json`` payload: exact prior draws from the Python filter."""
+    vectors = []
+    for name, state, opponent in _particle_positions():
+        unseen = unseen_cards(state, opponent)
+        u_len = int(unseen.shape[0])
+        hand_size = int(state.hand_sizes[opponent])
+        particles, rng_after = _draw_particles(
+            unseen,
+            u_len,
+            hand_size,
+            _PARTICLE_COUNT_VECTOR,
+            np.uint64(_PARTICLE_RNG_STATE),
+        )
+        vectors.append(
+            {
+                "name": name,
+                "deckSize": int(state.initial_deck),
+                "opponent": int(opponent),
+                "k": _PARTICLE_COUNT_VECTOR,
+                "state": canonical_state(state),
+                "unseen": [int(card) for card in unseen],
+                "particles": [
+                    [int(card) for card in row] for row in particles
+                ],
+                "rngState": str(_PARTICLE_RNG_STATE),
+                "rngStateAfter": str(int(rng_after)),
+            }
+        )
+    return {"vectors": vectors}
+
+
 # --- golden games ------------------------------------------------------------
 
 # Eight distinct basic-policy matchups: four strategy pairs at both decks. RANDOM
@@ -1032,6 +1183,52 @@ def build_golden_basic() -> dict:
     return {"cases": cases}
 
 
+# CONSERVATIVE against GREEDY in both seat orders at both decks: four distinct
+# matchups, two seeds each. CONSERVATIVE reads the filter, so this is the first
+# golden fixture whose action list depends on the particle port indirectly; the
+# policy's action is rule-based, but the rules are only correct if the aggregate
+# it is built on is.
+_GOLDEN_CONSERVATIVE_MATCHUPS = (
+    ("conservative-greedy", StrategyId.CONSERVATIVE, StrategyId.GREEDY),
+    ("greedy-conservative", StrategyId.GREEDY, StrategyId.CONSERVATIVE),
+)
+_GOLDEN_CONSERVATIVE_SEEDS = (20261207, 20261208)
+
+
+def build_golden_conservative() -> dict:
+    """The ``golden-conservative.json`` payload."""
+    cases: list[dict] = []
+
+    for deck_size in _GOLDEN_DECKS:
+        for label, strategy_p0, strategy_p1 in _GOLDEN_CONSERVATIVE_MATCHUPS:
+            pairing = Pairing(
+                pairing_index=0,
+                strategy_p0=int(strategy_p0),
+                strategy_p1=int(strategy_p1),
+                deck_size=deck_size,
+                first_attacker_regime="RULE_DERIVED",
+            )
+            info_p0, info_p1 = (int(mode) for mode in info_modes_for(pairing))
+            for run_seed in _GOLDEN_CONSERVATIVE_SEEDS:
+                cases.append(
+                    _golden_case(
+                        f"{label}-d{deck_size}-seed{run_seed}",
+                        deck_size,
+                        int(strategy_p0),
+                        int(strategy_p1),
+                        info_p0,
+                        info_p1,
+                        run_seed,
+                        pairing_index=0,
+                        game_index=0,
+                    )
+                )
+
+    if len(cases) != 8:
+        raise RuntimeError(f"golden-conservative has {len(cases)} cases, expected 8")
+    return {"cases": cases}
+
+
 def build_core() -> dict:
     """The ``core.json`` payload."""
     check_production_settings()
@@ -1081,6 +1278,8 @@ def write_fixtures(out_dir: Path) -> None:
     dump(out_dir / "core.json", build_core())
     dump(out_dir / "rules.json", build_rules_cases())
     dump(out_dir / "golden-basic.json", build_golden_basic())
+    dump(out_dir / "particles.json", build_particle_vectors())
+    dump(out_dir / "golden-conservative.json", build_golden_conservative())
 
 
 def main() -> None:

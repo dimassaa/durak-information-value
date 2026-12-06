@@ -18,6 +18,8 @@ if str(ROOT) not in sys.path:
 from tools.export_web_fixtures import (  # noqa: E402
     build_core,
     build_golden_basic,
+    build_golden_conservative,
+    build_particle_vectors,
     build_rules_cases,
 )
 from durak.strategies import registered_ids  # noqa: E402
@@ -25,6 +27,10 @@ from durak.strategies import registered_ids  # noqa: E402
 FIXTURE = ROOT / "site" / "tests" / "fixtures" / "core.json"
 RULES_FIXTURE = ROOT / "site" / "tests" / "fixtures" / "rules.json"
 GOLDEN_FIXTURE = ROOT / "site" / "tests" / "fixtures" / "golden-basic.json"
+PARTICLES_FIXTURE = ROOT / "site" / "tests" / "fixtures" / "particles.json"
+GOLDEN_CONSERVATIVE_FIXTURE = (
+    ROOT / "site" / "tests" / "fixtures" / "golden-conservative.json"
+)
 
 REQUIRED_RULES_BRANCHES = {
     "opening-attack",
@@ -165,4 +171,85 @@ def test_golden_basic_fixture_is_reproducible():
     committed = json.loads(GOLDEN_FIXTURE.read_text(encoding="utf-8"))
     assert json.loads(_serialised(first)) == committed, (
         "site/tests/fixtures/golden-basic.json is stale; rerun tools/export_web_fixtures.py"
+    )
+
+
+# CONSERVATIVE is strategy id 4. Its information mode is NONE: the filter is
+# rebuilt from the visible state, never from a privileged hand.
+CONSERVATIVE_ID = 4
+
+
+def test_particle_fixture_covers_both_decks_and_the_card_indexed_read():
+    vectors = build_particle_vectors()["vectors"]
+
+    assert len(vectors) >= 8
+    assert {vector["deckSize"] for vector in vectors} == {36, 52}
+
+    hand_sizes = {len(vector["particles"][0]) for vector in vectors}
+    assert len(hand_sizes) > 1, "particle vectors must vary the hand size"
+
+    # The corrected marginal read indexes by card id. Without a vector where
+    # unseen[i] != i, a slot-indexed port could agree by accident.
+    assert any(
+        card != index
+        for vector in vectors
+        for index, card in enumerate(vector["unseen"])
+    ), "no particle vector exercises unseen[i] != i"
+
+    for vector in vectors:
+        assert vector["k"] == len(vector["particles"])
+        assert all(
+            len(row) == vector["state"]["handSizes"][vector["opponent"]]
+            for row in vector["particles"]
+        )
+        assert all(row == sorted(row) for row in vector["particles"])
+        assert vector["unseen"] == sorted(vector["unseen"])
+
+
+def test_particle_fixture_is_reproducible():
+    first = build_particle_vectors()
+    second = build_particle_vectors()
+    assert _serialised(first) == _serialised(second), (
+        "build_particle_vectors() is not deterministic; a fixture regenerated twice would differ"
+    )
+
+    committed = json.loads(PARTICLES_FIXTURE.read_text(encoding="utf-8"))
+    assert json.loads(_serialised(first)) == committed, (
+        "site/tests/fixtures/particles.json is stale; rerun tools/export_web_fixtures.py"
+    )
+
+
+def test_golden_conservative_fixture_covers_the_matchup_matrix():
+    cases = build_golden_conservative()["cases"]
+
+    assert len(cases) == 8, "expected four matchups times two seeds"
+    assert {case["deckSize"] for case in cases} == {36, 52}
+    assert {(case["strategyP0"], case["strategyP1"]) for case in cases} == {
+        (CONSERVATIVE_ID, GREEDY_ID),
+        (GREEDY_ID, CONSERVATIVE_ID),
+    }
+
+    counts: dict[tuple[int, int, int], int] = {}
+    for case in cases:
+        key = (case["deckSize"], case["strategyP0"], case["strategyP1"])
+        counts[key] = counts.get(key, 0) + 1
+    assert set(counts.values()) == {2}, f"seeds are not evenly spread: {counts}"
+
+    assert all(case["infoP0"] == 0 and case["infoP1"] == 0 for case in cases)
+    for case in cases:
+        assert len(case["actions"]) > 0
+        assert len(case["finalHandSizes"]) == 2
+
+
+def test_golden_conservative_fixture_is_reproducible():
+    first = build_golden_conservative()
+    second = build_golden_conservative()
+    assert _serialised(first) == _serialised(second), (
+        "build_golden_conservative() is not deterministic; a fixture regenerated twice would differ"
+    )
+
+    committed = json.loads(GOLDEN_CONSERVATIVE_FIXTURE.read_text(encoding="utf-8"))
+    assert json.loads(_serialised(first)) == committed, (
+        "site/tests/fixtures/golden-conservative.json is stale; "
+        "rerun tools/export_web_fixtures.py"
     )
