@@ -16,13 +16,18 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from tools.export_web_fixtures import (  # noqa: E402
+    _state_from_canonical,
     build_core,
     build_golden_basic,
     build_golden_conservative,
+    build_golden_search,
     build_particle_vectors,
     build_rules_cases,
+    build_search_vectors,
 )
+from durak.opponent import unseen_cards  # noqa: E402
 from durak.strategies import registered_ids  # noqa: E402
+from durak.strategies.search_policy import INFO_PARTICLES, INFO_TRUTH  # noqa: E402
 
 FIXTURE = ROOT / "site" / "tests" / "fixtures" / "core.json"
 RULES_FIXTURE = ROOT / "site" / "tests" / "fixtures" / "rules.json"
@@ -31,6 +36,8 @@ PARTICLES_FIXTURE = ROOT / "site" / "tests" / "fixtures" / "particles.json"
 GOLDEN_CONSERVATIVE_FIXTURE = (
     ROOT / "site" / "tests" / "fixtures" / "golden-conservative.json"
 )
+SEARCH_FIXTURE = ROOT / "site" / "tests" / "fixtures" / "search-vectors.json"
+GOLDEN_SEARCH_FIXTURE = ROOT / "site" / "tests" / "fixtures" / "golden-search.json"
 
 REQUIRED_RULES_BRANCHES = {
     "opening-attack",
@@ -251,5 +258,127 @@ def test_golden_conservative_fixture_is_reproducible():
     committed = json.loads(GOLDEN_CONSERVATIVE_FIXTURE.read_text(encoding="utf-8"))
     assert json.loads(_serialised(first)) == committed, (
         "site/tests/fixtures/golden-conservative.json is stale; "
+        "rerun tools/export_web_fixtures.py"
+    )
+
+
+# The two search arms, by their pinned strategy ids, and the information mode
+# each must run with. These are the experimental variable, not UI hints.
+SEARCH_UNIFORM_ID = 5
+SEARCH_INFORMED_ID = 6
+SEARCH_GREEDY_ID = 3
+SEARCH_MODES = {
+    SEARCH_UNIFORM_ID: INFO_PARTICLES,
+    SEARCH_INFORMED_ID: INFO_TRUTH,
+    SEARCH_GREEDY_ID: 0,
+}
+
+
+def test_search_vectors_cover_both_arms_and_decks():
+    payload = build_search_vectors()
+    cases = payload["cases"]
+
+    assert len(cases) == 20, "expected five positions per arm per deck"
+    assert {case["state"]["deckSize"] for case in cases} == {36, 52}
+    assert {case["infoMode"] for case in cases} == {INFO_PARTICLES, INFO_TRUTH}
+
+    counts: dict[tuple[int, int], int] = {}
+    for case in cases:
+        key = (case["state"]["deckSize"], case["infoMode"])
+        counts[key] = counts.get(key, 0) + 1
+    assert set(counts.values()) == {5}, f"arms are not evenly spread: {counts}"
+
+    # The acting player's own stream is part of the vector, and the search must
+    # read it from the state rather than from a side channel.
+    assert all(case["rngP1"] == case["state"]["rngP1"] for case in cases)
+
+    by_state: dict[str, list[dict]] = {}
+    for case in cases:
+        key = json.dumps(case["state"], sort_keys=True)
+        by_state.setdefault(key, []).append(case)
+
+    assert any(
+        {case["infoMode"] for case in rows} == {INFO_PARTICLES, INFO_TRUTH}
+        and len({case["action"] for case in rows}) > 1
+        for rows in by_state.values()
+    ), "no position where the two search arms choose differently"
+
+
+def test_search_vectors_pin_the_compact_pile():
+    pinned = build_search_vectors()["compactPile"]
+
+    state = pinned["state"]
+    player = pinned["player"]
+    opponent = 1 - player
+    particles = pinned["particles"]
+    decks = pinned["decks"]
+
+    hand_size = len(particles[0])
+    assert hand_size == state["handSizes"][opponent]
+    assert len(decks) == len(particles)
+
+    unseen = unseen_cards(_state_from_canonical(state), opponent)
+    assert all(len(row) == len(unseen) - hand_size for row in decks), (
+        "a deck hypothesis is not the compact pile width"
+    )
+    assert all(len(row) < len(unseen) for row in decks), (
+        "a deck hypothesis is padded back to the unseen set"
+    )
+
+    for row, deck in zip(particles, decks):
+        assert set(row).isdisjoint(deck)
+        assert sorted(row + deck) == [int(card) for card in unseen]
+
+    assert isinstance(pinned["action"], int)
+
+
+def test_search_fixture_is_reproducible():
+    first = build_search_vectors()
+    second = build_search_vectors()
+    assert _serialised(first) == _serialised(second), (
+        "build_search_vectors() is not deterministic; a fixture regenerated twice would differ"
+    )
+
+    committed = json.loads(SEARCH_FIXTURE.read_text(encoding="utf-8"))
+    assert json.loads(_serialised(first)) == committed, (
+        "site/tests/fixtures/search-vectors.json is stale; "
+        "rerun tools/export_web_fixtures.py"
+    )
+
+
+def test_golden_search_fixture_covers_the_search_matrix():
+    cases = build_golden_search()["cases"]
+
+    assert len(cases) == 10, "expected eight matrix games plus two arm duels"
+    assert {case["deckSize"] for case in cases} == {36, 52}
+
+    matchups = {
+        (case["deckSize"], case["strategyP0"], case["strategyP1"]) for case in cases
+    }
+    for deck_size in (36, 52):
+        for arm in (SEARCH_UNIFORM_ID, SEARCH_INFORMED_ID):
+            assert (deck_size, arm, SEARCH_GREEDY_ID) in matchups
+            assert (deck_size, SEARCH_GREEDY_ID, arm) in matchups
+    assert (36, SEARCH_INFORMED_ID, SEARCH_UNIFORM_ID) in matchups
+    assert (36, SEARCH_UNIFORM_ID, SEARCH_INFORMED_ID) in matchups
+
+    for case in cases:
+        assert case["infoP0"] == SEARCH_MODES[case["strategyP0"]]
+        assert case["infoP1"] == SEARCH_MODES[case["strategyP1"]]
+        assert case["winner"] in (0, 1), "a search game hit the round cap"
+        assert len(case["actions"]) > 0
+        assert len(case["finalHandSizes"]) == 2
+
+
+def test_golden_search_fixture_is_reproducible():
+    first = build_golden_search()
+    second = build_golden_search()
+    assert _serialised(first) == _serialised(second), (
+        "build_golden_search() is not deterministic; a fixture regenerated twice would differ"
+    )
+
+    committed = json.loads(GOLDEN_SEARCH_FIXTURE.read_text(encoding="utf-8"))
+    assert json.loads(_serialised(first)) == committed, (
+        "site/tests/fixtures/golden-search.json is stale; "
         "rerun tools/export_web_fixtures.py"
     )
