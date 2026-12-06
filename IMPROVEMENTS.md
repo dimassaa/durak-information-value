@@ -700,11 +700,17 @@ them changes behaviour, not because they are open questions.
   inventing a 200 ms intermediate state. Consequence: model moves appear at computation speed.
 - **Hero crop inside the approved frame.** The real 1440×900 screenshot uses `object-fit: cover`
   inside the approved 4:3.2 frame. Consequence: the sides of the capture are cropped.
+- **Compact play header.** The play page uses the compact header variant (wordmark, “Back to
+  study”, Rules) because it has no primary navigation list to collapse. Consequence: there is no
+  mobile menu on the play page by design.
+- **Board stays visible behind the result.** The result section renders below the board rather than
+  replacing it, so the revealed opponent hand remains in context. Consequence: result actions sit
+  below a still-visible final board.
 
 ## Risks: browser stage (2026-12-06)
 
-Residual risks for the play page. These are not model defects and do not change the published
-aggregates.
+Residual risks for the play page. These are not defects in the delivered browser behaviour and do
+not change the published aggregates.
 
 - **SUITS `mean_hypotheses` is not publishable yet.** `opponent.distinct_hypotheses` compares only
   adjacent rows, so colliding priors inflate the SUITS arm's mean by 10–50×. Decisions are
@@ -739,6 +745,9 @@ two engine defects fixed on 2026-12-01 are not browser behaviour the mirror must
   (2026-12-06). Consequence: SUITS is not exercised over arbitrary legal states.
 - The `_suit_particles` guard for an observed suit count above the unseen pool has no test
   (2026-12-06). Consequence: a tracking bug would hit an unexercised raising branch.
+- The mirrored JS `suitParticles` guard (`RangeError`, `site/assets/js/policies/particle.js`) has no
+  test either (2026-12-06). Consequence: the Python `ValueError` guard is recorded but the JS
+  counterpart is not pinned; a divergence between the two guards would be silent.
 - RED evidence for Task 1 is absent from the report (2026-12-06). Consequence: the test-first order
   is not auditable from the record.
 

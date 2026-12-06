@@ -383,7 +383,7 @@ number means the code or the dataset changed, and the README must be regenerated
 ```bash
 .venv/bin/python -m pytest          # selects 565: 564 passed, 1 skipped
 .venv/bin/python -m pytest -m ''    # includes the perf test: 565 passed, 1 skipped
-node --test site/tests/             # 295 browser-engine tests
+node --test site/tests/             # 295 site tests
 ```
 
 The suite is not a formality. It holds the properties that produced confident wrong answers during
