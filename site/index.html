@@ -6,8 +6,9 @@
     <title>Durak Information Value — What Knowing the Opponent's Hand Is Worth</title>
     <meta
       name="description"
-      content="A study of how much perfect knowledge of the opponent's hand is worth in two-player Durak, with the repository's policies playable in the browser."
+      content="A study of how much perfect knowledge of the opponent's hand is worth in two-player Durak, with the repository's six policies playable in the browser."
     />
+    <link rel="icon" href="data:," />
     <link
       rel="preload"
       href="assets/fonts/eb-garamond-500.woff2"
@@ -29,7 +30,7 @@
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
 
-    <header class="site-header" data-site-header>
+    <header class="site-header" id="header" data-site-header>
       <div class="container site-header__inner">
         <a class="wordmark" href="./" aria-label="Durak Information Value, home">
           <span class="wordmark__name">Durak</span>
@@ -85,7 +86,7 @@
     </header>
 
     <main id="main">
-      <section class="hero" aria-labelledby="hero-title">
+      <section class="hero" id="hero" aria-labelledby="hero-title">
         <div class="container hero__grid">
           <div class="hero__copy">
             <p class="eyebrow">The price of information</p>
@@ -100,13 +101,12 @@
               <span class="hero__line hero__line--narrow">hand worth?</span>
             </h1>
 
-            <!-- Provisional numbers: replace these with the corrected aggregates alongside the proof row. -->
             <p class="hero__lede">
-              Across <span data-provisional="true">53,024</span> paired games, the
-              same search policy won <span data-provisional="true">+6.03</span> more
-              win-rate points when it read the opponent's hand instead of sampling
-              it. This site puts you across the table from the repository's own
-              policies, so you can feel what that information is worth.
+              Across 53,024 paired games, the same search policy won +0.0748 more
+              win-rate points (+7.48) when it read the opponent's hand instead of
+              sampling it. This site puts you across the table from the
+              repository's own policies, so you can feel what that information is
+              worth.
             </p>
 
             <div class="hero__actions">
@@ -125,10 +125,10 @@
               browser.
             </p>
 
-            <div class="proof" data-provisional="true">
-              <!-- Provisional: the final landing replaces these values when the corrected aggregates land. -->
+            <div class="proof">
               <p class="proof__note">
-                The gap is the whole-field average from the published study;
+                The +0.0748 gap is the whole-field average from the published
+                study;
                 <a
                   href="https://github.com/dimassaa/durak-information-value#what-this-measures"
                   target="_blank"
@@ -139,8 +139,8 @@
               </p>
               <dl class="proof__numbers">
                 <div class="proof__item">
-                  <dt class="proof__label">Win-rate points, whole-field average</dt>
-                  <dd class="proof__value">+6.03</dd>
+                  <dt class="proof__label">Win-rate points, whole-field average (+7.48 pp)</dt>
+                  <dd class="proof__value">+0.0748</dd>
                 </div>
                 <div class="proof__item">
                   <dt class="proof__label">Paired games in the published field</dt>
@@ -148,14 +148,14 @@
                 </div>
                 <div class="proof__item">
                   <dt class="proof__label">McNemar exact test</dt>
-                  <dd class="proof__value">p = 8.5e-44</dd>
+                  <dd class="proof__value">p = 1.94e-66</dd>
                 </div>
               </dl>
             </div>
           </div>
 
           <div class="hero__media">
-            <div class="product-frame" data-placeholder="true">
+            <div class="product-frame">
               <div class="product-frame__chrome" aria-hidden="true">
                 <span class="product-frame__dots">
                   <span class="product-frame__dot"></span>
@@ -166,24 +166,499 @@
                   >durak-information-value / play</span
                 >
               </div>
-
               <div class="product-frame__body">
-                <div class="product-frame__placeholder">
-                  <p class="product-frame__status">
-                    <span class="product-frame__mark" aria-hidden="true"></span>
-                    Play page
-                  </p>
-                  <p class="product-frame__title">Game interface placeholder</p>
-                  <p class="product-frame__note">
-                    The playable table replaces this frame after the first-screen
-                    checkpoint.
-                  </p>
-                </div>
+                <img
+                  class="product-frame__image"
+                  src="assets/shots/play-hero.png"
+                  width="1440"
+                  height="900"
+                  alt="The play page: a felt Durak table with the human hand, the opponent's face-down cards, the draw pile, and the move log."
+                  decoding="async"
+                />
               </div>
             </div>
           </div>
         </div>
       </section>
+
+      <section class="band stack" id="stack" aria-labelledby="stack-title">
+        <div class="container">
+          <p class="eyebrow">Built to be re-run</p>
+          <h2 class="section-title" id="stack-title">
+            The published reports have no external runtime.
+          </h2>
+          <ul class="stack__marks" aria-label="Technology stack">
+            <li>Python</li>
+            <li>Numba</li>
+            <li>NumPy</li>
+            <li>DuckDB</li>
+            <li>Parquet</li>
+            <li>pytest</li>
+          </ul>
+          <p class="stack__caption">
+            Six text wordmarks, not logos. The reports are inline SVG and local
+            assets: no CDN, no web fonts, and no external runtime.
+          </p>
+        </div>
+      </section>
+
+      <section class="band features" id="features" aria-labelledby="features-title">
+        <div class="container">
+          <p class="eyebrow">Evidence</p>
+          <h2 class="section-title" id="features-title">
+            Three things the data changed.
+          </h2>
+
+          <div class="feature">
+            <figure class="figure-frame">
+              <img
+                src="assets/figures/advantage_against_each.png"
+                width="1200"
+                height="720"
+                alt="Bar chart of the informed-minus-uniform gap against each of the six published opponents."
+                loading="lazy"
+                decoding="async"
+              />
+              <figcaption>
+                The value-of-information gap against each published opponent.
+              </figcaption>
+            </figure>
+            <div class="feature__copy">
+              <p class="feature__index">01</p>
+              <h3>One search, two beliefs.</h3>
+              <p>
+                The informed and uniform arms are the same function. The only
+                difference is the belief: the real hand against 100 hands sampled
+                from the uniform prior.
+              </p>
+              <p class="feature__stat">
+                +0.0748 <span>against SEARCH_UNIFORM</span>
+              </p>
+            </div>
+          </div>
+
+          <div class="feature feature--reverse">
+            <figure class="figure-frame">
+              <img
+                src="assets/figures/phase_profile.png"
+                width="1200"
+                height="720"
+                alt="Chart of rounds and game endings by phase, showing that almost every game ends after the draw pile empties."
+                loading="lazy"
+                decoding="async"
+              />
+              <figcaption>
+                Rounds and endings by phase; the late phase carries the game.
+              </figcaption>
+            </figure>
+            <div class="feature__copy">
+              <p class="feature__index">02</p>
+              <h3>The game is decided after the draw pile empties.</h3>
+              <p>
+                99.95% of games end in the late phase, and 84.7% are settled by a
+                last card the loser never answered. The opening is nearly
+                irrelevant; the last phase is the game.
+              </p>
+            </div>
+          </div>
+
+          <div class="feature">
+            <figure class="figure-frame">
+              <img
+                src="assets/shots/play-hero.png"
+                width="1440"
+                height="900"
+                alt="The play page mid-game, with a pair on the felt table, legal cards marked, and the move log beside it."
+                loading="lazy"
+                decoding="async"
+              />
+              <figcaption>
+                The browser game: the same rules, six playable policies.
+              </figcaption>
+            </figure>
+            <div class="feature__copy">
+              <p class="feature__index">03</p>
+              <h3>Play the policies behind the headline.</h3>
+              <p>
+                Six opponents across four information sets, one rule set. This is
+                not the published field: the test-only drivers,
+                <code>CHEATER_DOC</code>, and both <code>ORACLE</code> arms are
+                deliberately absent.
+              </p>
+              <a class="text-link" href="play/">Play the models</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="band process" id="process" aria-labelledby="process-title">
+        <div class="container">
+          <p class="eyebrow">Method</p>
+          <h2 class="section-title" id="process-title">
+            Three steps, one question.
+          </h2>
+          <ol class="process__steps">
+            <li>
+              <span class="process__number">01</span>
+              <h3>Measure</h3>
+              <p>
+                A full round-robin in both seat orders, 53,024 paired games per
+                cell on deck 36. The informed and uniform arms differ only in
+                belief.
+              </p>
+            </li>
+            <li>
+              <span class="process__number">02</span>
+              <h3>Bound</h3>
+              <p>
+                The oracle ceiling at the same search depth. The measured gap is
+                compared with that ceiling, not presented as the ceiling itself.
+              </p>
+            </li>
+            <li>
+              <span class="process__number">03</span>
+              <h3>Stress</h3>
+              <p>
+                Five seeds, two decks, and twelve evaluation-weight vectors. The
+                headline moves; the range is the finding.
+              </p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="band quotes" id="quotes" aria-labelledby="quotes-title">
+        <div class="container">
+          <p class="eyebrow">From the study</p>
+          <h2 class="visually-hidden" id="quotes-title">Three findings in the study's own words</h2>
+
+          <blockquote class="quote quote--lead">
+            <p>
+              “The value of information is concentrated in asymmetry, not in the
+              knowledge itself.”
+            </p>
+            <footer>
+              The study ·
+              <a
+                href="https://github.com/dimassaa/durak-information-value#the-headline"
+                target="_blank"
+                rel="noopener"
+                >source</a
+              >
+            </footer>
+          </blockquote>
+
+          <div class="quote-grid">
+            <blockquote class="quote">
+              <p>
+                “The information margin is not the same thing as the strength
+                margin, and the two are reported separately throughout.”
+              </p>
+              <footer>
+                The study ·
+                <a
+                  href="https://github.com/dimassaa/durak-information-value#results"
+                  target="_blank"
+                  rel="noopener"
+                  >source</a
+                >
+              </footer>
+            </blockquote>
+            <blockquote class="quote">
+              <p>
+                “The opening is nearly irrelevant; the game is decided once nobody
+                can draw.”
+              </p>
+              <footer>
+                The study ·
+                <a
+                  href="https://github.com/dimassaa/durak-information-value#results"
+                  target="_blank"
+                  rel="noopener"
+                  >source</a
+                >
+              </footer>
+            </blockquote>
+          </div>
+        </div>
+      </section>
+
+      <section class="band opponents" id="opponents" aria-labelledby="opponents-title">
+        <div class="container">
+          <p class="eyebrow">Choose your opponent</p>
+          <h2 class="section-title" id="opponents-title">
+            Three columns, one information ladder.
+          </h2>
+          <p class="section-lede">
+            The game is the same at every rung. What changes is what the model
+            knows about your hand before it chooses.
+          </p>
+
+          <div class="ladder">
+            <article class="ladder__column">
+              <div class="ladder__head">
+                <p class="ladder__tier">Knows nothing</p>
+                <span class="ladder__badge">Start here</span>
+              </div>
+              <article class="model" data-model="RANDOM">
+                <h3>RANDOM</h3>
+                <p>Knows nothing. Plays a uniformly random legal move.</p>
+                <p class="model__gap">Knowing your hand was worth +0.0002 against RANDOM.</p>
+                <a class="model__play" href="play/?opponent=RANDOM">Play RANDOM</a>
+              </article>
+              <article class="model" data-model="GREEDY">
+                <h3>GREEDY</h3>
+                <p>Knows nothing. Takes the strongest legal move it can see.</p>
+                <p class="model__gap">Knowing your hand was worth +0.0138 against GREEDY.</p>
+                <a class="model__play" href="play/?opponent=GREEDY">Play GREEDY</a>
+              </article>
+            </article>
+
+            <article class="ladder__column">
+              <div class="ladder__head">
+                <p class="ladder__tier">Infers</p>
+              </div>
+              <article class="model" data-model="CONSERVATIVE">
+                <h3>CONSERVATIVE</h3>
+                <p>Infers from the cards already played, with a cautious prior.</p>
+                <p class="model__gap">
+                  Knowing your hand was worth +0.0029 against CONSERVATIVE.
+                </p>
+                <a class="model__play" href="play/?opponent=CONSERVATIVE"
+                  >Play CONSERVATIVE</a
+                >
+              </article>
+              <article class="model" data-model="SEARCH_UNIFORM">
+                <h3>SEARCH_UNIFORM</h3>
+                <p>Searches against 100 hands sampled from the uniform prior.</p>
+                <p class="model__gap">
+                  Knowing your hand was worth +0.0748 against SEARCH_UNIFORM.
+                </p>
+                <a class="model__play" href="play/?opponent=SEARCH_UNIFORM"
+                  >Play SEARCH_UNIFORM</a
+                >
+              </article>
+            </article>
+
+            <article class="ladder__column">
+              <div class="ladder__head">
+                <p class="ladder__tier">Knows more</p>
+              </div>
+              <article class="model" data-model="SUITS">
+                <h3>SUITS</h3>
+                <p>Knows the suits only. It never sees your ranks.</p>
+                <p class="model__gap">New, not benchmarked.</p>
+                <a class="model__play" href="play/?opponent=SUITS">Play SUITS</a>
+              </article>
+              <article class="model" data-model="SEARCH_INFORMED">
+                <h3>SEARCH_INFORMED</h3>
+                <p>Knows the whole hand. Reads your cards as a single hypothesis.</p>
+                <p class="model__gap">No gap: this is the informed arm itself.</p>
+                <a class="model__play" href="play/?opponent=SEARCH_INFORMED"
+                  >Play SEARCH_INFORMED</a
+                >
+              </article>
+            </article>
+          </div>
+
+          <div class="field">
+            <div class="field__head">
+              <h3>The study's six opponents</h3>
+              <p>
+                All six published gaps are positive. This is the
+                value-of-information gap, not a strength score.
+                <code>AUTO_DEFEND</code> and <code>CHEATER_DOC</code> are in the
+                published field but are not playable here.
+              </p>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Opponent</th>
+                    <th scope="col">Knowing your hand was worth</th>
+                    <th scope="col">Playable here</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row"><code>SEARCH_UNIFORM</code></th>
+                    <td>+0.0748</td>
+                    <td>Yes</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>CHEATER_DOC</code></th>
+                    <td>+0.0379</td>
+                    <td>No</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>GREEDY</code></th>
+                    <td>+0.0138</td>
+                    <td>Yes</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>AUTO_DEFEND</code></th>
+                    <td>+0.0069</td>
+                    <td>No</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>CONSERVATIVE</code></th>
+                    <td>+0.0029</td>
+                    <td>Yes</td>
+                  </tr>
+                  <tr>
+                    <th scope="row"><code>RANDOM</code></th>
+                    <td>+0.0002</td>
+                    <td>Yes</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="band faq" id="faq" aria-labelledby="faq-title">
+        <div class="container faq__layout">
+          <div class="faq__intro">
+            <p class="eyebrow">Questions</p>
+            <h2 class="section-title" id="faq-title">What the game is, and what it is not.</h2>
+            <p class="section-lede">
+              The short answers. The README and the design spec carry the full
+              method and the rules.
+            </p>
+          </div>
+
+          <div class="faq__list">
+            <details>
+              <summary>What is Durak?</summary>
+              <p>
+                Durak is a shedding game. Players take turns attacking and
+                defending; the defender must beat an attack with a higher card of
+                the same suit or with a trump. The first player to empty their
+                hand wins, and the last player holding cards is the durak.
+              </p>
+            </details>
+            <details>
+              <summary>What does “knowing the hand” mean here?</summary>
+              <p>
+                <code>SEARCH_INFORMED</code> reads the opponent's actual cards as a
+                single hypothesis. <code>SEARCH_UNIFORM</code> samples 100 hands
+                from the uniform prior instead. Everything else about the two arms
+                is identical.
+              </p>
+            </details>
+            <details>
+              <summary>Is the browser game the same engine?</summary>
+              <p>
+                The browser is a mirror of the repository's rules and the six
+                playable policies. Exported Python games are replayed move for move
+                in the JavaScript tests, so a silent rules divergence fails the
+                suite rather than the demo.
+              </p>
+            </details>
+            <details>
+              <summary>Why can SEARCH_INFORMED see my cards?</summary>
+              <p>
+                It is the informed arm of the experiment. The information set is
+                the treatment being measured, so it is given your hand as a belief;
+                the game labels that before the deal.
+              </p>
+            </details>
+            <details>
+              <summary>What does SUITS know?</summary>
+              <p>
+                Only the suits of your cards, never their ranks. It is a new arm
+                added for the browser and is not part of the published tournament.
+              </p>
+            </details>
+            <details>
+              <summary>Which deck and rules are used?</summary>
+              <p>
+                36 cards by default, with 52 selectable. Both use the repository's
+                podkidnoy rules; the browser does not add variants or change the
+                throw-in rule.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section class="closing on-inverse" id="closing" aria-labelledby="closing-title">
+        <div class="container closing__inner">
+          <p class="eyebrow">The table is ready</p>
+          <h2 class="closing__title" id="closing-title">
+            Sit down across from the models.
+          </h2>
+          <div class="closing__actions">
+            <a class="action" href="play/">Play the models</a>
+            <a
+              class="action action--quiet"
+              href="https://github.com/dimassaa/durak-information-value"
+              target="_blank"
+              rel="noopener"
+              >GitHub</a
+            >
+          </div>
+        </div>
+      </section>
     </main>
+
+    <footer class="site-footer landing-footer" id="footer">
+      <div class="container footer__top">
+        <div class="footer__brand">
+          <a class="wordmark" href="./" aria-label="Durak Information Value, home">
+            <span class="wordmark__name">Durak</span>
+            <span class="wordmark__sub">Information Value</span>
+          </a>
+          <p>
+            A public study of the value of perfect knowledge in two-player Durak.
+          </p>
+        </div>
+
+        <nav class="footer__nav" aria-label="Footer">
+          <p class="footer__label">Project</p>
+          <a
+            href="https://github.com/dimassaa/durak-information-value#what-this-measures"
+            target="_blank"
+            rel="noopener"
+            >Study</a
+          >
+          <a
+            href="https://github.com/dimassaa/durak-information-value#results"
+            target="_blank"
+            rel="noopener"
+            >Method</a
+          >
+          <a href="play/">Play</a>
+          <a
+            href="https://github.com/dimassaa/durak-information-value"
+            target="_blank"
+            rel="noopener"
+            >GitHub</a
+          >
+        </nav>
+
+        <div class="footer__note">
+          <p class="footer__label">Licence and credit</p>
+          <p>
+            Code under the MIT licence.
+            <a
+              href="https://github.com/dimassaa/durak-information-value/blob/main/LICENSE"
+              target="_blank"
+              rel="noopener"
+              >Read the licence</a
+            >.
+          </p>
+          <p>
+            Card art: Kenney's Playing Cards Pack, CC0. No cookies, no analytics.
+          </p>
+        </div>
+      </div>
+      <div class="container footer__base">
+        <p>© 2026 Durak Information Value.</p>
+        <p>Built from the repository's published aggregates.</p>
+      </div>
+    </footer>
   </body>
 </html>

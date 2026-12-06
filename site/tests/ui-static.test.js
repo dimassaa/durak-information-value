@@ -49,7 +49,7 @@ test("play page assets are local and exist", () => {
 
   for (const match of html.matchAll(/\b(?:href|src)="([^"]+)"/g)) {
     const target = match[1];
-    if (target.startsWith("#")) {
+    if (target.startsWith("#") || target.startsWith("data:")) {
       continue;
     }
     if (/^https?:/i.test(target)) {
