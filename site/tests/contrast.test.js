@@ -22,6 +22,7 @@ const pairs = [
   ["#040404", "#efedef", "body"],
   ["#f9f8f9", felt, "body"],
   ["#6ee3ad", felt, "display"],
+  ["#6ee3ad", "#0b0b0b", "badge"],
 ];
 
 function channel(hex, index) {

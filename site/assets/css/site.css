@@ -151,7 +151,7 @@
   line-height: 1.5;
 }
 
-/* Key numbers. The row is provisional until the corrected aggregates land. */
+/* Key numbers. The row is the corrected whole-field average from the published study. */
 .proof {
   margin-top: clamp(2rem, 1.4rem + 2vw, 3rem);
 }
@@ -207,7 +207,7 @@
   text-transform: uppercase;
 }
 
-/* Browser-framed product placeholder. The play page replaces the inner card. */
+/* Browser-framed real play screenshot. */
 .hero__media {
   width: 100%;
   max-width: 680px;

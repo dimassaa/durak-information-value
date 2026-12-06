@@ -10,7 +10,7 @@ const repoDir = path.resolve(siteDir, "..");
 const htmlPath = path.join(siteDir, "index.html");
 const html = readFileSync(htmlPath, "utf8");
 
-const GITHUB_PREFIX = "https://github.com/dimassaa/durak-information-value";
+const GITHUB_PROJECT = "/dimassaa/durak-information-value";
 const SECTION_IDS = [
   "header",
   "hero",
@@ -40,6 +40,19 @@ function section(id) {
 
 function sha256(file) {
   return crypto.createHash("sha256").update(readFileSync(file)).digest("hex");
+}
+
+function isProjectUrl(target) {
+  try {
+    const url = new URL(target);
+    return (
+      url.origin === "https://github.com" &&
+      (url.pathname === GITHUB_PROJECT ||
+        url.pathname.startsWith(`${GITHUB_PROJECT}/`))
+    );
+  } catch {
+    return false;
+  }
 }
 
 test("the landing has all ten sections in order and six FAQ items", () => {
@@ -80,7 +93,7 @@ test("every internal link resolves and every external link is allowlisted", () =
     }
     if (/^https?:/i.test(target)) {
       assert.ok(
-        target.startsWith(GITHUB_PREFIX),
+        isProjectUrl(target),
         `external link outside the project prefix: ${target}`,
       );
       continue;
@@ -116,6 +129,11 @@ test("the copy contains the published headline numbers and no invented rating", 
   assert.match(html, /knows the suits only/i);
   assert.match(html, /new, not benchmarked/i);
   assert.doesNotMatch(html, /testimonial|avatar|pricing|\$\d|\bstars?\b|\brating\b/i);
+  assert.doesNotMatch(
+    html,
+    /\+6\.03|8\.5e-44|six times|stronger evaluation/i,
+    "withdrawn v2 number or quote is still present",
+  );
 
   const field = section("opponents");
   for (const opponent of [
