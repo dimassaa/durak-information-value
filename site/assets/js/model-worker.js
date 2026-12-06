@@ -13,6 +13,7 @@
 
 import { chooseAction } from "./engine.js";
 import { fromCanonicalState } from "./rules.js";
+import { infoModeFor } from "./strategy-map.js";
 
 /**
  * Answer one worker message; never throw, so a bad request becomes a protocol
@@ -28,8 +29,16 @@ export function handleModelRequest(message, choose = chooseAction) {
     if (message?.type !== "choose") {
       throw new Error("unsupported message type");
     }
+    // The mode is a property of the strategy, not a caller choice: passing the
+    // wrong mode would silently run one SEARCH arm as the other.
+    const infoMode = infoModeFor(message.strategyId);
+    if (message.infoMode !== undefined && message.infoMode !== infoMode) {
+      throw new Error(
+        `info mode ${message.infoMode} does not match strategy ${message.strategyId} (mode ${infoMode})`,
+      );
+    }
     const state = fromCanonicalState(message.state);
-    const action = choose(state, 1, message.strategyId, message.infoMode);
+    const action = choose(state, 1, message.strategyId, infoMode);
     return {
       type: "action",
       requestId: message.requestId,

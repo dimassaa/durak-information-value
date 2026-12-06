@@ -1,8 +1,29 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { chooseAction, STRATEGY_RANDOM } from "../assets/js/engine.js";
 import { legalActions, unpackAction } from "../assets/js/rules.js";
 import { createSession } from "../assets/js/session.js";
+
+/** The exact public view keys before the end-of-game reveal. */
+const VIEW_KEYS = [
+  "attacker",
+  "canAct",
+  "currentPlayer",
+  "deckLen",
+  "deckSize",
+  "discard",
+  "hand",
+  "initialDeck",
+  "legal",
+  "opponentHandSize",
+  "redeals",
+  "roundIdx",
+  "table",
+  "trump",
+  "trumpCard",
+  "winner",
+].sort();
 
 /**
  * A decide stub that always takes the first legal action and reports the RNG
@@ -41,7 +62,8 @@ test("a model action is applied until it is the human's turn", async () => {
   });
   const { events, view, over } = await session.start();
 
-  assert.ok(over || view.currentPlayer === 0, "control did not return to the human");
+  assert.equal(over, false, "the fixture game ended on the opening");
+  assert.equal(view.currentPlayer, 0, "control did not return to the human");
   assert.ok(events.length > 0, "the model opening was not applied");
   for (const event of events) {
     assert.equal(event.actor, 1);
@@ -50,6 +72,55 @@ test("a model action is applied until it is the human's turn", async () => {
     assert.equal(event.kind, kind);
     assert.equal(event.card, card);
   }
+});
+
+test("start on a human opening applies nothing and returns the human's turn", async () => {
+  const session = createSession({
+    opponentId: 3,
+    seed: 1,
+    decide: firstLegal,
+    firstAttackerOverride: 0,
+  });
+  const { events, view, over } = await session.start();
+
+  assert.equal(over, false);
+  assert.deepEqual(events, []);
+  assert.equal(view.currentPlayer, 0);
+  assert.equal(view.canAct, true);
+  assert.ok(view.legal.length > 0, "the opening turn has no legal actions");
+});
+
+test("a live RANDOM model advances its stream across model turns", async () => {
+  const seen = [];
+  async function randomDecide(clone) {
+    const before = clone.rngP1;
+    // The real policy advances the clone's stream; the session must adopt it.
+    const action = chooseAction(clone, 1, STRATEGY_RANDOM, 0);
+    const after = clone.rngP1;
+    seen.push({ before, after });
+    return { action, rngP0: clone.rngP0.toString(), rngP1: after.toString() };
+  }
+
+  const session = createSession({
+    opponentId: STRATEGY_RANDOM,
+    seed: 1,
+    decide: randomDecide,
+    firstAttackerOverride: 1,
+  });
+  let snapshot = await session.start();
+  let guard = 0;
+  while (seen.length < 2 && !snapshot.over) {
+    snapshot = await session.humanMove(snapshot.view.legal[0]);
+    guard += 1;
+    if (guard > 1_000) {
+      throw new Error("too many human moves for two model turns");
+    }
+  }
+
+  assert.ok(seen.length >= 2, `only ${seen.length} model turns were played`);
+  assert.notEqual(seen[0].before, seen[0].after, "RANDOM did not advance its stream");
+  assert.equal(seen[1].before, seen[0].after, "the second turn reused the first turn's stream");
+  assert.notEqual(seen[1].before, seen[1].after, "the second turn did not advance its stream");
 });
 
 test("the session adopts the worker's advanced rng state", async () => {
@@ -93,6 +164,9 @@ test("the human view never contains the opponent's hand before the game ends", a
   assert.equal(over, false, "the fixture game ended too early to test hiding");
   assert.equal(view.opponentHand, undefined);
   assert.equal("hands" in view, false);
+  // An exact allowlist is stronger than scanning for a known bad field: any
+  // future key that carries opponent cards fails here by construction.
+  assert.deepEqual(Object.keys(view).sort(), VIEW_KEYS);
   assert.equal(typeof view.opponentHandSize, "number");
   assert.ok(view.opponentHandSize > 0, "the opponent's hand size is not visible");
 

@@ -19,7 +19,7 @@ import {
 } from "./rules.js";
 import { infoModeFor } from "./strategy-map.js";
 
-/** A packed action is a non-negative integer; kinds and cards are packed in. */
+/** A packed action is an integer; the negative sentinels are never legal. */
 function assertActionNumber(action) {
   if (!Number.isInteger(action)) {
     throw new TypeError(`action must be a packed integer, got ${action}`);
@@ -41,7 +41,8 @@ function eventFor(actor, action) {
  * @param {number} options.seed block seed; also the deal seed
  * @param {(stateClone: object, player: 0|1, strategyId: number, infoMode: number)
  *   => Promise<{action: number, rngP0: string|number|bigint, rngP1: string|number|bigint}>} options.decide
- * @param {0|1|-1} [options.firstAttackerOverride=-1] test hook only
+ * @param {-1|0|1} [options.firstAttackerOverride=-1] test hook only; -1 lets
+ *   the deal pick the opener, 0/1 force that seat
  * @returns {{
  *   start: () => Promise<{events: object[], view: object, over: boolean}>,
  *   humanMove: (action: number) => Promise<{events: object[], view: object, over: boolean}>,
