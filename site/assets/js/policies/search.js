@@ -1,7 +1,7 @@
 /**
  * Expectimax over particle hypotheses: the informed strategy's decision rule.
  *
- * A direct port of `durak/search.py` plus the two hand sources in
+ * A direct port of `durak/search.py` plus the three hand sources in
  * `durak/strategies/search_policy.py`. Depth is a parameter, not a hard-coded
  * pair of bodies: the leaf scores any ply count and `pliesAfter` enumerates any
  * ply count, so the walk is one iterative implementation.
@@ -46,7 +46,7 @@ import {
   legalActions,
 } from "../rules.js";
 import { leafProfileAfterN, pliesAfter } from "./leaf.js";
-import { priorParticles, unseenCards } from "./particle.js";
+import { priorParticles, suitParticles, unseenCards } from "./particle.js";
 
 /** Particles drawn per decision when the hand is not known. */
 export const PARTICLE_COUNT = 100;
@@ -65,9 +65,10 @@ export const WEIGHTS = [3.0, 2.0, 0.5, 0.3, 0.5];
  */
 export const RESPONSE_CAP = 64;
 
-/** Pinned spellings of the two information modes, matching `InfoMode`. */
+/** Pinned spellings of the three information modes, matching `InfoMode`. */
 export const INFO_PARTICLES = 1;
 export const INFO_TRUTH = 2;
+export const INFO_SUITS = 3;
 
 /** The opponent's real hand as a single, sorted particle. */
 export function truthParticles(state, opponent) {
@@ -409,20 +410,24 @@ export function expectimax(state, player, particles, hypoDecks, weights, depth) 
 }
 
 /**
- * Expectimax over the opponent's hand. One function for both search arms.
+ * Expectimax over the opponent's hand. One function for every search arm.
  *
  * `infoMode` is the whole experiment: `INFO_TRUTH` reads the opponent's real
- * hand as one particle; anything else draws `PARTICLE_COUNT` hypotheses from the
- * uniform prior. Depth, weights, tie-break, reply model and action ordering are
- * below, read once, outside the branch.
+ * hand as one particle, `INFO_SUITS` samples hands consistent with the
+ * opponent's suit multiset, and anything else draws `PARTICLE_COUNT` hypotheses
+ * from the uniform prior. The SUITS arm is explicit, not a fall-through: a mode
+ * 3 routed to the uniform prior would answer a different research question.
+ * Depth, weights, tie-break, reply model and action ordering are below, read
+ * once, outside the branch.
  *
  * The acting player's own stream feeds the sample and the deck shuffle, but is
  * never written back: the search's private draw must not consume the game's
- * randomness.
+ * randomness. The suit draw's advanced stream is discarded for the same reason,
+ * so `deckHypotheses` starts from the same unadvanced position in every arm.
  *
  * @param {object} state live engine state, read-only
  * @param {0|1} player acting seat
- * @param {number} infoMode 1 for particles, 2 for the true hand
+ * @param {number} infoMode 1 for particles, 2 for the true hand, 3 for suits
  * @returns {number} packed action, or -1
  */
 export function policySearch(state, player, infoMode) {
@@ -432,6 +437,8 @@ export function policySearch(state, player, infoMode) {
   let particles;
   if (infoMode === INFO_TRUTH) {
     particles = truthParticles(state, opponent);
+  } else if (infoMode === INFO_SUITS) {
+    particles = suitParticles(state, opponent, PARTICLE_COUNT, stream).particles;
   } else {
     particles = priorParticles(state, opponent, PARTICLE_COUNT, stream).particles;
   }

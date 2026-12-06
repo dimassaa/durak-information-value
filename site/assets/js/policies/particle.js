@@ -1,25 +1,30 @@
 /**
- * The browser's uniform opponent-hand prior and its aggregate statistics.
+ * The browser's opponent-hand priors and their aggregate statistics.
  *
  * A direct port of the parts of `durak/opponent.py` and
- * `durak/strategies/search_policy.py` that the CONSERVATIVE policy needs. Two
- * properties are load-bearing and must not drift from Python:
+ * `durak/strategies/search_policy.py` that the CONSERVATIVE and SUITS policies
+ * need. Three properties are load-bearing and must not drift from Python:
  *
- * 1. The prior is uniform over the size-consistent subsets of the unseen cards.
- *    `drawParticles` uses the partial Fisher-Yates from `_draw_particles`, where
- *    the pick lies in `[j, uLen)`; drawing from `[0, uLen - j)` and swapping with
- *    position `j` would not be uniform.
+ * 1. The uniform prior is uniform over the size-consistent subsets of the unseen
+ *    cards. `drawParticles` uses the partial Fisher-Yates from `_draw_particles`,
+ *    where the pick lies in `[j, uLen)`; drawing from `[0, uLen - j)` and
+ *    swapping with position `j` would not be uniform.
  * 2. Marginals are *card-indexed*. The array length is the deck size and index
  *    `card` is that card's marginal, not the marginal of its slot in the unseen
  *    list. Python's corrected model read at engine v3 is `marginals[unseen[i]]`,
  *    and the fixture includes a state where `unseen[i] !== i` so a slot-indexed
  *    port cannot pass by coincidence.
+ * 3. The suit prior is uniform over the hands consistent with the opponent's
+ *    observed suit multiset. `suitParticles` runs one partial Fisher-Yates per
+ *    suit over that suit's unseen cards, in suit order 0..3, and never reads a
+ *    rank.
  *
  * The browser mirror pins `MEMORY_PLY` to its default (one million), so the
  * whole discard is accounted for; a bounded memory horizon has no browser
  * counterpart and the exporter asserts the default.
  */
 
+import { suitOf } from "../cards.js";
 import { nextBelow } from "../rng.js";
 
 /**
@@ -121,6 +126,85 @@ export function drawParticles(unseen, handSize, k, rngState) {
 export function priorParticles(state, opponent, k, rngState) {
   const unseen = unseenCards(state, opponent);
   return drawParticles(unseen, state.handSizes[opponent], k, rngState);
+}
+
+/**
+ * `k` hypotheses drawn from the suit-only observation of `opponent`'s hand.
+ *
+ * The entire observation is the multiset of suits in the opponent's current
+ * hand: how many hearts, diamonds, clubs and spades, and nothing about ranks.
+ * The prior is uniform over every hand of the observed size whose per-suit
+ * counts match, which is achieved by an independent partial Fisher-Yates over
+ * each suit's unseen cards. Every consistent hand is therefore equally likely,
+ * which is exactly what makes this arm strictly weaker than `INFO_TRUTH` yet
+ * stronger than the uniform prior.
+ *
+ * This mirrors `_suit_particles` in `durak/opponent.py`:
+ * * suits are visited in the fixed order 0..3;
+ * * each suit's pick lies in `[j, poolLen)`, never `[0, poolLen - j)`;
+ * * the unseen pools inherit the ascending card order, so the draw depends on
+ *   the set of unseen cards rather than on the state's card positions;
+ * * rows are sorted ascending, matching the filter's canonical representation;
+ * * the advanced stream is returned but never written back into the state.
+ *
+ * @param {object} state live engine state, read-only
+ * @param {0|1} opponent seat whose hand is being modelled
+ * @param {number} k number of hypotheses
+ * @param {bigint} rngState stream position before the draw
+ * @returns {{particles: number[][], rngState: bigint}}
+ */
+export function suitParticles(state, opponent, k, rngState) {
+  const unseen = unseenCards(state, opponent);
+  const handSize = state.handSizes[opponent];
+
+  // The observation: per-suit counts of the opponent's real hand. This is the
+  // only place the real hand is read, and only its suits are used.
+  const target = [0, 0, 0, 0];
+  for (let i = 0; i < handSize; i += 1) {
+    target[suitOf(state.hands[opponent][i])] += 1;
+  }
+
+  const pools = [[], [], [], []];
+  for (const card of unseen) {
+    pools[suitOf(card)].push(card);
+  }
+
+  for (let suit = 0; suit < 4; suit += 1) {
+    if (target[suit] > pools[suit].length) {
+      throw new RangeError(
+        `the observed suit counts exceed the unseen ${suit} cards`,
+      );
+    }
+  }
+
+  let stream = BigInt(rngState);
+  const particles = [];
+
+  for (let i = 0; i < k; i += 1) {
+    const row = [];
+
+    for (let suit = 0; suit < 4; suit += 1) {
+      const pool = pools[suit].slice();
+      const poolLen = pool.length;
+
+      for (let j = 0; j < target[suit]; j += 1) {
+        const draw = nextBelow(stream, poolLen - j);
+        stream = draw.state;
+        // The pick lies in [j, poolLen): a lower range would pull an already
+        // selected card back out and bias the prior.
+        const pick = j + draw.value;
+        const held = pool[j];
+        pool[j] = pool[pick];
+        pool[pick] = held;
+        row.push(pool[j]);
+      }
+    }
+
+    row.sort((left, right) => left - right);
+    particles.push(row);
+  }
+
+  return { particles, rngState: stream };
 }
 
 /**

@@ -27,7 +27,7 @@ import {
 } from "./rules.js";
 import { policyGreedy, policyRandom } from "./policies/basic.js";
 import { policyConservative } from "./policies/conservative.js";
-import { policySearch } from "./policies/search.js";
+import { INFO_SUITS, policySearch } from "./policies/search.js";
 
 /** Strategy ids are pinned by the Python registry and must never be renumbered. */
 export const STRATEGY_RANDOM = 2;
@@ -35,6 +35,7 @@ export const STRATEGY_GREEDY = 3;
 export const STRATEGY_CONSERVATIVE = 4;
 export const STRATEGY_SEARCH_UNIFORM = 5;
 export const STRATEGY_SEARCH_INFORMED = 6;
+export const STRATEGY_SUITS = 10;
 
 /** Mirrors `engine.MAX_ACTIONS_PER_GAME`; 4 * 10000 + 64 = 40064. */
 export const MAX_ACTIONS_PER_GAME = 4 * MAX_ROUNDS + 64;
@@ -59,6 +60,11 @@ export function chooseAction(state, player, strategyId, infoMode) {
   if (strategyId === STRATEGY_SEARCH_UNIFORM || strategyId === STRATEGY_SEARCH_INFORMED) {
     // The two arms are one function; `infoMode` is what tells them apart.
     return policySearch(state, player, infoMode);
+  }
+  if (strategyId === STRATEGY_SUITS) {
+    // SUITS is pinned to its information mode here rather than trusting the
+    // caller's `infoMode`: the mode IS the strategy, unlike the two arms above.
+    return policySearch(state, player, INFO_SUITS);
   }
   throw new RangeError(`strategy ${strategyId} has no browser policy (info ${infoMode})`);
 }

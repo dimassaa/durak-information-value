@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import sys
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,13 +22,19 @@ from tools.export_web_fixtures import (  # noqa: E402
     build_golden_basic,
     build_golden_conservative,
     build_golden_search,
+    build_golden_suits,
     build_particle_vectors,
     build_rules_cases,
     build_search_vectors,
+    build_suit_vectors,
 )
 from durak.opponent import unseen_cards  # noqa: E402
 from durak.strategies import registered_ids  # noqa: E402
-from durak.strategies.search_policy import INFO_PARTICLES, INFO_TRUTH  # noqa: E402
+from durak.strategies.search_policy import (  # noqa: E402
+    INFO_PARTICLES,
+    INFO_SUITS,
+    INFO_TRUTH,
+)
 
 FIXTURE = ROOT / "site" / "tests" / "fixtures" / "core.json"
 RULES_FIXTURE = ROOT / "site" / "tests" / "fixtures" / "rules.json"
@@ -38,6 +45,8 @@ GOLDEN_CONSERVATIVE_FIXTURE = (
 )
 SEARCH_FIXTURE = ROOT / "site" / "tests" / "fixtures" / "search-vectors.json"
 GOLDEN_SEARCH_FIXTURE = ROOT / "site" / "tests" / "fixtures" / "golden-search.json"
+SUITS_FIXTURE = ROOT / "site" / "tests" / "fixtures" / "suits-vectors.json"
+GOLDEN_SUITS_FIXTURE = ROOT / "site" / "tests" / "fixtures" / "golden-suits.json"
 
 REQUIRED_RULES_BRANCHES = {
     "opening-attack",
@@ -267,10 +276,12 @@ def test_golden_conservative_fixture_is_reproducible():
 SEARCH_UNIFORM_ID = 5
 SEARCH_INFORMED_ID = 6
 SEARCH_GREEDY_ID = 3
+SUITS_ID = 10
 SEARCH_MODES = {
     SEARCH_UNIFORM_ID: INFO_PARTICLES,
     SEARCH_INFORMED_ID: INFO_TRUTH,
     SEARCH_GREEDY_ID: 0,
+    SUITS_ID: INFO_SUITS,
 }
 
 
@@ -380,5 +391,85 @@ def test_golden_search_fixture_is_reproducible():
     committed = json.loads(GOLDEN_SEARCH_FIXTURE.read_text(encoding="utf-8"))
     assert json.loads(_serialised(first)) == committed, (
         "site/tests/fixtures/golden-search.json is stale; "
+        "rerun tools/export_web_fixtures.py"
+    )
+
+
+def test_suit_vectors_cover_both_decks_and_the_true_suit_counts():
+    vectors = build_suit_vectors()["vectors"]
+
+    assert len(vectors) == 8
+    assert {vector["deckSize"] for vector in vectors} == {36, 52}
+    assert {vector["k"] for vector in vectors} == {20}
+    # Both observers appear, so the port cannot assume seat 1.
+    assert {vector["opponent"] for vector in vectors} == {0, 1}
+
+    for vector in vectors:
+        state = vector["state"]
+        opponent = vector["opponent"]
+        hand_size = state["handSizes"][opponent]
+        target = Counter(card % 4 for card in state["hands"][opponent])
+        unseen = {
+            int(card)
+            for card in unseen_cards(_state_from_canonical(state), opponent)
+        }
+
+        assert len(vector["particles"]) == vector["k"]
+        for row in vector["particles"]:
+            assert len(row) == hand_size
+            assert row == sorted(row), "particle rows must be sorted"
+            assert len(set(row)) == hand_size, "a card may appear only once"
+            assert set(row) <= unseen, "a particle holds a card that is not unseen"
+            # The observation is the suit multiset, not the ranks.
+            assert Counter(card % 4 for card in row) == target
+
+
+def test_suit_fixture_is_reproducible():
+    first = build_suit_vectors()
+    second = build_suit_vectors()
+    assert _serialised(first) == _serialised(second), (
+        "build_suit_vectors() is not deterministic; a fixture regenerated twice would differ"
+    )
+
+    committed = json.loads(SUITS_FIXTURE.read_text(encoding="utf-8"))
+    assert json.loads(_serialised(first)) == committed, (
+        "site/tests/fixtures/suits-vectors.json is stale; "
+        "rerun tools/export_web_fixtures.py"
+    )
+
+
+def test_golden_suits_fixture_covers_the_matchup_matrix():
+    cases = build_golden_suits()["cases"]
+
+    assert len(cases) == 6, "expected four GREEDY games plus two uniform duels"
+    assert {case["deckSize"] for case in cases} == {36, 52}
+
+    matchups = {
+        (case["deckSize"], case["strategyP0"], case["strategyP1"]) for case in cases
+    }
+    for deck_size in (36, 52):
+        assert (deck_size, SUITS_ID, SEARCH_GREEDY_ID) in matchups
+        assert (deck_size, SEARCH_GREEDY_ID, SUITS_ID) in matchups
+    assert (36, SUITS_ID, SEARCH_UNIFORM_ID) in matchups
+    assert (36, SEARCH_UNIFORM_ID, SUITS_ID) in matchups
+
+    for case in cases:
+        assert case["infoP0"] == SEARCH_MODES[case["strategyP0"]]
+        assert case["infoP1"] == SEARCH_MODES[case["strategyP1"]]
+        assert case["winner"] in (0, 1), "a SUITS game hit the round cap"
+        assert len(case["actions"]) > 0
+        assert len(case["finalHandSizes"]) == 2
+
+
+def test_golden_suits_fixture_is_reproducible():
+    first = build_golden_suits()
+    second = build_golden_suits()
+    assert _serialised(first) == _serialised(second), (
+        "build_golden_suits() is not deterministic; a fixture regenerated twice would differ"
+    )
+
+    committed = json.loads(GOLDEN_SUITS_FIXTURE.read_text(encoding="utf-8"))
+    assert json.loads(_serialised(first)) == committed, (
+        "site/tests/fixtures/golden-suits.json is stale; "
         "rerun tools/export_web_fixtures.py"
     )

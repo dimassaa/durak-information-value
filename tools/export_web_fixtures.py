@@ -13,6 +13,8 @@ decisions for both arms and complete games with ``SEARCH_UNIFORM`` and
 ``SEARCH_INFORMED``. The deck hypotheses in these fixtures are the COMPACT pile
 (width ``unseen - hand_size``, next card last); a padded row would be read as
 real cards by the leaf on every refill.
+Task 7 adds ``suits-vectors.json`` and ``golden-suits.json``: exact draws from
+the suit-count-conditioned prior and complete games with ``SUITS``.
 
 Two decisions are load-bearing:
 
@@ -61,6 +63,7 @@ from durak.evaluation import (  # noqa: E402
 from durak.opponent import (  # noqa: E402
     MEMORY_PLY,
     _draw_particles,
+    _suit_particles,
     unseen_cards,
 )
 from durak.rng import (  # noqa: E402
@@ -982,6 +985,46 @@ def build_particle_vectors() -> dict:
     return {"vectors": vectors}
 
 
+def build_suit_vectors() -> dict:
+    """The ``suits-vectors.json`` payload: exact suit-prior draws.
+
+    The same eight positions as the uniform-prior fixture, so the two priors can
+    be compared on identical observations. ``k=20`` and the fixed stream are
+    recorded, so the JS mirror never guesses either.
+    """
+    vectors = []
+    for name, state, opponent in _particle_positions():
+        hand_size = int(state.hand_sizes[opponent])
+        particles, rng_after = _suit_particles(
+            state,
+            opponent,
+            _PARTICLE_COUNT_VECTOR,
+            np.uint64(_PARTICLE_RNG_STATE),
+        )
+        if particles.shape != (_PARTICLE_COUNT_VECTOR, hand_size):
+            raise RuntimeError(f"{name}: suit particles have the wrong shape")
+        vectors.append(
+            {
+                "name": name,
+                "deckSize": int(state.initial_deck),
+                "opponent": int(opponent),
+                "k": _PARTICLE_COUNT_VECTOR,
+                "state": canonical_state(state),
+                "particles": [
+                    [int(card) for card in row] for row in particles
+                ],
+                "rngState": str(_PARTICLE_RNG_STATE),
+                "rngStateAfter": str(int(rng_after)),
+            }
+        )
+
+    if len(vectors) != 8:
+        raise RuntimeError(f"suits vectors has {len(vectors)} cases, expected 8")
+    if {vector["deckSize"] for vector in vectors} != {36, 52}:
+        raise RuntimeError("suits vectors must cover both decks")
+    return {"vectors": vectors}
+
+
 # --- golden games ------------------------------------------------------------
 
 # Eight distinct basic-policy matchups: four strategy pairs at both decks. RANDOM
@@ -1549,6 +1592,61 @@ def build_golden_search() -> dict:
     return {"cases": cases}
 
 
+# --- golden suits games ------------------------------------------------------
+
+# Six games, one seed scanned per case only to avoid a capped replay. SUITS
+# against GREEDY in both seats and both decks proves the mode works at both hand
+# sizes; the two 36-card duels place SUITS against the uniform search arm in
+# both directions, so the two priors are compared inside one game rather than
+# only on fixed vectors.
+_SUITS_GOLDEN_BASE_SEED = 20261220
+
+
+def build_golden_suits() -> dict:
+    """The ``golden-suits.json`` payload: six complete SUITS games."""
+    cases: list[dict] = []
+    index = 0
+
+    for deck_size in _GOLDEN_DECKS:
+        for strategy_p0, strategy_p1, label in (
+            (int(StrategyId.SUITS), int(StrategyId.GREEDY), "suits-greedy"),
+            (int(StrategyId.GREEDY), int(StrategyId.SUITS), "greedy-suits"),
+        ):
+            cases.append(
+                _search_golden_case(
+                    label,
+                    deck_size,
+                    strategy_p0,
+                    strategy_p1,
+                    _SUITS_GOLDEN_BASE_SEED + index * 10,
+                )
+            )
+            index += 1
+
+    for strategy_p0, strategy_p1, label in (
+        (int(StrategyId.SUITS), int(StrategyId.SEARCH_UNIFORM), "suits-uniform"),
+        (int(StrategyId.SEARCH_UNIFORM), int(StrategyId.SUITS), "uniform-suits"),
+    ):
+        cases.append(
+            _search_golden_case(
+                label,
+                36,
+                strategy_p0,
+                strategy_p1,
+                _SUITS_GOLDEN_BASE_SEED + index * 10,
+            )
+        )
+        index += 1
+
+    if len(cases) != 6:
+        raise RuntimeError(f"golden-suits has {len(cases)} cases, expected 6")
+    if len({case["name"] for case in cases}) != 6:
+        raise RuntimeError("golden-suits case names are not distinct")
+    if any(case["winner"] == EMPTY for case in cases):
+        raise RuntimeError("a golden-suits game hit the round cap")
+    return {"cases": cases}
+
+
 def build_core() -> dict:
     """The ``core.json`` payload."""
     check_production_settings()
@@ -1602,6 +1700,8 @@ def write_fixtures(out_dir: Path) -> None:
     dump(out_dir / "golden-conservative.json", build_golden_conservative())
     dump(out_dir / "search-vectors.json", build_search_vectors())
     dump(out_dir / "golden-search.json", build_golden_search())
+    dump(out_dir / "suits-vectors.json", build_suit_vectors())
+    dump(out_dir / "golden-suits.json", build_golden_suits())
 
 
 def main() -> None:
