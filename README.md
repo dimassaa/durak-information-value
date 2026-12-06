@@ -4,16 +4,45 @@
 > full round-robin tournaments, and measures one question with statistical rigour: **how much is perfect
 > knowledge of the opponent's hand worth?**
 
-[![tests](https://img.shields.io/badge/tests-530%20passing-0f7b47)](tests/)
+[![tests](https://img.shields.io/badge/tests-564%20passing-0f7b47)](tests/)
 [![engine](https://img.shields.io/badge/engine-v3-2563eb)](durak/versions.py)
 [![schema](https://img.shields.io/badge/schema-v4-2563eb)](durak/versions.py)
 [![python](https://img.shields.io/badge/python-3.14-5b6472)](pyproject.toml)
 [![license](https://img.shields.io/badge/license-MIT-8b94a3)](LICENSE)
 
-If anyone would like to add the option to play against these models in a browser, or perhaps include a model that for instance only knows the suits of the opponent's cards, please feel free to open a PR.
+The repository's six playable policies can be tried in the browser at
+https://dimassaa.github.io/durak-information-value/ — see [Play in the browser](#play-in-the-browser).
+The browser is a parity-tested mirror; the Python study remains the source of truth. PRs for new
+arms and new analyses are welcome.
+
+## Play in the browser
+
+Play the repository's six policies at **https://dimassaa.github.io/durak-information-value/**.
+
+To run it locally, serve the site over HTTP and open the play page:
+
+```bash
+python -m http.server -d site 8000
+# then open http://localhost:8000/play/
+```
+
+HTTP is required: the play page needs a module Web Worker, so `file://` is not a supported target.
+
+The information ladder, one rung per opponent's knowledge of your hand: **knows nothing —
+`RANDOM`, `GREEDY`; infers from play — `CONSERVATIVE`, `SEARCH_UNIFORM`; knows more — `SUITS`
+(suits only, new, not benchmarked) and `SEARCH_INFORMED` (the whole hand as a single hypothesis)**.
+
+![The browser play page mid-game: the human hand on a felt table, the opponent's face-down hand, the draw pile, and the move log.](site/assets/shots/play-hero.png)
+
+The site is a JavaScript mirror of the Python rules and policies, parity-tested against exported
+Python fixtures: golden games are replayed move for move, and the particle and search vectors are
+pinned to Python's output. `SUITS` is new and not benchmarked; its setup card says so.
+
+Card sprites: Kenney Playing Cards Pack (CC0), kenney.nl.
 
 ## Table of Contents
 
+- [Play in the browser](#play-in-the-browser)
 - [What this measures](#what-this-measures)
 - [The headline](#the-headline)
 - [Tech Stack](#tech-stack)
@@ -93,13 +122,13 @@ information is concentrated in asymmetry, not in the knowledge itself.
 | analysis | DuckDB | the aggregates are SQL over the Parquet, so every published number is re-derivable |
 | statistics | paired bootstrap, McNemar exact, Wilson | intervals on rates, a test on the paired discordance |
 | reports | Matplotlib PNG + zero-dependency HTML | no CDN, no web fonts, no external runtime |
-| tests | pytest | 532 collected; the default run selects 531 and passes 530 |
+| tests | pytest | 566 collected; the default run selects 565 and passes 564 |
 
 ## Quick Start
 
 ```bash
 python -m venv .venv && .venv/bin/pip install -e .
-.venv/bin/python -m pytest                    # selects 531: 530 passed, 1 skipped
+.venv/bin/python -m pytest                    # selects 565: 564 passed, 1 skipped
 ```
 
 Reproduce the published aggregates and every figure:
@@ -352,8 +381,9 @@ number means the code or the dataset changed, and the README must be regenerated
 ## Testing
 
 ```bash
-.venv/bin/python -m pytest          # selects 531: 530 passed, 1 skipped
-.venv/bin/python -m pytest -m ''    # includes the perf test: 531 passed, 1 skipped
+.venv/bin/python -m pytest          # selects 565: 564 passed, 1 skipped
+.venv/bin/python -m pytest -m ''    # includes the perf test: 565 passed, 1 skipped
+node --test site/tests/             # 295 browser-engine tests
 ```
 
 The suite is not a formality. It holds the properties that produced confident wrong answers during
@@ -403,8 +433,11 @@ game.
 durak/            engine, rules, search, telemetry, strategies
 analysis/         DuckDB queries over Parquet; run-transcript aggregation
 reports/          figure rendering and the HTML pages
-tests/            532 collected; default run selects 531
+site/             browser demo: landing page, play page, JS engine, assets, Node tests
+tools/            fixture exporters and the weight-selection remeasure scripts
+tests/            566 collected; default run selects 565
 docs/             research plan, hypotheses, run catalogue, experiment log
+docs/design/      design reports and browser screenshots
 assets/figures/   committed PNGs, byte-reproducible across renders
 results/          run transcripts, gitignored
 datasets/         generated datasets, gitignored

@@ -682,11 +682,33 @@ handles in this dataset are `initial_trumps_p0/p1`, `both_have_trumps`, `redeals
 102. **THE LABEL OF A SINGLE-SERIES CHART DISAPPEARED WITH THE LEGEND.** A chart's dataset label was only ever rendered inside a legend, and a legend only appears with two or more series, so a one-series chart lost its units: the number survived and the thing it counted did not. Now a single series prints its label as a subtitle. The same class of loss as the one above -- the drawing code carried meaning that only existed somewhere else -- and both were invisible until a test asserted on a string that had gone missing.
 103. **THE FIXTURE WAS NOT IN THE SHAPE PRODUCTION EMITS.** `tests/test_reports.py::_document` built its chart as `{"labels": [...], "values": [...]}`, which Chart.js never accepted and the SVG renderer cannot read either. It passed because nothing read it. A fixture that does not match production is a test of the fixture; it was corrected to the real payload shape and the chart assertions became meaningful rather than vacuous.
 
-## Risks: browser stage (Task 9, 2026-12-06)
+## Decisions: browser stage (2026-12-06)
 
-Deferred checks and residual risks for the play page. These are not model
-defects and do not change the published aggregates.
+Choices made during Tasks 1-12 that shaped the delivered demo. They are recorded because reversing
+them changes behaviour, not because they are open questions.
 
+- **Prototype-first first screen.** Image generation was unavailable (billing), so the approved
+  first screen is the rendered HTML/CSS prototype rather than a brand-kit or opening-target image.
+  The play screenshot is a real capture; no generated illustration is claimed.
+- **Test-only `roundCap` hook.** The capped-game branch is exercised through a test-only reduced
+  cap; the default `MAX_ROUNDS` is untouched. Consequence: the capped path has a JS test but no
+  reduced-cap Python replay.
+- **Runtime-only deployment.** The Pages workflow publishes `site/index.html`, `site/play`, and
+  `site/assets`; tests and `package.json` are not shipped. Consequence: the deployed tree carries
+  no Node metadata or test fixtures.
+- **No artificial inter-move delay.** The session applies a model loop atomically instead of
+  inventing a 200 ms intermediate state. Consequence: model moves appear at computation speed.
+- **Hero crop inside the approved frame.** The real 1440×900 screenshot uses `object-fit: cover`
+  inside the approved 4:3.2 frame. Consequence: the sides of the capture are cropped.
+
+## Risks: browser stage (2026-12-06)
+
+Residual risks for the play page. These are not model defects and do not change the published
+aggregates.
+
+- **SUITS `mean_hypotheses` is not publishable yet.** `opponent.distinct_hypotheses` compares only
+  adjacent rows, so colliding priors inflate the SUITS arm's mean by 10–50×. Decisions are
+  unaffected, but the aggregate is not a valid statistic until the counter is fixed.
 - **Worker-unavailable path is implemented but not browser-exercised.** The page
   blocks with a "serve over HTTP" alert and disables Deal when `Worker` is
   missing or the module worker fails. Verify in a browser with workers disabled.
@@ -698,3 +720,131 @@ defects and do not change the published aggregates.
 - **390 hand residual risk.** The hand now wraps at ≤720 px instead of clipping
   its last legal card. A take-heavy hand above twelve cards adds rows and page
   height; re-check it on a long 52-card game.
+
+## Deferred: browser stage (2026-12-06)
+
+Non-blocking items from Tasks 1-11, each with the date it was deferred and its consequence. None
+blocks the published demo or the study. All fixtures are generated from corrected engine v3; the
+two engine defects fixed on 2026-12-01 are not browser behaviour the mirror must reproduce.
+
+**Task 1 — SUITS and legality.**
+
+- `opponent.distinct_hypotheses` compares only adjacent rows, inflating SUITS `mean_hypotheses`
+  10–50× on colliding priors (2026-12-06). Consequence: do not publish SUITS `mean_hypotheses`;
+  decisions are unaffected.
+- No direct test that id 10 engages the SUITS branch, and no statistical uniformity test of the
+  suit prior (2026-12-06). Consequence: branch selection and prior calibration rest on aggregate
+  vectors.
+- The legality sweep runs SUITS with information mode `NONE` rather than its own mode
+  (2026-12-06). Consequence: SUITS is not exercised over arbitrary legal states.
+- The `_suit_particles` guard for an observed suit count above the unseen pool has no test
+  (2026-12-06). Consequence: a tracking bug would hit an unexercised raising branch.
+- RED evidence for Task 1 is absent from the report (2026-12-06). Consequence: the test-first order
+  is not auditable from the record.
+
+**Task 2 — card model, RNG, and deal.**
+
+- JS hands are unpadded while Python pads to `HAND_CAPACITY`; canonical serialization truncates
+  (2026-12-06). Consequence: `applyAction` must splice/append, and future code must canonicalize
+  before assuming fixed-width slots.
+- No serialized Python fixture exists for `emptyState` (2026-12-06). Consequence: its parity is
+  asserted only through later state vectors.
+- No Python deal vector covers `firstAttackerOverride` because Python's `setup_game` has no such
+  parameter (2026-12-06). Consequence: the override is JS-tested only.
+
+**Task 3 — rules differential.**
+
+- Constructed fixture states are not all deal-reachable (`deckLen` 30–33, trump marker/table,
+  default `both_have_trumps`) (2026-12-06). Consequence: legal transitions are covered, deal
+  reachability is not.
+- Invariant bits 2–8 have no deliberately invalid fixture; only bits 0–1 are directly exercised
+  (2026-12-06). Consequence: a broken winner/capacity/deck/round/trump invariant passes the JS
+  suite.
+- Bit 5 checks the unpadded deck length, matching the JS representation (2026-12-06).
+  Consequence: a Python-padded deck fixture would need translation before comparison.
+
+**Task 4 — golden games and basic policies.**
+
+- The capped-game fixture is not replayed through a reduced-cap Python `play_block` (2026-12-06).
+  Consequence: the capped path is pinned by JS only.
+- The golden cross-check covers 16 games (2026-12-06). Consequence: that is a sample of the policy
+  space, not a proof over it.
+- `durak/engine.py` still carries a stale comment about GREEDY capping (2026-12-06). Consequence:
+  a reader may infer a cap the corrected engine does not hit.
+- `viewFor`'s public field subset was not fixed by the brief; the draw-pile order is deliberately
+  omitted (2026-12-06). Consequence: Task 8 pinned the exact 16 keys, so any widening is a reviewed
+  change.
+
+**Task 5 — particles and CONSERVATIVE.**
+
+- No Python golden exists for `marginalsAndEntropy` or `estimatedOpponentResources`; the
+  card-indexed property is pinned by a hand-built JS expectation (2026-12-06). Consequence: a
+  marginal tracking divergence would pass until a scoring policy consumes it.
+- `build_particle_vectors` does not assert the settings it exports under (2026-12-06).
+  Consequence: a non-default run could emit fixtures that look valid.
+- `unseenCards` has no `MEMORY_PLY` horizon; it relies on the exporter refusing a non-default
+  horizon (2026-12-06). Consequence: a future browser policy that cannot rely on that check needs
+  the horizon ported.
+- The CONSERVATIVE goldens validate the policy's rules, not the particle aggregate, because the
+  policy discards the estimate (2026-12-06). Consequence: particle correctness depends on the
+  separate vectors and unit tests.
+- The Task 5 recovery cannot prove RED preceded implementation; the prior session's test-first log
+  was lost with the crash (2026-12-06). Consequence: that task's ordering is not auditable.
+- The Task 5 report's wording about the unused estimate is imprecise (2026-12-06). Consequence:
+  documentation only; the code is unaffected.
+
+**Task 6 — leaf, expectimax, and search.**
+
+- `search.test` asserts `>= 20` cases rather than the exact count (2026-12-06). Consequence: cases
+  can be added or lost without the test noticing.
+- The Task 6 report says one differing position where four differed (2026-12-06). Consequence: the
+  written provenance count is wrong; the committed fixtures are unaffected.
+- The exporter imports private `durak` helpers (2026-12-06). Consequence: renaming a private helper
+  breaks fixture generation at import time.
+- The stale `leaf.py` STOP/TAKE docstring was fixed in the engine-v3 correction, not in Task 6
+  (2026-12-06). Consequence: no residual remains; recorded so the deferral resolves.
+
+**Task 7 — SUITS.**
+
+- All eight suit vectors are single-suit (2026-12-06). Consequence: the SUITS prior is unverified
+  on mixed-suit observations.
+- `suits.test` asserts `>= 8` vectors rather than the exact count (2026-12-06). Consequence:
+  fixture-count drift is silent.
+
+**Task 8 — session and worker.**
+
+- The session uses `structuredClone` with no fallback (2026-12-06). Consequence: a browser without
+  it fails instead of degrading; the worker path already round-trips canonical JSON.
+- The UI must render the human's turn from `view`, not from event presence, because `start()`
+  returns no events when P0 attacks (2026-12-06). Consequence: an event-driven renderer would show
+  an idle board; Task 9 follows the `view` rule.
+
+**Task 9 — play page.**
+
+- The worker-unavailable path is implemented but not browser-exercised (2026-12-06).
+  Consequence: a browser with `Worker` disabled is untested; see `## Risks`.
+- p95 is unthrottled only; the 4× CPU-throttle target is unverified (2026-12-06). Consequence:
+  throttled latency is unknown.
+- APCA is not measured for the play page (2026-12-06). Consequence: no APCA compliance is claimed
+  for play; see `## Risks`.
+- A take-heavy hand above twelve cards is not re-checked on a long 52-card game (2026-12-06).
+  Consequence: the wrapped hand can grow the page beyond the tested height.
+- The committed `play-390.png` shows a four-card hand, so the six-card wrap is covered by the
+  report and a live check, not a test (2026-12-06). Consequence: no regression test for the wrap.
+- The optional 200 ms inter-move delay was omitted (2026-12-06). Consequence: model replies appear
+  at computation speed.
+
+**Task 10 — first screen.**
+
+- Image generation was unavailable (billing), so the brand-kit and opening-target images do not
+  exist (2026-12-06). Consequence: the rendered first screen is the design reference; no generated
+  illustration is claimed.
+
+**Task 11 — landing page.**
+
+- The second quote anchors to `#the-headline` while the quoted sentence sits in Exploratory
+  Analysis (2026-12-06). Consequence: that link lands on the wrong section.
+- External links are allowlisted and parsed but not fetched (2026-12-06). Consequence: a dead
+  external target would not be caught by the staging check.
+- The hero screenshot is cropped by `object-fit: cover` inside the approved frame (2026-12-06).
+  Consequence: the sides of the 1440×900 capture are not shown.
