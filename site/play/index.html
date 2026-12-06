@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Play the models — Durak Information Value</title>
+    <meta
+      name="description"
+      content="Play the repository's six Durak policies in the browser, at 36 or 52 cards."
+    />
+    <link
+      rel="preload"
+      href="../assets/fonts/eb-garamond-500.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="../assets/fonts/host-grotesk-400.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="../assets/css/base.css" />
+    <link rel="stylesheet" href="../assets/css/play.css" />
+    <script type="module" src="../assets/js/game-ui.js"></script>
+  </head>
+  <body class="play-page">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header play-header">
+      <div class="container site-header__inner">
+        <a class="wordmark" href="../" aria-label="Durak Information Value, home">
+          <span class="wordmark__name">Durak</span>
+          <span class="wordmark__sub">Information Value</span>
+        </a>
+        <div class="play-header__links">
+          <a class="play-header__link" href="../">Back to study</a>
+          <button class="play-header__link" id="rules-open" type="button">Rules</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="product play-main">
+      <noscript>
+        <p class="container fatal-error">
+          This page needs JavaScript and a Web Worker. Serve the site over HTTP.
+        </p>
+      </noscript>
+
+      <section id="setup" class="setup" aria-labelledby="setup-title">
+        <div class="container">
+          <div class="setup__intro">
+            <p class="eyebrow">Play the models</p>
+            <h1 class="display setup__title" id="setup-title">Choose your opponent.</h1>
+            <p class="setup__lede">
+              Six policies, one rule set. Every game runs in your browser against
+              the repository's own engine.
+            </p>
+          </div>
+
+          <div
+            id="opponent-grid"
+            class="opponent-grid"
+            role="radiogroup"
+            aria-labelledby="setup-title"
+          ></div>
+
+          <div class="setup__controls">
+            <fieldset id="deck-choice" class="deck-choice">
+              <legend>Deck</legend>
+              <label class="segmented__option">
+                <input type="radio" name="deck" value="36" checked />
+                <span>36 cards</span>
+              </label>
+              <label class="segmented__option">
+                <input type="radio" name="deck" value="52" />
+                <span>52 cards</span>
+              </label>
+            </fieldset>
+
+            <p class="seed-line">Seed <span id="seed">1</span></p>
+
+            <button class="action" id="deal" type="button">Deal</button>
+          </div>
+
+          <p class="fatal-error" id="fatal-error" role="alert" hidden></p>
+        </div>
+      </section>
+
+      <section id="board" class="board" aria-labelledby="board-title" hidden>
+        <div class="container board-layout">
+          <div class="board-main">
+            <div class="board-head">
+              <div>
+                <p class="eyebrow">Table</p>
+                <h2 class="board-title" id="board-title">Your game</h2>
+              </div>
+              <div class="board-meta">
+                <span>Seed <span id="board-seed">1</span></span>
+                <button class="text-button" id="board-change" type="button">
+                  Change opponent
+                </button>
+              </div>
+            </div>
+
+            <div class="table-surface">
+              <div class="opponent-zone">                <p class="zone-label">
+                  Opponent <span id="opponent-count" class="zone-count"></span>
+                </p>
+                <div
+                  id="opponent-hand"
+                  class="hand hand--backs"
+                  role="group"
+                  aria-label="Opponent hand"
+                ></div>
+              </div>
+
+              <div class="board-middle">
+                <div id="deck" class="deck" role="group" aria-label="Draw pile and trump"></div>
+                <div id="table" class="table" role="group" aria-label="Table"></div>
+              </div>
+
+              <div class="player-zone">
+                <p class="zone-label">Your hand</p>
+                <div
+                  id="player-hand"
+                  class="hand hand--player"
+                  role="group"
+                  aria-label="Your hand"
+                ></div>
+                <div id="actions" class="actions"></div>
+                <p id="status" class="status" aria-live="polite"></p>
+              </div>
+            </div>
+            <p class="fatal-error" id="board-error" role="alert" hidden></p>
+          </div>
+
+          <aside id="model-panel" class="model-panel" aria-label="Model">
+            <p class="eyebrow">Model</p>
+            <h2 id="model-name" class="model-name">—</h2>
+            <p id="model-knowledge" class="model-badge">—</p>
+            <p id="model-knows" class="model-knows"></p>
+            <p id="model-thinking" class="model-thinking" hidden>Model is thinking</p>
+
+            <h3 class="panel-title">Move log</h3>
+            <ol id="log" class="log" tabindex="0" aria-label="Move log"></ol>
+          </aside>
+        </div>
+      </section>
+
+      <section id="result" class="result" aria-labelledby="result-title" hidden>
+        <div class="container">
+          <p class="eyebrow">Result</p>
+          <h2 id="result-title" class="result-title">—</h2>
+          <p id="result-summary" class="result-summary"></p>
+          <div id="result-hands" class="result-hands"></div>
+          <div class="result-actions">
+            <button class="action" id="replay" type="button">
+              Play again
+            </button>
+            <button class="action action--quiet" id="change" type="button">
+              Change opponent
+            </button>
+            <a
+              class="action action--quiet"
+              href="https://github.com/dimassaa/durak-information-value#what-this-measures"
+              target="_blank"
+              rel="noopener"
+              >Read the method</a
+            >
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="rules" class="rules" aria-labelledby="rules-title">
+      <div class="rules__body">
+        <button class="rules__close" id="rules-close" type="button">Close</button>
+        <p class="eyebrow">Rules</p>
+        <h2 id="rules-title">Durak, in plain English</h2>
+        <p>
+          Durak is a shedding game. Players take turns attacking and defending.
+          The attacker plays a card; the defender must beat it with a higher card
+          of the same suit or with a trump. If the defender cannot or chooses not
+          to, they take every card on the table.
+        </p>
+        <p>
+          After a trick, both hands refill from the draw pile to six cards. The
+          first player to empty their hand wins; the last player holding cards is
+          the durak. The lowest trump attacks first. If neither player holds a
+          trump, the deal draws for the opener.
+        </p>
+        <p>
+          You are seat 0. The model is seat 1. Throw-ins are allowed while the
+          table has room, and you may stop once every attack has been answered.
+        </p>
+        <a
+          class="rules__link"
+          href="https://github.com/dimassaa/durak-information-value#what-this-measures"
+          target="_blank"
+          rel="noopener"
+          >Normative rules and method on GitHub</a
+        >
+      </div>
+    </dialog>
+  </body>
+</html>
