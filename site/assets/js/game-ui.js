@@ -33,28 +33,28 @@ const OPPONENTS = [
     group: "Knows nothing",
     name: "RANDOM",
     knows: "Plays a uniformly random legal move.",
-    gap: "Knowing your hand was worth +0.014 against RANDOM.",
+    gap: "Knowing your hand was worth +0.0002 against RANDOM.",
   },
   {
     id: 3,
     group: "Knows nothing",
     name: "GREEDY",
     knows: "Takes the strongest legal move it can see.",
-    gap: "Knowing your hand was worth +0.001 against GREEDY.",
+    gap: "Knowing your hand was worth +0.0138 against GREEDY.",
   },
   {
     id: 4,
     group: "Infers",
     name: "CONSERVATIVE",
     knows: "Infers from the cards already played, with a cautious prior.",
-    gap: "Knowing your hand was worth +0.008 against CONSERVATIVE.",
+    gap: "Knowing your hand was worth +0.0029 against CONSERVATIVE.",
   },
   {
     id: 5,
     group: "Infers",
     name: "SEARCH_UNIFORM",
     knows: "Searches against 100 hands sampled from the uniform prior.",
-    gap: "Knowing your hand was worth +0.060 against SEARCH_UNIFORM.",
+    gap: "Knowing your hand was worth +0.0748 against SEARCH_UNIFORM.",
   },
   {
     id: 10,
@@ -91,7 +91,6 @@ const els = {
   board: $("board"),
   boardSeed: $("board-seed"),
   boardChange: $("board-change"),
-  boardError: $("board-error"),
   opponentHand: $("opponent-hand"),
   opponentCount: $("opponent-count"),
   deck: $("deck"),
@@ -304,10 +303,8 @@ function updateModelPanel() {
 
 function showFatal(message) {
   state.fatal = message;
-  for (const node of [els.fatalError, els.boardError]) {
-    node.hidden = false;
-    node.textContent = message;
-  }
+  els.fatalError.hidden = false;
+  els.fatalError.textContent = message;
   els.deal.disabled = true;
   if (state.view) {
     els.status.textContent = message;
@@ -496,9 +493,7 @@ function renderPlayerHand(view) {
 
 function renderActions(view) {
   els.actions.replaceChildren();
-  if (state.busy || state.fatal || !view.canAct || view.winner !== EMPTY) {
-    return;
-  }
+  const disabled = state.busy || state.fatal || !view.canAct || view.winner !== EMPTY;
 
   const stop = view.legal.find((action) => unpackAction(action).kind === STOP);
   const take = view.legal.find((action) => unpackAction(action).kind === TAKE);
@@ -508,6 +503,7 @@ function renderActions(view) {
     button.type = "button";
     button.className = "action action--quiet";
     button.textContent = "Stop";
+    button.disabled = disabled;
     button.addEventListener("click", () => void humanAction(stop));
     els.actions.append(button);
   }
@@ -517,6 +513,7 @@ function renderActions(view) {
     button.type = "button";
     button.className = "action action--quiet";
     button.textContent = "Take";
+    button.disabled = disabled;
     button.addEventListener("click", () => void humanAction(take));
     els.actions.append(button);
   }
@@ -625,7 +622,6 @@ async function startGame() {
   state.result = null;
   els.log.replaceChildren();
   els.result.hidden = true;
-  els.boardError.hidden = true;
   els.setup.hidden = true;
   els.board.hidden = false;
   renderSeed();
@@ -710,6 +706,7 @@ function renderResult() {
   addResultHand("Your hand", result.yourHand);
   addResultHand("Opponent hand", result.opponentHand);
   els.resultTitle.focus({ preventScroll: true });
+  els.result.scrollIntoView({ block: "start" });
 }
 
 function showSetup() {

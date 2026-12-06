@@ -91,6 +91,7 @@
 
       <section id="board" class="board" aria-labelledby="board-title" hidden>
         <div class="container board-layout">
+          <h1 class="visually-hidden">Play Durak against the models</h1>
           <div class="board-main">
             <div class="board-head">
               <div>
@@ -106,7 +107,8 @@
             </div>
 
             <div class="table-surface">
-              <div class="opponent-zone">                <p class="zone-label">
+              <div class="opponent-zone">
+                <p class="zone-label">
                   Opponent <span id="opponent-count" class="zone-count"></span>
                 </p>
                 <div
@@ -134,7 +136,6 @@
                 <p id="status" class="status" aria-live="polite"></p>
               </div>
             </div>
-            <p class="fatal-error" id="board-error" role="alert" hidden></p>
           </div>
 
           <aside id="model-panel" class="model-panel" aria-label="Model">
@@ -205,5 +206,24 @@
         >
       </div>
     </dialog>
+
+    <script>
+      // The module script never runs from file://. This classic guard makes the
+      // required HTTP origin visible instead of leaving a dead setup screen.
+      if (window.location.protocol === "file:") {
+        window.addEventListener("DOMContentLoaded", function () {
+          var error = document.getElementById("fatal-error");
+          var deal = document.getElementById("deal");
+          if (error) {
+            error.hidden = false;
+            error.textContent =
+              "This page needs a Web Worker. Serve the site over HTTP (python -m http.server 8000 -d site) in a modern browser.";
+          }
+          if (deal) {
+            deal.disabled = true;
+          }
+        });
+      }
+    </script>
   </body>
 </html>

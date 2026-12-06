@@ -92,3 +92,18 @@ test("play CSS has no remote or absolute url() or @import", () => {
     }
   }
 });
+
+test("the setup uses the corrected information-value gaps", () => {
+  const js = readFileSync(
+    new URL("../assets/js/game-ui.js", import.meta.url),
+    "utf8",
+  );
+  for (const value of ["+0.0002", "+0.0138", "+0.0029", "+0.0748"]) {
+    assert.match(js, new RegExp(`worth \\${value} against`), `missing corrected gap ${value}`);
+  }
+  assert.doesNotMatch(
+    js,
+    /worth \+0\.(?:014 against RANDOM|001 against GREEDY|008 against CONSERVATIVE|060 against SEARCH_UNIFORM)/,
+    "withdrawn v2 gap label is still present",
+  );
+});

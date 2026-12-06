@@ -681,3 +681,20 @@ handles in this dataset are `initial_trumps_p0/p1`, `both_have_trumps`, `redeals
 101. **A CHART TYPE DROPPED ITSELF OFF THE PAGE, TAKING ITS CONCLUSION WITH IT.** The renderer supports bars and returned an empty string for the one `doughnut` spec, so that chart AND its title vanished -- and the title was the finding, not a caption. Two lessons: an unsupported input must degrade to something readable rather than to nothing, and a research figure must not be a pie, because the angle of a slice is the encoding the eye reads worst. The two-category comparison is now bars, and the same numbers and the same sentence are on the page.
 102. **THE LABEL OF A SINGLE-SERIES CHART DISAPPEARED WITH THE LEGEND.** A chart's dataset label was only ever rendered inside a legend, and a legend only appears with two or more series, so a one-series chart lost its units: the number survived and the thing it counted did not. Now a single series prints its label as a subtitle. The same class of loss as the one above -- the drawing code carried meaning that only existed somewhere else -- and both were invisible until a test asserted on a string that had gone missing.
 103. **THE FIXTURE WAS NOT IN THE SHAPE PRODUCTION EMITS.** `tests/test_reports.py::_document` built its chart as `{"labels": [...], "values": [...]}`, which Chart.js never accepted and the SVG renderer cannot read either. It passed because nothing read it. A fixture that does not match production is a test of the fixture; it was corrected to the real payload shape and the chart assertions became meaningful rather than vacuous.
+
+## Risks: browser stage (Task 9, 2026-12-06)
+
+Deferred checks and residual risks for the play page. These are not model
+defects and do not change the published aggregates.
+
+- **Worker-unavailable path is implemented but not browser-exercised.** The page
+  blocks with a "serve over HTTP" alert and disables Deal when `Worker` is
+  missing or the module worker fails. Verify in a browser with workers disabled.
+- **p95 is measured unthrottled only.** The Task 9 browser run recorded p95 2 ms
+  for GREEDY and SEARCH_INFORMED in headless Chromium. The 4× CPU-throttle p95
+  target remains unverified.
+- **APCA is not measured for the play page.** The final contrast test owns it; no
+  APCA compliance is claimed.
+- **390 hand residual risk.** The hand now wraps at ≤720 px instead of clipping
+  its last legal card. A take-heavy hand above twelve cards adds rows and page
+  height; re-check it on a long 52-card game.

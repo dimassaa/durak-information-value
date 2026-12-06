@@ -124,7 +124,7 @@
 }
 
 .opponent-card:has(input:checked) {
-  background: #101010;
+  background: var(--color-surface);
   box-shadow: inset 0 0 0 1px var(--color-primary), var(--shadow-raised);
 }
 
@@ -435,6 +435,14 @@ button.card[data-legal="true"] {
   outline-offset: 2px;
 }
 
+/* A legal card's mint outline is not a focus indicator. Keyboard focus gets a
+ * second, inset ring so it reads differently from the unfocused legal state. */
+button.card:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 4px var(--color-accent);
+}
+
 button.card[data-legal="true"]:hover {
   filter: brightness(1.08);
   transform: translateY(-2px);
@@ -453,9 +461,30 @@ button.card:disabled {
 
 .actions {
   display: flex;
+  min-height: 44px;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-sm);
   margin-top: var(--space-xs);
+}
+
+.action:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.table-surface .action--quiet {
+  background: transparent;
+  color: var(--color-primary);
+  box-shadow: inset 0 0 0 1px var(--color-muted);
+}
+
+.table-surface .action--quiet:hover {
+  background: var(--color-surface);
+}
+
+.table-surface .action--quiet:active {
+  background: var(--color-action-quiet-hover);
 }
 
 .status {
@@ -506,6 +535,7 @@ button.card:disabled {
 
 .model-name {
   margin-top: var(--space-xs);
+  background: var(--color-surface);
   font-size: clamp(1.75rem, 1.5rem + 0.8vw, 2.25rem);
   line-height: 1;
   letter-spacing: -0.025em;
@@ -572,6 +602,7 @@ button.card:disabled {
   margin-top: var(--space-sm);
   padding-left: 1.1rem;
   overflow-y: auto;
+  background: var(--color-surface);
   color: var(--color-muted);
   font-size: var(--text-small);
   line-height: 1.5;
@@ -646,8 +677,11 @@ button.card:disabled {
 
 /* Rules dialog */
 .rules {
+  position: fixed;
+  inset: 0;
   width: min(40rem, calc(100% - 3rem));
   max-height: calc(100vh - 3rem);
+  margin: auto;
   padding: 0;
   border: 0;
   border-radius: var(--radius-surface);
@@ -717,6 +751,15 @@ button.card:disabled {
 @media (max-width: 720px) {
   .opponent-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .status {
+    min-height: 3.75rem;
+  }
+
+  .hand--player {
+    flex-wrap: wrap;
+    overflow-x: visible;
   }
 
   .board-middle {
